@@ -1,0 +1,371 @@
+# MediTrack — Teammate Setup Guide
+## Complete Installation and GitHub Synchronization Tutorial
+
+
+**Project technologies:**
+- Frontend: React + Vite
+- Backend: Laravel 13
+- Programming language: PHP
+- Backend dependencies: Composer
+- Frontend dependencies: npm
+- Database: MySQL
+- Database management: phpMyAdmin
+- Code editor: Visual Studio Code
+- Version control: Git + GitHub Desktop
+
+## Install Node.js and npm
+
+Node.js version: 26.13.0
+
+Download:
+https://nodejs.org/
+
+After installation, open a NEW PowerShell window and execute:
+
+node -v
+npm -v
+
+
+Both commands should return version numbers.
+
+**Important:** The project's Vite version has its own Node.js requirements. Check the `engines` field in the frontend `package.json` if one is specified, and use a Node.js version supported by that Vite release.
+
+## 5. Install XAMPP
+
+Download:
+https://www.apachefriends.org/
+
+Install XAMPP for Windows.
+
+XAMPP provides:
+- MySQL/MariaDB database server.
+- phpMyAdmin for database management.
+- Apache, which may be useful for other local PHP projects.
+
+For MediTrack, we mainly need MySQL and phpMyAdmin. Laravel can run its own development server, so Apache is not required.
+
+After installation:
+
+1. Open XAMPP Control Panel.
+2. Start MySQL.
+3. Open your browser.
+4. Visit:
+
+http://localhost/phpmyadmin/
+
+If phpMyAdmin opens, the database server is accessible.
+
+## 6. Install PHP
+
+MediTrack currently uses Laravel 13.
+We are using `PHP 8.5.12.`
+
+Recommended installation method:
+
+https://php.new/
+
+Open PowerShell as Administrator and execute the official Windows installation command from the php.new website.
+
+After installation, close and reopen PowerShell.
+
+Verify:
+
+php -v
+
+
+Expected version on our development machines:
+
+```text
+PHP 8.5.12
+```
+
+If the command is not recognized, check:
+
+```powershell
+where.exe php
+```
+
+The PHP installation directory must be included in the Windows PATH.
+
+## 7. Install Composer
+
+Download:
+
+https://getcomposer.org/Composer-Setup.exe
+
+1. Run the installer.
+2. When asked to select PHP, choose your PHP executable.
+3. Complete the installation.
+4. Open a new PowerShell window.
+
+Verify:
+
+```powershell
+composer -V
+```
+
+Our current Composer version is:
+
+```text
+Composer version 2.8.12
+```
+
+Composer manages Laravel's PHP dependencies.
+
+**Note:** You do not need to install the Laravel installer separately to download an existing project from GitHub.
+
+---
+
+# PART 2 — Check That Everything Is Installed
+
+Open PowerShell and execute these commands one by one:
+
+```powershell
+code --version
+git --version
+node -v
+npm -v
+php -v
+composer -V
+```
+
+You should receive a version number for every command.
+
+Our current backend environment is:
+
+| Technology | Current version |
+|---|---|
+| PHP | 8.5.12 |
+| Composer | 2.8.12 |
+| Laravel | 13.40.0 |
+| React | As specified in package.json |
+| Vite | As specified in package.json |
+
+The Node.js and npm versions should also be compatible with the project's frontend dependencies.
+
+---
+
+# PART 3 — Download the MediTrack Project from GitHub
+
+!- Open the project in VS Code
+
+In GitHub Desktop:
+
+Repository → Open in Visual Studio Code.
+
+You should see a structure similar to:
+
+```text
+WEBMediTrack/
+│
+├── Frontend/
+│   ├── src/
+│   ├── public/
+│   ├── package.json
+│   └── package-lock.json
+│
+├── Backend/
+│   ├── app/
+│   ├── bootstrap/
+│   ├── config/
+│   ├── database/
+│   ├── public/
+│   ├── routes/
+│   ├── artisan
+│   ├── composer.json
+│   └── composer.lock
+│
+└── README.md
+```
+
+The exact files may evolve as development progresses.
+
+---
+
+# PART 4 — Install the Project Dependencies
+
+Downloading the repository does not automatically install all dependencies.
+
+We must install them separately.
+
+## 1. Install Backend Dependencies
+
+Open VS Code.
+
+Select Terminal → New Terminal.
+
+Navigate to the backend:
+
+```powershell
+cd Backend
+```
+
+Execute:
+
+```powershell
+composer install
+```
+
+Composer reads `composer.lock` and installs the exact dependency versions recorded in the project.
+
+Wait until the installation finishes.
+
+Do not use `composer update` just to install the project. It can change dependency versions.
+
+## 2. Configure the Backend Environment
+
+Inside the Backend folder, look for:
+
+```text
+.env.example
+```
+
+Create your own `.env` file by copying it:
+
+```powershell
+Copy-Item .env.example .env
+```
+
+Open `.env` in VS Code.
+
+Find the database configuration and set:
+
+```env
+DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=meditrack
+DB_USERNAME=root
+DB_PASSWORD=
+```
+
+These settings assume XAMPP MySQL uses the default root account without a password.
+
+Save the file.
+
+Generate your own application key:
+
+```powershell
+php artisan key:generate
+```
+
+Each developer must have their own `.env` file and application key.
+
+**Never upload `.env` to GitHub.**
+
+## 3. Create Your Local Database
+
+Open XAMPP Control Panel.
+
+1. Start MySQL.
+2. Open http://localhost/phpmyadmin/
+3. Click New.
+4. Enter:
+
+```text
+meditrack
+```
+
+5. Choose collation:
+
+```text
+utf8mb4_unicode_ci
+```
+
+6. Click Create.
+
+Each teammate must create her own local database.
+
+## 4. Run Laravel Migrations
+
+Return to the VS Code terminal.
+
+Make sure you are inside:
+
+```text
+WEBMediTrack/Backend
+```
+
+Execute:
+
+```powershell
+php artisan config:clear
+```
+
+Then:
+
+```powershell
+php artisan migrate
+```
+
+This creates the database tables defined by the migrations included in the project.
+
+If the migration files are not yet created or committed, there may only be the default Laravel tables.
+
+**Never use `php artisan migrate:fresh` on a database containing data you want to preserve.**
+
+## 5. Install Frontend Dependencies
+
+Open a second VS Code terminal.
+
+Navigate to the frontend:
+
+```powershell
+cd Frontend
+```
+
+Execute:
+
+```powershell
+npm ci
+```
+
+This installs the dependencies recorded in `package-lock.json`.
+
+Wait until installation finishes.
+
+---
+
+# PART 5 — Run MediTrack Locally
+
+We will run the frontend and backend separately.
+
+## 1. Start Laravel
+
+In the first terminal:
+
+```powershell
+cd Backend
+php artisan serve
+```
+
+Laravel should display an address similar to:
+
+```text
+http://127.0.0.1:8000
+```
+
+Open that address in your browser to verify the backend is running.
+
+## 2. Start React
+
+In the second terminal:
+
+```powershell
+cd Frontend
+npm run dev
+```
+
+Vite should display an address similar to:
+
+```text
+http://localhost:5173/
+```
+
+Open that address in your browser.
+
+You should see the React application.
+
+Keep both terminals running while developing.
+
+DONEEEEE
