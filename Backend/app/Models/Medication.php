@@ -1,0 +1,65 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+
+// A patient's personal medication.
+// NOT fillable on purpose:
+//  - patient_id, created_by : set by the backend, never from a form
+//  - current_stock          : changes ONLY together with a StockMovement
+//  - status                 : changed by the "deactivate" action
+#[Fillable(['name', 'form', 'dosage', 'stock_unit', 'minimum_threshold', 'notes'])]
+class Medication extends Model
+{
+    public const STATUS_ACTIVE = 'active';
+    public const STATUS_INACTIVE = 'inactive';
+
+    protected function casts(): array
+    {
+        return [
+            'minimum_threshold' => 'decimal:2',
+            'current_stock' => 'decimal:2',
+        ];
+    }
+
+    public function isActive(): bool
+    {
+        return $this->status === self::STATUS_ACTIVE;
+    }
+
+    // True when the stock has reached the minimum threshold (used for low-stock alerts)
+    public function isLowStock(): bool
+    {
+        return (float) $this->current_stock <= (float) $this->minimum_threshold;
+    }
+
+    // ---------- Relationships ----------
+
+    // The patient who owns this medication
+    public function patient(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'patient_id');
+    }
+
+    // The user (patient or tutor) who added it
+    public function creator(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'created_by');
+    }
+
+    // Its treatment schedules over time
+    public function treatmentSchedules(): HasMany
+    {
+        return $this->hasMany(TreatmentSchedule::class);
+    }
+
+    // Its full stock history
+    public function stockMovements(): HasMany
+    {
+        return $this->hasMany(StockMovement::class);
+    }
+}
