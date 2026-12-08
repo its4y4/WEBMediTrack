@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 // Link between a patient and a tutor, with the permissions the patient grants.
 // status, authorized_at and revoked_at are changed only by "authorize" / "revoke" actions.
@@ -36,5 +37,19 @@ class CareRelationship extends Model
     public function isActive(): bool
     {
         return $this->status === self::STATUS_ACTIVE;
+    }
+
+    // ---------- Relationships ----------
+
+    // The patient who grants access
+    public function patient(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'patient_id');
+    }
+
+    // The tutor who receives access
+    public function tutor(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'tutor_id');
     }
 }

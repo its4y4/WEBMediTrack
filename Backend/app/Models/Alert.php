@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 // A situation that needs follow-up. Alerts are created ONLY by the system.
 // status, review_comment, reviewed_by, reviewed_at and resolved_at are changed
@@ -35,5 +36,31 @@ class Alert extends Model
     public function isOpen(): bool
     {
         return $this->status !== self::STATUS_RESOLVED;
+    }
+
+    // ---------- Relationships ----------
+
+    // The patient concerned
+    public function patient(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'patient_id');
+    }
+
+    // The medication concerned (if any)
+    public function medication(): BelongsTo
+    {
+        return $this->belongsTo(Medication::class);
+    }
+
+    // The dose concerned (only for "missed_dose")
+    public function doseRecord(): BelongsTo
+    {
+        return $this->belongsTo(DoseRecord::class);
+    }
+
+    // The supervisor who reviewed it
+    public function reviewer(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'reviewed_by');
     }
 }
