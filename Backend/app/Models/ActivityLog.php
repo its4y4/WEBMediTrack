@@ -4,6 +4,8 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\MorphTo;
 
 // One line of the activity journal: who did what, on which data, and when.
 // Created only by backend code. Lines are NEVER edited or deleted.
@@ -31,5 +33,25 @@ class ActivityLog extends Model
         static::deleting(function () {
             throw new \LogicException('Activity log lines cannot be deleted.');
         });
+    }
+
+    // ---------- Relationships ----------
+
+    // Who did the action (empty = the system)
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'user_id');
+    }
+
+    // The patient the action concerns
+    public function patient(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'patient_id');
+    }
+
+    // The affected row: a Medication, a TreatmentSchedule, a DoseRecord... (polymorphic)
+    public function subject(): MorphTo
+    {
+        return $this->morphTo();
     }
 }

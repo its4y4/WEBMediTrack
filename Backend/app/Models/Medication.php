@@ -62,4 +62,10 @@ class Medication extends Model
     {
         return $this->hasMany(StockMovement::class);
     }
+
+    // Alerts linked to this medication
+    public function alerts(): HasMany
+    {
+        return $this->hasMany(Alert::class);
+    }
 }

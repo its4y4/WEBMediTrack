@@ -75,4 +75,10 @@ class DoseRecord extends Model
     {
         return $this->hasMany(StockMovement::class);
     }
+
+    // Alerts linked to this dose
+    public function alerts(): HasMany
+    {
+        return $this->hasMany(Alert::class);
+    }
 }

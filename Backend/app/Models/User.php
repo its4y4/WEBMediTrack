@@ -7,6 +7,7 @@ use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
@@ -76,11 +77,78 @@ class User extends Authenticatable
         return $this->account_status === self::STATUS_ACTIVE;
     }
 
-    // ---------- Relationships (as a patient) ----------
+    // ---------- Model events ----------
+
+    protected static function booted(): void
+    {
+        // The notifications table has no foreign key (polymorphic link),
+        // so MySQL cannot delete them automatically: we do it here.
+        static::deleting(function (User $user) {
+            $user->notifications()->delete();
+        });
+    }
+
+    // ---------- Relationships: as a PATIENT ----------
 
     // Medications owned by this patient (medications.patient_id)
     public function medications(): HasMany
     {
         return $this->hasMany(Medication::class, 'patient_id');
+    }
+
+    // Tutors of this patient: ONLY active links (revoked/pending tutors are excluded)
+    public function tutors(): BelongsToMany
+    {
+        return $this->belongsToMany(User::class, 'care_relationships', 'patient_id', 'tutor_id')
+                    ->wherePivot('status', CareRelationship::STATUS_ACTIVE)
+                    ->withTimestamps();
+    }
+
+    // Supervisors following this patient: ONLY active assignments
+    public function supervisors(): BelongsToMany
+    {
+        return $this->belongsToMany(User::class, 'supervisor_assignments', 'patient_id', 'supervisor_id')
+                    ->wherePivot('status', SupervisorAssignment::STATUS_ACTIVE)
+                    ->withTimestamps();
+    }
+
+    // Alerts concerning this patient
+    public function alerts(): HasMany
+    {
+        return $this->hasMany(Alert::class, 'patient_id');
+    }
+
+    // Journal lines ABOUT this patient
+    public function patientActivityLogs(): HasMany
+    {
+        return $this->hasMany(ActivityLog::class, 'patient_id');
+    }
+
+    // ---------- Relationships: as a TUTOR ----------
+
+    // Patients this tutor accompanies: ONLY active links
+    public function accompaniedPatients(): BelongsToMany
+    {
+        return $this->belongsToMany(User::class, 'care_relationships', 'tutor_id', 'patient_id')
+                    ->wherePivot('status', CareRelationship::STATUS_ACTIVE)
+                    ->withTimestamps();
+    }
+
+    // ---------- Relationships: as a SUPERVISOR ----------
+
+    // Patients assigned to this supervisor: ONLY active assignments
+    public function supervisedPatients(): BelongsToMany
+    {
+        return $this->belongsToMany(User::class, 'supervisor_assignments', 'supervisor_id', 'patient_id')
+                    ->wherePivot('status', SupervisorAssignment::STATUS_ACTIVE)
+                    ->withTimestamps();
+    }
+
+    // ---------- Relationships: any user ----------
+
+    // Journal lines of actions DONE BY this user
+    public function activityLogs(): HasMany
+    {
+        return $this->hasMany(ActivityLog::class, 'user_id');
     }
 }
