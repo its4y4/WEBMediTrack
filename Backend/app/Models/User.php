@@ -11,6 +11,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Laravel\Sanctum\HasApiTokens;
 
 // Fields that can be filled in one go (e.g. User::create([...]) at registration).
 // account_status is NOT here on purpose: a form must never be able to change it.
@@ -21,7 +22,7 @@ use Illuminate\Notifications\Notifiable;
 class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
-    use HasFactory, Notifiable;
+        use HasApiTokens, HasFactory, Notifiable;
 
     // ---------- Allowed values (same as the enums in the migration) ----------
 
