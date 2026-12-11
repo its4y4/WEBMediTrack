@@ -1,0 +1,41 @@
+.accueil {
+  box-sizing: border-box;
+  width: calc(100% - 32px);
+  max-width: 900px;
+  margin: 32px auto;
+  padding: 24px;
+  background-color: #edf4fc;
+  border-radius: 16px;
+  text-align: left;
+}
+
+.accueil h1 {
+  margin: 0 0 12px;
+  color: #17365d;
+  font-size: clamp(1.8rem, 4vw, 2.6rem);
+  line-height: 1.2;
+}
+
+.accueil h2 {
+  margin-top: 24px;
+}
+
+.accueil ul {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  padding: 0;
+  list-style: none;
+}
+
+.accueil li {
+  padding: 16px;
+  background-color: white;
+  border-radius: 10px;
+}
+
+@media (max-width: 600px) {
+  .accueil ul {
+    grid-template-columns: 1fr;
+  }
+}
