@@ -1,0 +1,132 @@
+.profil-page,
+.profil-colonne {
+  display: grid;
+  align-content: start;
+  min-width: 0;
+  gap: 1.5rem;
+}
+
+.profil-entete {
+  overflow-wrap: anywhere;
+}
+
+.profil-information {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.65rem 0.9rem;
+  border-radius: 8px;
+  background: var(--tableau-bleu-clair);
+  font-size: 0.875rem;
+}
+
+.profil-information .meditrack-icone {
+  --icone-taille: 20px;
+}
+
+.profil-grille {
+  display: grid;
+  grid-template-columns: minmax(0, 2.05fr) minmax(0, 1fr);
+  align-items: start;
+  gap: 1.5rem;
+}
+
+.profil-carte h2 {
+  margin-bottom: 1rem;
+}
+
+.profil-identite {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1.2rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid var(--tableau-bordure);
+}
+
+.profil-identite .tableau-avatar {
+  width: 52px;
+  height: 52px;
+}
+
+.profil-identite strong {
+  font-size: 1.25rem;
+}
+
+.profil-identite p,
+.profil-page .profil-note {
+  margin: 0;
+  color: var(--tableau-texte-secondaire);
+  font-size: 0.875rem;
+}
+
+.profil-champs,
+.profil-champ {
+  display: grid;
+  min-width: 0;
+}
+
+.profil-champs {
+  gap: 0.85rem;
+}
+
+.profil-champ {
+  gap: 0.35rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.profil-champ :is(input, select) {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0.55rem 0.75rem;
+  border: 1px solid var(--tableau-texte-secondaire);
+  border-radius: 8px;
+  background: #fff;
+  color: var(--tableau-texte);
+  font-size: 1rem;
+  font-weight: 400;
+}
+
+.profil-champs > button {
+  justify-self: start;
+}
+
+.profil-options label {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 44px;
+  padding-block: 0.55rem;
+  border-bottom: 1px solid var(--tableau-bordure);
+  cursor: pointer;
+}
+
+.profil-options input {
+  flex: none;
+  width: 1.25rem;
+  height: 1.25rem;
+  margin: 0;
+  accent-color: var(--tableau-bleu);
+  cursor: pointer;
+}
+
+.profil-colonne-laterale .meditrack-icone {
+  margin-bottom: 0.6rem;
+}
+
+.profil-colonne-laterale .profil-carte button {
+  width: 100%;
+  margin-top: 0.9rem;
+}
+
+.profil-deconnexion button {
+  width: 100%;
+}
+
+@media (max-width: 1050px) {
+  .profil-grille {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

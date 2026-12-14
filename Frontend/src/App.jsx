@@ -9,6 +9,7 @@ import MesTraitements from './MesTraitements.jsx'
 import HistoriquePrises from './HistoriquePrises.jsx'
 import ProfilPatient from './ProfilPatient.jsx'
 import EspaceAccompagnement from './EspaceAccompagnement.jsx'
+import { LogoMediTrack } from './IdentiteMediTrack.jsx'
 import { FournisseurLangue, SelecteurLangue } from './LangueMediTrack.jsx'
 import { utiliserLangue } from './langue.js'
 import './SuiviPatient.css'
@@ -156,14 +157,20 @@ function MediTrack() {
     }
 
     if (page === 'profil') {
-      return <ProfilPatient {...espace} />
+      return <ProfilPatient {...espace} ouvrirModeSimplifie={() => ouvrirPage('tableauSimplifie')} />
     }
 
     if (page === 'medicaments') {
       return <MesMedicaments {...espace} />
     }
 
-    return <TableauDeBord {...espace} ouvrirSurNotifications={page === 'notifications'} />
+    return (
+      <TableauDeBord
+        {...espace}
+        modeSimplifie={page === 'tableauSimplifie'}
+        ouvrirSurNotifications={page === 'notifications'}
+      />
+    )
   }
 
   const surInscription = page === 'inscription'
@@ -175,7 +182,7 @@ function MediTrack() {
   return (
     <div className="meditrack-public" id="accueil">
       <header className="public-entete">
-        <strong className="public-marque">MediTrack</strong>
+        <LogoMediTrack />
 
         {surAccueil && (
           <>

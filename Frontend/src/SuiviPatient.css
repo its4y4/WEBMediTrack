@@ -6,13 +6,12 @@
   border: 0;
   background: transparent;
   box-shadow: none;
-  text-align: left;
+  text-align: start;
 }
 
 .tableau-de-bord .suivi-patient h1 {
   margin-bottom: 1rem;
   color: var(--tableau-texte);
-  font-size: clamp(1.65rem, 3vw, 2.2rem);
 }
 
 .suivi-patient :is(main, .accueil) > ul {
@@ -36,7 +35,8 @@
 
 .suivi-patient button {
   max-width: 100%;
-  margin: 0.2rem 0.35rem 0.2rem 0;
+  margin-block: 0.2rem;
+  margin-inline-end: 0.35rem;
 }
 
 .tableau-de-bord .suivi-patient button[type='submit'] {
@@ -69,7 +69,7 @@
   min-height: 44px;
   margin: 0.2rem 0;
   padding: 0.4rem 0.6rem;
-  border: 1px solid #9db2cf;
+  border: 1px solid var(--tableau-texte-secondaire);
   border-radius: 8px;
   background: white;
   color: var(--tableau-texte);

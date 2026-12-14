@@ -5,7 +5,7 @@ function afficherDate(date) {
   return date.split('-').reverse().join('/')
 }
 
-export default function IndicateurObservance({ token }) {
+export default function IndicateurObservance({ token, recevoirIndicateur }) {
   const { locale, t } = utiliserLangue()
   const [indicateur, setIndicateur] = useState(null)
   const [message, setMessage] = useState('Chargement de l’indicateur…')
@@ -34,6 +34,7 @@ export default function IndicateurObservance({ token }) {
         if (controleur.signal.aborted) return
 
         setIndicateur(resultat.data)
+        recevoirIndicateur?.(resultat.data)
         setMessage('')
       } catch {
         if (!controleur.signal.aborted) {
@@ -44,7 +45,7 @@ export default function IndicateurObservance({ token }) {
 
     chargerObservance()
     return () => controleur.abort()
-  }, [token])
+  }, [token, recevoirIndicateur])
 
   return (
     <section>

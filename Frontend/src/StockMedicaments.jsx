@@ -10,6 +10,7 @@ export default function StockMedicaments({
   modifierMedicament,
   voirMedicament,
   recevoirAlertesStock,
+  afficherAlerteStock = true,
 }) {
   const { locale, t } = utiliserLangue()
   const [medicaments, setMedicaments] = useState(null)
@@ -317,13 +318,13 @@ export default function StockMedicaments({
       ) : (
         <ul>
           {medicamentsAffiches.map((medicament) => (
-            <li key={medicament.id}>
+            <li key={medicament.id} data-stock-faible={afficherAlerteStock && Boolean(medicament.stock_low)}>
               <strong>{medicament.name}</strong>
               {medicament.dosage && ` (${medicament.dosage})`}
               <br />
               {t('Stock restant')} {nombres.format(medicament.current_stock)} {t(medicament.stock_unit)}
               <p>{t('Autonomie estimée')} {autonomie(medicament)}</p>
-              {medicament.stock_low && <p><strong>{t('Stock faible')}</strong></p>}
+              {afficherAlerteStock && medicament.stock_low && <p><strong>{t('Stock faible')}</strong></p>}
             </li>
           ))}
         </ul>

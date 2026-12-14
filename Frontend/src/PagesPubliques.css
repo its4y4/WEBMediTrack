@@ -1,69 +1,58 @@
 .meditrack-public {
-  --public-texte: #24324a;
-  --public-texte-secondaire: #52627a;
-  --public-bleu: #31578c;
-  --public-bleu-clair: #e5effb;
-  --public-bordure: #dae2ef;
-  min-height: 100vh;
-  background: #f4f6fb;
+  --public-texte: var(--meditrack-texte);
+  --public-texte-secondaire: var(--meditrack-texte-secondaire);
+  --public-bleu: var(--meditrack-bleu);
+  --public-bleu-clair: var(--meditrack-bleu-clair);
+  --public-bordure: var(--meditrack-bordure);
+  --public-marge: clamp(1.25rem, 5.55vw, 6rem);
+  flex: 1;
+  width: 100%;
+  min-height: 100svh;
+  background: var(--meditrack-fond);
   color: var(--public-texte);
-  font-size: 1rem;
-  line-height: 1.55;
-  text-align: left;
-}
-
-.meditrack-public *,
-.meditrack-public *::before,
-.meditrack-public *::after {
-  box-sizing: border-box;
+  text-align: start;
 }
 
 .meditrack-public :is(h1, h2, h3) {
   margin: 0 0 0.7rem;
-  color: var(--public-texte);
   line-height: 1.2;
-  letter-spacing: normal;
+  font-weight: 700;
 }
 
 .meditrack-public p {
   margin: 0 0 0.75rem;
 }
 
-.meditrack-public :is(a, button, input):focus-visible {
-  outline: 3px solid var(--public-bleu);
-  outline-offset: 3px;
-}
-
 .public-entete {
   display: flex;
   align-items: center;
-  gap: 0.6rem 1.25rem;
-  padding: 0.8rem clamp(1rem, 4vw, 2.75rem);
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.5rem clamp(0.75rem, 1.9vw, 1.75rem);
+  min-height: 88px;
+  padding: 1rem var(--public-marge);
   border-bottom: 1px solid var(--public-bordure);
-  background: white;
-}
-
-.public-marque {
-  color: var(--public-bleu);
-  font-size: 1.4rem;
 }
 
 .public-navigation {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 0.25rem 0.85rem;
-  margin-left: auto;
+  gap: 0.125rem clamp(0.75rem, 2.5vw, 2.25rem);
+  margin-inline-start: auto;
 }
 
 .public-navigation a {
   display: inline-flex;
   align-items: center;
   min-height: 44px;
-  padding: 0 0.2rem;
   color: var(--public-texte);
-  font-weight: 600;
   text-decoration: none;
+}
+
+.public-navigation a:first-child {
+  color: var(--public-bleu);
+  font-weight: 600;
 }
 
 .public-navigation a:hover {
@@ -73,22 +62,31 @@
 
 .public-bouton,
 .public-connexion button {
-  min-height: 44px;
-  padding: 0.55rem 0.9rem;
-  border: 1px solid #9db2cf;
+  min-height: 48px;
+  padding: 0.55rem 1.125rem;
+  border: 1px solid var(--public-bleu);
   border-radius: 8px;
-  background: white;
+  background: #fff;
   color: var(--public-bleu);
-  font: inherit;
   font-weight: 600;
   cursor: pointer;
+}
+
+.public-bouton:hover,
+.public-connexion button:hover:not(:disabled) {
+  background: var(--public-bleu-clair);
 }
 
 .public-bouton-principal,
 .public-connexion button[type='submit'] {
   border-color: var(--public-bleu);
   background: var(--public-bleu);
-  color: white;
+  color: #fff;
+}
+
+.public-bouton-principal:hover,
+.public-connexion button[type='submit']:hover:not(:disabled) {
+  background: #3e6099;
 }
 
 .public-connexion button:disabled {
@@ -98,55 +96,60 @@
 
 .public-accueil {
   display: grid;
-  gap: clamp(2rem, 5vw, 3.5rem);
-  max-width: 72rem;
-  margin: 0 auto;
-  padding: clamp(1.25rem, 4vw, 3rem);
+  gap: clamp(2.5rem, 6.25vw, 6.5rem);
+  width: 100%;
+  padding: clamp(1.5rem, 3.33vw, 3.75rem) var(--public-marge) 3rem;
 }
 
 .public-introduction {
   display: grid;
-  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1.27fr) minmax(0, 1fr);
   align-items: center;
-  gap: clamp(1rem, 4vw, 3.25rem);
+  gap: clamp(1.25rem, 3.75vw, 3.5rem);
 }
 
 .public-introduction h1 {
-  max-width: 16ch;
-  font-size: clamp(2rem, 4.5vw, 3.35rem);
+  max-width: 17ch;
+  margin-bottom: 1rem;
+  font-size: clamp(1.75rem, 2.3vw, 2.125rem);
+  line-height: 1.3;
 }
 
-.public-introduction > div > p,
-.public-apercu-entete p,
-.public-fonctionnalite p {
-  color: var(--public-texte-secondaire);
+.public-introduction > div > p {
+  max-width: 62ch;
 }
 
 .public-actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.6rem;
-  margin-top: 1.25rem;
+  gap: 0.75rem;
+  margin-top: 1.5rem;
 }
 
 .public-apercu,
 .public-fonctionnalite {
   min-width: 0;
-  padding: clamp(1rem, 2.5vw, 1.45rem);
+  padding: clamp(1rem, 1.95vw, 1.75rem);
   border: 1px solid var(--public-bordure);
   border-radius: 12px;
-  background: white;
+  background: #fff;
 }
 
-.public-apercu h2,
-.public-fonctionnalite h3 {
-  font-size: 1.1rem;
+.public-apercu {
+  border-radius: 16px;
 }
 
-.public-apercu-entete p,
-.public-compteur,
-.public-exemple-prises {
-  font-size: 0.88rem;
+.public-apercu-entete {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 1.25rem;
+}
+
+.meditrack-public :is(.public-apercu h2, .public-fonctionnalite h3) {
+  margin-bottom: 0;
+  font-size: 1.25rem;
 }
 
 .public-compteur {
@@ -157,46 +160,94 @@
   gap: 0.25rem 0.85rem;
 }
 
+.public-compteur span,
+.public-exemple-prises p,
+.public-exemple-legende,
+.public-fonctionnalite p {
+  color: var(--public-texte-secondaire);
+}
+
 .public-apercu progress {
   display: block;
   width: 100%;
-  height: 0.65rem;
+  height: 0.5rem;
+  overflow: hidden;
+  border: 0;
+  border-radius: 999px;
+  background: var(--public-bordure);
   accent-color: var(--public-bleu);
+  appearance: none;
+}
+
+.public-apercu progress::-webkit-progress-bar {
+  background: var(--public-bordure);
+}
+
+.public-apercu progress::-webkit-progress-value {
+  border-radius: 999px;
+  background: var(--public-bleu);
+}
+
+.public-apercu progress::-moz-progress-bar {
+  border-radius: 999px;
+  background: var(--public-bleu);
 }
 
 .public-exemple-prises {
   display: grid;
-  gap: 0.4rem;
-  margin: 0.9rem 0 0;
+  gap: 0.45rem;
+  margin: 0.8rem 0 1rem;
   padding: 0;
   list-style: none;
 }
 
 .public-exemple-prises li {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  align-items: baseline;
-  gap: 0.45rem;
-  padding: 0.6rem;
-  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  padding: 0.65rem 0;
 }
 
-.public-exemple-prises :is(time, span) {
-  color: var(--public-texte-secondaire);
+.public-exemple-prises p {
+  margin: 0.15rem 0 0;
+  font-size: 0.875rem;
 }
 
 .public-exemple-prises .public-exemple-prochaine {
+  padding: 0.9rem 1rem;
+  border-radius: 8px;
   background: var(--public-bleu-clair);
+}
+
+.public-apercu .public-exemple-legende {
+  margin: 0;
+  font-size: 0.875rem;
 }
 
 .public-fonctionnalites {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 0.8rem;
+  gap: clamp(0.75rem, 1.67vw, 1.5rem);
+  margin-top: 1.5rem;
 }
 
 .public-accueil > section > h2 {
-  font-size: clamp(1.3rem, 2.5vw, 1.65rem);
+  font-size: 1.5rem;
+}
+
+.public-fonctionnalite {
+  display: grid;
+  align-content: start;
+  gap: 0.8rem;
+}
+
+.public-fonctionnalite-icone {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 8px;
+  background: var(--public-bleu-clair);
 }
 
 .public-fonctionnalite p,
@@ -216,8 +267,8 @@
 
 .public-connexion {
   width: min(100%, 32rem);
-  margin: 0 auto;
-  padding: clamp(1.2rem, 4vw, 3rem) 1rem;
+  margin-inline: auto;
+  padding: clamp(1.25rem, 4vw, 3rem) 1.25rem;
 }
 
 .meditrack-public .public-connexion .accueil {
@@ -227,19 +278,19 @@
   padding: clamp(1rem, 4vw, 2rem);
   border: 1px solid var(--public-bordure);
   border-radius: 12px;
-  background: white;
-  text-align: left;
+  background: #fff;
+  text-align: start;
 }
 
 .meditrack-public .public-connexion h1 {
   margin-bottom: 1.25rem;
+  color: inherit;
   font-size: clamp(1.55rem, 3.2vw, 2rem);
 }
 
 .public-connexion label {
   display: block;
   margin-bottom: 0.25rem;
-  color: var(--public-texte);
   font-weight: 600;
 }
 
@@ -252,11 +303,10 @@
   min-width: 0;
   min-height: 44px;
   padding: 0.55rem 0.65rem;
-  border: 1px solid #9db2cf;
+  border: 1px solid var(--public-texte-secondaire);
   border-radius: 8px;
-  background: white;
+  background: #fff;
   color: var(--public-texte);
-  font: inherit;
 }
 
 .public-connexion form button[type='submit'] {
@@ -276,25 +326,33 @@
   margin: 0;
 }
 
-@media (max-width: 760px) {
-  .public-entete {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-  }
-
+@media (max-width: 870px) {
   .public-navigation {
-    grid-area: 2 / 1 / 3 / -1;
-    gap: 0.2rem 0.6rem;
-    margin-left: 0;
+    order: 1;
+    flex: 0 0 100%;
+    margin: 0;
   }
 
   .public-introduction,
   .public-fonctionnalites {
     grid-template-columns: minmax(0, 1fr);
   }
+}
 
-  .public-introduction h1 {
-    max-width: none;
+@media (max-width: 480px) {
+  .public-entete .meditrack-logo {
+    width: 135px;
+  }
+
+  .public-entete > :is(button, select) {
+    padding-inline: 0.45rem;
+    font-size: 0.8rem;
+  }
+
+  .public-navigation {
+    justify-content: space-between;
+    gap: 0.125rem 0.5rem;
+    font-size: 0.8rem;
   }
 
   .public-actions .public-bouton {

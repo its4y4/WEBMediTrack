@@ -1,5 +1,6 @@
 import BoutonDeconnexion from './BoutonDeconnexion.jsx'
 import SuiviPatients from './SuiviPatients.jsx'
+import { LogoMediTrack } from './IdentiteMediTrack.jsx'
 import { SelecteurLangue } from './LangueMediTrack.jsx'
 import { utiliserLangue } from './langue.js'
 
@@ -14,7 +15,7 @@ export default function EspaceAccompagnement({ utilisateur, token, role, message
   return (
     <div className="tableau-de-bord">
       <header className="tableau-entete">
-        <strong className="tableau-marque">MediTrack</strong>
+        <LogoMediTrack />
         <div className="tableau-compte">
           <SelecteurLangue />
           {utilisateur?.name && <bdi>{utilisateur.name}</bdi>}

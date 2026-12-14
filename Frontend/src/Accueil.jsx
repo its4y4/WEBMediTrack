@@ -1,16 +1,20 @@
 import './Accueil.css'
+import { IconeMediTrack } from './IdentiteMediTrack.jsx'
 import { utiliserLangue } from './langue.js'
 
 const fonctionnalites = [
   {
+    icone: 'notifications',
     titre: 'Rappels de prise',
     description: 'Retrouvez les horaires prévus pour les traitements que vous avez enregistrés.',
   },
   {
+    icone: 'traitements',
     titre: 'Suivi des prises',
     description: 'Confirmez vos prises et consultez l’historique des prises effectuées ou oubliées.',
   },
   {
+    icone: 'stock',
     titre: 'Suivi du stock de médicaments',
     description: 'Vérifiez vos quantités restantes, l’autonomie estimée et les alertes de stock faible.',
   },
@@ -45,7 +49,7 @@ export default function Accueil({ ouvrirConnexion, ouvrirInscription }) {
         <aside className="public-apercu" aria-labelledby="titre-apercu">
           <div className="public-apercu-entete">
             <h2 id="titre-apercu">{t('Votre journée en un coup d’œil')}</h2>
-            <p>{t('Exemple avec des données fictives')}</p>
+            <IconeMediTrack nom="calendrier" />
           </div>
 
           <p className="public-compteur">
@@ -56,21 +60,27 @@ export default function Accueil({ ouvrirConnexion, ouvrirInscription }) {
 
           <ul className="public-exemple-prises">
             <li>
-              <time dateTime="08:00" dir="ltr">08:00</time>
-              <strong>{t('Médicament A')}</strong>
-              <span>{t('Confirmée')}</span>
+              <IconeMediTrack nom="confirmee" />
+              <div>
+                <strong>{t('Médicament A')}</strong>
+                <p><time dateTime="08:00" dir="ltr">08:00</time> · {t('Confirmée')}</p>
+              </div>
             </li>
             <li>
-              <time dateTime="09:00" dir="ltr">09:00</time>
-              <strong>{t('Médicament B')}</strong>
-              <span>{t('Confirmée')}</span>
+              <IconeMediTrack nom="confirmee" />
+              <div>
+                <strong>{t('Médicament B')}</strong>
+                <p><time dateTime="09:00" dir="ltr">09:00</time> · {t('Confirmée')}</p>
+              </div>
             </li>
             <li className="public-exemple-prochaine">
-              <time dateTime="20:00" dir="ltr">20:00</time>
-              <strong>{t('Médicament A')}</strong>
-              <span>{t('À confirmer')}</span>
+              <div>
+                <strong><time dateTime="20:00" dir="ltr">20:00</time> · {t('Médicament A')}</strong>
+                <p>{t('À confirmer')}</p>
+              </div>
             </li>
           </ul>
+          <p className="public-exemple-legende">{t('Exemple avec des données fictives')}</p>
         </aside>
       </section>
 
@@ -78,8 +88,9 @@ export default function Accueil({ ouvrirConnexion, ouvrirInscription }) {
         <h2 id="titre-fonctionnalites">{t('Fonctionnalités')}</h2>
 
         <div className="public-fonctionnalites">
-          {fonctionnalites.map(({ titre, description }) => (
+          {fonctionnalites.map(({ icone, titre, description }) => (
             <article className="public-fonctionnalite" key={titre}>
+              <span className="public-fonctionnalite-icone"><IconeMediTrack nom={icone} /></span>
               <h3>{t(titre)}</h3>
               <p>{t(description)}</p>
             </article>

@@ -49,15 +49,16 @@ export function FournisseurLangue({ children }) {
   )
 }
 
-export function SelecteurLangue() {
+export function SelecteurLangue({ id, valeur, surChangement }) {
   const { langue, changerLangue, t } = utiliserLangue()
 
   return (
     <select
+      id={id}
       className="meditrack-selecteur-langue"
       aria-label={t('Langue de l’interface')}
-      value={langue}
-      onChange={(event) => changerLangue(event.target.value)}
+      value={valeur ?? langue}
+      onChange={(event) => (surChangement ?? changerLangue)(event.target.value)}
     >
       <option value="fr" lang="fr">Français</option>
       <option value="ar" lang="ar" dir="rtl">العربية</option>

@@ -3,6 +3,8 @@ import { utiliserLangue } from './langue.js'
 import AjouterMedicament from './AjouterMedicament.jsx'
 import DetailMedicament from './DetailMedicament.jsx'
 import EspacePatient from './EspacePatient.jsx'
+import { IconeMediTrack } from './IdentiteMediTrack.jsx'
+import { lirePreferencesPatient } from './preferencesPatient.js'
 import StockMedicaments from './StockMedicaments.jsx'
 import './MesMedicaments.css'
 
@@ -13,6 +15,7 @@ export default function MesMedicaments({ token, ...espace }) {
   const [formulaire, setFormulaire] = useState(null)
   const [medicamentVu, setMedicamentVu] = useState(null)
   const [alertesStock, setAlertesStock] = useState([])
+  const [{ afficherAlertesStock }] = useState(() => lirePreferencesPatient(espace.utilisateur?.id))
 
   useEffect(() => {
     window.scrollTo(0, 0)
@@ -62,26 +65,33 @@ export default function MesMedicaments({ token, ...espace }) {
           </button>
         </div>
 
-        {alertesStock.length > 0 && (
+        {afficherAlertesStock && alertesStock.length > 0 && (
           <section className="medicaments-alerte" aria-labelledby="stock-faible-titre">
-            <h2 id="stock-faible-titre">{t('Stock faible')}</h2>
-            <p>
-              {alertesStock
-                .map(({ name, dosage }) => dosage ? `${name} (${dosage})` : name)
-                .join(', ')}
-            </p>
+            <IconeMediTrack nom="alerte" />
+            <div>
+              <h2 id="stock-faible-titre">{t('Stock faible')}</h2>
+              <p>
+                {alertesStock
+                  .map(({ name, dosage }) => dosage ? `${name} (${dosage})` : name)
+                  .join(', ')}
+              </p>
+            </div>
           </section>
         )}
 
         <div className="medicaments-outils">
           <label className="medicaments-recherche" htmlFor="recherche-medicaments">
             {t('Rechercher par nom ou dosage')}
-            <input
-              id="recherche-medicaments"
-              type="search"
-              value={recherche}
-              onChange={(event) => setRecherche(event.target.value)}
-            />
+            <span className="medicaments-champ-recherche">
+              <IconeMediTrack nom="recherche" />
+              <input
+                id="recherche-medicaments"
+                type="search"
+                placeholder={t('Rechercher par nom ou dosage')}
+                value={recherche}
+                onChange={(event) => setRecherche(event.target.value)}
+              />
+            </span>
           </label>
 
           <div className="medicaments-filtres" role="group" aria-label={t('État du stock')}>
