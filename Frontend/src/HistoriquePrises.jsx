@@ -36,12 +36,19 @@ export default function HistoriquePrises({ token, retournerTableauDeBord }) {
         if (controleur.signal.aborted) return
 
         if (!reponse.ok) {
-          setMessage(`Chargement impossible (HTTP ${reponse.status}).`)
+          setMessage([404, 405].includes(reponse.status)
+            ? 'L’historique des prises est indisponible avec cette version de l’API.'
+            : `Chargement impossible (HTTP ${reponse.status}).`)
           return
         }
 
         const resultat = await reponse.json()
         if (controleur.signal.aborted) return
+
+        if (!Array.isArray(resultat?.data)) {
+          setMessage('La réponse de Laravel contient un format inattendu.')
+          return
+        }
 
         setHistorique(resultat)
         setMessage(resultat.data.length === 0 ? 'Aucune prise enregistrée.' : '')

@@ -149,6 +149,7 @@ function MediTrack() {
           <div className="suivi-patient">
             <PageSuivi
               token={session.token}
+              idPatient={utilisateur.id}
               retournerTableauDeBord={espace.ouvrirTableauDeBord}
             />
           </div>

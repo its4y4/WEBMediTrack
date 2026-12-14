@@ -26,7 +26,9 @@ export default function IndicateurObservance({ token, recevoirIndicateur }) {
         if (controleur.signal.aborted) return
 
         if (!reponse.ok) {
-          setMessage(`Chargement impossible (HTTP ${reponse.status}).`)
+          setMessage([404, 405].includes(reponse.status)
+            ? 'L’indicateur d’observance est indisponible avec cette version de l’API.'
+            : `Chargement impossible (HTTP ${reponse.status}).`)
           return
         }
 

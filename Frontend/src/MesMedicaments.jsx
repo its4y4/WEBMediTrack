@@ -15,11 +15,19 @@ export default function MesMedicaments({ token, ...espace }) {
   const [formulaire, setFormulaire] = useState(null)
   const [medicamentVu, setMedicamentVu] = useState(null)
   const [alertesStock, setAlertesStock] = useState([])
-  const [{ afficherAlertesStock }] = useState(() => lirePreferencesPatient(espace.utilisateur?.id))
+  const [apiParPatient, setApiParPatient] = useState(null)
+  const idPatient = espace.utilisateur?.id
+  const [{ afficherAlertesStock }] = useState(() => lirePreferencesPatient(idPatient))
 
   useEffect(() => {
     window.scrollTo(0, 0)
   }, [formulaire, medicamentVu])
+
+  function retournerListe() {
+    setApiParPatient(null)
+    setFormulaire(null)
+    setMedicamentVu(null)
+  }
 
   let contenu
 
@@ -28,8 +36,9 @@ export default function MesMedicaments({ token, ...espace }) {
       <div className="medicaments-sous-page">
         <DetailMedicament
           token={token}
+          apiParPatient={apiParPatient}
           medicamentId={medicamentVu}
-          retournerListe={() => setMedicamentVu(null)}
+          retournerListe={retournerListe}
         />
       </div>
     )
@@ -38,12 +47,14 @@ export default function MesMedicaments({ token, ...espace }) {
       <div className="medicaments-sous-page">
         <AjouterMedicament
           token={token}
+          idPatient={idPatient}
+          apiParPatient={apiParPatient}
           medicament={formulaire.medicament}
-          annuler={() => setFormulaire(null)}
+          annuler={retournerListe}
           medicamentEnregistre={() => {
             setRecherche('')
             setStockFaibleSeulement(false)
-            setFormulaire(null)
+            retournerListe()
           }}
         />
       </div>
@@ -59,6 +70,7 @@ export default function MesMedicaments({ token, ...espace }) {
           <button
             type="button"
             className="tableau-action-principale"
+            disabled={apiParPatient === null}
             onClick={() => setFormulaire({ medicament: null })}
           >
             {t('Ajouter un médicament')}
@@ -114,11 +126,13 @@ export default function MesMedicaments({ token, ...espace }) {
 
         <StockMedicaments
           token={token}
+          idPatient={idPatient}
           recherche={recherche}
           stockFaibleSeulement={stockFaibleSeulement}
           modifierMedicament={(medicament) => setFormulaire({ medicament })}
           voirMedicament={(medicament) => setMedicamentVu(medicament.id)}
           recevoirAlertesStock={setAlertesStock}
+          recevoirApiParPatient={setApiParPatient}
         />
       </main>
     )

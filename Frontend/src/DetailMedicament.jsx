@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { urlApi } from './apiMedicaments.js'
 import { utiliserLangue } from './langue.js'
 
 const types = {
@@ -15,7 +16,7 @@ function afficherDateHeure(dateHeure, t) {
   return `${date} ${t('à')} ${heure}`
 }
 
-export default function DetailMedicament({ token, medicamentId, retournerListe }) {
+export default function DetailMedicament({ token, apiParPatient, medicamentId, retournerListe }) {
   const { locale, t } = utiliserLangue()
   const [page, setPage] = useState(1)
   const [detail, setDetail] = useState(null)
@@ -26,16 +27,16 @@ export default function DetailMedicament({ token, medicamentId, retournerListe }
 
     async function chargerFiche() {
       try {
-        const reponse = await fetch(
-          `http://127.0.0.1:8000/api/stock/${medicamentId}/movements?page=${page}`,
-          {
-            headers: {
-              Accept: 'application/json',
-              Authorization: `Bearer ${token}`,
-            },
-            signal: controleur.signal,
-          }
-        )
+        const chemin = apiParPatient
+          ? `/medications/${medicamentId}`
+          : `/stock/${medicamentId}/movements?page=${page}`
+        const reponse = await fetch(urlApi + chemin, {
+          headers: {
+            Accept: 'application/json',
+            Authorization: `Bearer ${token}`,
+          },
+          signal: controleur.signal,
+        })
 
         if (controleur.signal.aborted) return
 
@@ -47,7 +48,14 @@ export default function DetailMedicament({ token, medicamentId, retournerListe }
         const resultat = await reponse.json()
         if (controleur.signal.aborted) return
 
-        setDetail(resultat)
+        const medication = apiParPatient ? resultat?.data : resultat?.medication
+        const movements = apiParPatient ? null : resultat?.movements
+        if (!medication || (!apiParPatient && !Array.isArray(movements?.data))) {
+          setMessage('La réponse de Laravel contient un format inattendu.')
+          return
+        }
+
+        setDetail({ medication, movements })
         setMessage('')
       } catch {
         if (!controleur.signal.aborted) {
@@ -58,7 +66,7 @@ export default function DetailMedicament({ token, medicamentId, retournerListe }
 
     chargerFiche()
     return () => controleur.abort()
-  }, [token, medicamentId, page])
+  }, [token, apiParPatient, medicamentId, page])
 
   function ouvrirPage(numero) {
     setDetail(null)
@@ -104,9 +112,13 @@ export default function DetailMedicament({ token, medicamentId, retournerListe }
 
           <h2>{t('Mouvements de stock')}</h2>
 
-          {mouvements.data.length === 0 ? (
+          {!mouvements && <p>{t('Les mouvements de stock sont indisponibles avec cette version de l’API.')}</p>}
+
+          {mouvements?.data.length === 0 && (
             <p>{t('Aucun mouvement enregistré.')}</p>
-          ) : (
+          )}
+
+          {mouvements?.data.length > 0 && (
             <ul>
               {mouvements.data.map((mouvement) => {
                 const quantite = Number(mouvement.quantity_change)
@@ -126,7 +138,7 @@ export default function DetailMedicament({ token, medicamentId, retournerListe }
             </ul>
           )}
 
-          {mouvements.last_page > 1 && (
+          {mouvements?.last_page > 1 && (
             <nav aria-label={t('Pages des mouvements de stock')}>
               <button
                 type="button"

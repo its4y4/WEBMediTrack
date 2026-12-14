@@ -1,8 +1,11 @@
 import { useState } from 'react'
+import { cheminMedicamentsDuPatient, urlApi } from './apiMedicaments.js'
 import { utiliserLangue } from './langue.js'
 
 export default function AjouterMedicament({
   token,
+  idPatient,
+  apiParPatient,
   medicament = null,
   annuler,
   medicamentEnregistre,
@@ -11,19 +14,22 @@ export default function AjouterMedicament({
   const [message, setMessage] = useState('')
   const [envoiEnCours, setEnvoiEnCours] = useState(false)
   const modification = medicament !== null
+  const stockMaximum = apiParPatient ? 999999 : 999999.99
 
   async function enregistrer(event) {
     event.preventDefault()
 
     const donnees = Object.fromEntries(new FormData(event.currentTarget))
-    const chemin = modification ? `/medications/${medicament.id}` : '/medications'
+    const cheminListe = apiParPatient ? cheminMedicamentsDuPatient(idPatient) : '/medications'
+    const chemin = modification ? `/medications/${medicament.id}` : cheminListe
+    const methodeModification = apiParPatient ? 'PATCH' : 'PUT'
 
     setMessage('')
     setEnvoiEnCours(true)
 
     try {
-      const reponse = await fetch(`http://127.0.0.1:8000/api${chemin}`, {
-        method: modification ? 'PUT' : 'POST',
+      const reponse = await fetch(urlApi + chemin, {
+        method: modification ? methodeModification : 'POST',
         headers: {
           Accept: 'application/json',
           'Content-Type': 'application/json',
@@ -33,8 +39,9 @@ export default function AjouterMedicament({
       })
 
       if (!reponse.ok) {
-        const resultat = reponse.status === 422 ? await reponse.json() : {}
-        setMessage(resultat.message ?? `Enregistrement impossible (HTTP ${reponse.status}).`)
+        const resultat = await reponse.json().catch(() => null)
+        const erreur = Object.values(resultat?.errors ?? {}).flat()[0]
+        setMessage(erreur ?? resultat?.message ?? `Enregistrement impossible (HTTP ${reponse.status}).`)
         return
       }
 
@@ -89,10 +96,10 @@ export default function AjouterMedicament({
               <br />
               <input
                 id="stock-initial"
-                name="current_stock"
+                name={apiParPatient ? 'initial_stock' : 'current_stock'}
                 type="number"
                 min="0"
-                max="999999.99"
+                max={stockMaximum}
                 step="0.01"
                 defaultValue="0"
                 required
@@ -109,7 +116,7 @@ export default function AjouterMedicament({
             name="minimum_threshold"
             type="number"
             min="0"
-            max="999999.99"
+            max={stockMaximum}
             step="0.01"
             defaultValue={medicament?.minimum_threshold ?? '0'}
             required

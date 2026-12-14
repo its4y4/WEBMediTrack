@@ -1,19 +1,21 @@
 import { useEffect, useState } from 'react'
+import { lireMedicaments, urlApi } from './apiMedicaments.js'
 import { utiliserLangue } from './langue.js'
-
-const urlApi = 'http://127.0.0.1:8000/api'
 
 export default function StockMedicaments({
   token,
+  idPatient,
   recherche = '',
   stockFaibleSeulement = false,
   modifierMedicament,
   voirMedicament,
   recevoirAlertesStock,
+  recevoirApiParPatient,
   afficherAlerteStock = true,
 }) {
   const { locale, t } = utiliserLangue()
   const [medicaments, setMedicaments] = useState(null)
+  const [apiParPatient, setApiParPatient] = useState(null)
   const [message, setMessage] = useState('Chargement du stock…')
   const [retraitEnCours, setRetraitEnCours] = useState(false)
   const [medicamentStock, setMedicamentStock] = useState(null)
@@ -38,30 +40,27 @@ export default function StockMedicaments({
 
     async function chargerStock() {
       try {
-        const reponse = await fetch(`${urlApi}/stock`, {
-          headers: {
-            Accept: 'application/json',
-            Authorization: `Bearer ${token}`,
-          },
+        const liste = await lireMedicaments({
+          token,
+          idPatient,
           signal: controleur.signal,
         })
 
         if (controleur.signal.aborted) return
 
-        if (!reponse.ok) {
-          setMessage(`Impossible de charger le stock (HTTP ${reponse.status}).`)
+        if (!liste.reponse.ok) {
+          setMessage(`Impossible de charger le stock (HTTP ${liste.reponse.status}).`)
           return
         }
 
-        const resultat = await reponse.json()
-        if (controleur.signal.aborted) return
-
-        if (!Array.isArray(resultat?.data)) {
+        if (liste.medicaments === null) {
           setMessage('Impossible de lire la liste des médicaments.')
           return
         }
 
-        setMedicaments(resultat.data)
+        setMedicaments(liste.medicaments)
+        setApiParPatient(liste.apiParPatient)
+        recevoirApiParPatient?.(liste.apiParPatient)
         setMessage('')
       } catch {
         if (!controleur.signal.aborted) {
@@ -72,7 +71,7 @@ export default function StockMedicaments({
 
     chargerStock()
     return () => controleur.abort()
-  }, [token])
+  }, [token, idPatient, recevoirApiParPatient])
 
   useEffect(() => {
     recevoirAlertesStock?.((medicaments ?? []).filter((medicament) => medicament.stock_low))
@@ -88,8 +87,9 @@ export default function StockMedicaments({
     setMessage('')
 
     try {
-      const reponse = await fetch(`${urlApi}/medications/${medicament.id}`, {
-        method: 'DELETE',
+      const chemin = `/medications/${medicament.id}`
+      const reponse = await fetch(urlApi + (apiParPatient ? `${chemin}/deactivate` : chemin), {
+        method: apiParPatient ? 'PATCH' : 'DELETE',
         headers: {
           Accept: 'application/json',
           Authorization: `Bearer ${token}`,
@@ -97,7 +97,8 @@ export default function StockMedicaments({
       })
 
       if (!reponse.ok) {
-        setMessage(`Retrait impossible (HTTP ${reponse.status}).`)
+        const resultat = await reponse.json().catch(() => null)
+        setMessage(resultat?.message ?? `Retrait impossible (HTTP ${reponse.status}).`)
         return
       }
 
@@ -173,6 +174,12 @@ export default function StockMedicaments({
       {message && (
         <p className="medicaments-message" role="status">
           {typeof message === 'string' ? t(message) : t(message.texte, { nom: message.nom })}
+        </p>
+      )}
+
+      {modifierMedicament && apiParPatient && medicaments?.length > 0 && (
+        <p className="medicaments-message">
+          {t('Le réapprovisionnement est indisponible avec cette version de l’API.')}
         </p>
       )}
 
@@ -259,21 +266,23 @@ export default function StockMedicaments({
                       {t('Retirer')}
                     </button>
 
-                    <button
-                      type="button"
-                      disabled={actionEnCours}
-                      aria-expanded={medicamentStock === medicament.id}
-                      aria-label={`${t('Ajouter au stock')} ${medicament.name}`}
-                      onClick={() => {
-                        setMessage('')
-                        setMedicamentStock(medicament.id)
-                      }}
-                    >
-                      {t('Ajouter au stock')}
-                    </button>
+                    {!apiParPatient && (
+                      <button
+                        type="button"
+                        disabled={actionEnCours}
+                        aria-expanded={medicamentStock === medicament.id}
+                        aria-label={`${t('Ajouter au stock')} ${medicament.name}`}
+                        onClick={() => {
+                          setMessage('')
+                          setMedicamentStock(medicament.id)
+                        }}
+                      >
+                        {t('Ajouter au stock')}
+                      </button>
+                    )}
                   </div>
 
-                  {medicamentStock === medicament.id && (
+                  {!apiParPatient && medicamentStock === medicament.id && (
                     <form
                       className="medicaments-ajout-stock"
                       onSubmit={(event) => ajouterAuStock(event, medicament)}

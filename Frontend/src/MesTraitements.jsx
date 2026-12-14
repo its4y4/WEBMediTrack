@@ -5,6 +5,8 @@ import ModifierTraitement from './ModifierTraitement.jsx'
 import ModifierFinTraitement from './ModifierFinTraitement.jsx'
 import AnnulerPlanification from './AnnulerPlanification.jsx'
 
+const traitementsIndisponibles = 'Les traitements sont indisponibles avec cette version de l’API.'
+
 function afficherDate(date) {
   return date.split('-').reverse().join('/')
 }
@@ -33,7 +35,7 @@ function afficherStatutTraitement(traitement) {
   return 'Actif'
 }
 
-export default function MesTraitements({ token, retournerTableauDeBord }) {
+export default function MesTraitements({ token, idPatient, retournerTableauDeBord }) {
   const { locale, t } = utiliserLangue()
   const [traitements, setTraitements] = useState([])
   const [message, setMessage] = useState('Chargement des traitements…')
@@ -55,8 +57,12 @@ export default function MesTraitements({ token, retournerTableauDeBord }) {
           signal: controleur.signal,
         })
 
+        if (controleur.signal.aborted) return
+
         if (!reponse.ok) {
-          setMessage(`Chargement impossible (HTTP ${reponse.status}).`)
+          setMessage([404, 405].includes(reponse.status)
+            ? traitementsIndisponibles
+            : `Chargement impossible (HTTP ${reponse.status}).`)
           return
         }
 
@@ -85,6 +91,7 @@ export default function MesTraitements({ token, retournerTableauDeBord }) {
     return (
       <AjouterTraitement
         token={token}
+        idPatient={idPatient}
         retournerListe={() => {
           setTraitements([])
           setMessage('Chargement des traitements…')
@@ -118,7 +125,11 @@ export default function MesTraitements({ token, retournerTableauDeBord }) {
     <main className="accueil">
       <h1>{t('Mes traitements')}</h1>
 
-      <button type="button" onClick={() => setFormulaireOuvert(true)}>
+      <button
+        type="button"
+        disabled={message === traitementsIndisponibles || message === 'Chargement des traitements…'}
+        onClick={() => setFormulaireOuvert(true)}
+      >
         {t('Ajouter un traitement')}
       </button>
 

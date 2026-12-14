@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react'
+import { lireMedicaments } from './apiMedicaments.js'
 import { utiliserLangue } from './langue.js'
 
-export default function AjouterTraitement({ token, retournerListe }) {
+export default function AjouterTraitement({ token, idPatient, retournerListe }) {
   const { t } = utiliserLangue()
   const [medicaments, setMedicaments] = useState([])
   const [nombreHoraires, setNombreHoraires] = useState(1)
@@ -13,25 +14,27 @@ export default function AjouterTraitement({ token, retournerListe }) {
 
     async function chargerMedicaments() {
       try {
-        const reponse = await fetch('http://127.0.0.1:8000/api/stock', {
-          headers: {
-            Accept: 'application/json',
-            Authorization: `Bearer ${token}`,
-          },
+        const { reponse, medicaments } = await lireMedicaments({
+          token,
+          idPatient,
           signal: controleur.signal,
         })
+
+        if (controleur.signal.aborted) return
 
         if (!reponse.ok) {
           setMessage(`Chargement impossible (HTTP ${reponse.status}).`)
           return
         }
 
-        const resultat = await reponse.json()
-        if (controleur.signal.aborted) return
+        if (medicaments === null) {
+          setMessage('Impossible de lire la liste des médicaments.')
+          return
+        }
 
-        setMedicaments(resultat.data)
+        setMedicaments(medicaments)
         setMessage(
-          resultat.data.length === 0
+          medicaments.length === 0
             ? 'Ajoute d’abord un médicament dans Mes médicaments.'
             : ''
         )
@@ -44,7 +47,7 @@ export default function AjouterTraitement({ token, retournerListe }) {
 
     chargerMedicaments()
     return () => controleur.abort()
-  }, [token])
+  }, [token, idPatient])
 
   async function enregistrer(event) {
     event.preventDefault()

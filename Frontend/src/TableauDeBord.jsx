@@ -79,6 +79,7 @@ export default function TableauDeBord({
     const controleur = new AbortController()
     lecturePlanning.current = controleur
     let minuteur
+    let planningDisponible = true
 
     async function actualiserPlanning() {
       // Le jour du planning est calculé en UTC par Laravel.
@@ -99,7 +100,11 @@ export default function TableauDeBord({
         if (controleur.signal.aborted) return
 
         if (!reponse.ok) {
-          setMessageChargement(`Impossible de charger les prises (HTTP ${reponse.status}).`)
+          planningDisponible = ![404, 405].includes(reponse.status)
+          if (!planningDisponible) setPrises(null)
+          setMessageChargement(planningDisponible
+            ? `Impossible de charger les prises (HTTP ${reponse.status}).`
+            : 'Les prises du jour sont indisponibles avec cette version de l’API.')
           return
         }
 
@@ -133,7 +138,7 @@ export default function TableauDeBord({
           setMessageChargement('Impossible d’obtenir une réponse de Laravel.')
         }
       } finally {
-        if (!controleur.signal.aborted) {
+        if (!controleur.signal.aborted && planningDisponible) {
           minuteur = window.setTimeout(actualiserPlanning, intervalleActualisation)
         }
       }
@@ -382,6 +387,7 @@ export default function TableauDeBord({
                 <StockMedicaments
                   key={`stock-${versionStock}`}
                   token={token}
+                  idPatient={utilisateur.id}
                   recevoirAlertesStock={setAlertesStock}
                   afficherAlerteStock={preferences.afficherAlertesStock}
                 />
