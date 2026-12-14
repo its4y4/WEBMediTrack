@@ -1,0 +1,30 @@
+<?php
+
+namespace App\Http\Resources;
+
+use Illuminate\Http\Request;
+use Illuminate\Http\Resources\Json\JsonResource;
+
+/**
+ * Exactly what React receives for one medication (nothing more).
+ */
+class MedicationResource extends JsonResource
+{
+    public function toArray(Request $request): array
+    {
+        return [
+            'id' => $this->id,
+            'name' => $this->name,
+            'form' => $this->form,
+            'dosage' => $this->dosage,
+            'stock_unit' => $this->stock_unit,
+            'minimum_threshold' => (float) $this->minimum_threshold,
+            'current_stock' => (float) $this->current_stock,
+            'is_low_stock' => $this->isLowStock(),
+            'status' => $this->status,
+            'notes' => $this->notes,
+            'created_at' => $this->created_at?->toIso8601String(),
+            'updated_at' => $this->updated_at?->toIso8601String(),
+        ];
+    }
+}

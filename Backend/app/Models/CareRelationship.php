@@ -22,6 +22,19 @@ class CareRelationship extends Model
     public const STATUS_ACTIVE = 'active';
     public const STATUS_REVOKED = 'revoked';
 
+    // The permissions a patient can grant to a tutor (= the boolean columns)
+    public const PERM_CONFIRM_DOSES = 'can_confirm_doses';
+    public const PERM_MANAGE_MEDICATIONS = 'can_manage_medications';
+    public const PERM_MANAGE_TREATMENTS = 'can_manage_treatments';
+    public const PERM_MANAGE_STOCK = 'can_manage_stock';
+
+    public const PERMISSIONS = [
+        self::PERM_CONFIRM_DOSES,
+        self::PERM_MANAGE_MEDICATIONS,
+        self::PERM_MANAGE_TREATMENTS,
+        self::PERM_MANAGE_STOCK,
+    ];
+
     protected function casts(): array
     {
         return [

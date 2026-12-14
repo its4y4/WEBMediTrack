@@ -22,7 +22,7 @@ use Laravel\Sanctum\HasApiTokens;
 class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
-        use HasApiTokens, HasFactory, Notifiable;
+    use HasApiTokens, HasFactory, Notifiable;
 
     // ---------- Allowed values (same as the enums in the migration) ----------
 
@@ -76,6 +76,61 @@ class User extends Authenticatable
     public function isActive(): bool
     {
         return $this->account_status === self::STATUS_ACTIVE;
+    }
+
+    // ---------- Access helpers (used by the Policies) ----------
+
+    /**
+     * Can this user SEE the data of $patient?
+     * Yes if: it is me, or I am an ACTIVE tutor of this patient, or an ACTIVELY assigned supervisor.
+     */
+    public function canViewPatient(User $patient): bool
+    {
+        if (! $patient->isPatient()) {
+            return false;
+        }
+
+        if ($this->id === $patient->id) {
+            return true;
+        }
+
+        if ($this->isTutor()) {
+            return $this->accompaniedPatients()->whereKey($patient->id)->exists();
+        }
+
+        if ($this->isSupervisor()) {
+            return $this->supervisedPatients()->whereKey($patient->id)->exists();
+        }
+
+        return false;
+    }
+
+    /**
+     * Can this user CHANGE a kind of data of $patient?
+     * Yes if: it is me (the patient), or I am an ACTIVE tutor who has this permission.
+     * Supervisors are read-only: always false.
+     *
+     * @param  string  $permission  one of CareRelationship::PERMISSIONS (e.g. 'can_manage_medications')
+     */
+    public function canManagePatientData(User $patient, string $permission): bool
+    {
+        if (! $patient->isPatient()) {
+            return false;
+        }
+
+        if ($this->id === $patient->id) {
+            return true;
+        }
+
+        if (! $this->isTutor() || ! in_array($permission, CareRelationship::PERMISSIONS, true)) {
+            return false;
+        }
+
+        return CareRelationship::where('patient_id', $patient->id)
+            ->where('tutor_id', $this->id)
+            ->where('status', CareRelationship::STATUS_ACTIVE)
+            ->where($permission, true)
+            ->exists();
     }
 
     // ---------- Model events ----------
