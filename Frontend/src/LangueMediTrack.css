@@ -1,0 +1,51 @@
+.meditrack-selecteur-langue {
+  max-inline-size: 100%;
+  min-block-size: 44px;
+  padding: 0.45rem 0.6rem;
+  border: 1px solid #9db2cf;
+  border-radius: 8px;
+  background: #fff;
+  color: #24324a;
+  font: inherit;
+  cursor: pointer;
+}
+
+.meditrack-selecteur-langue:focus-visible {
+  outline: 3px solid #31578c;
+  outline-offset: 2px;
+}
+
+[dir='rtl'] :is(.meditrack-public, .public-connexion, .tableau-de-bord, .suivi-patient, .accueil),
+[dir='rtl'] .tableau-menu :is(a, button),
+[dir='rtl'] .medicaments-tableau :is(th, td) {
+  text-align: start;
+}
+
+[dir='rtl'] .tableau-menu {
+  border-right: 0;
+  border-inline-end: 1px solid var(--tableau-bordure);
+}
+
+[dir='rtl'] .public-navigation {
+  margin-left: 0;
+  margin-inline-start: auto;
+}
+
+[dir='rtl'] .tableau-heure {
+  margin-right: 0;
+  margin-inline-end: 0.6rem;
+}
+
+.meditrack-public .public-entete {
+  flex-wrap: wrap;
+}
+
+@media (max-width: 760px) {
+  [dir='rtl'] .tableau-menu {
+    border-inline-end: 0;
+  }
+
+  [dir='rtl'] .public-navigation {
+    margin-inline-start: 0;
+  }
+}

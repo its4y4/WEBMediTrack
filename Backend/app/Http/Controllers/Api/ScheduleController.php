@@ -1,0 +1,361 @@
+<?php
+
+namespace App\Http\Controllers\Api;
+
+use App\Http\Controllers\Controller;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+
+class ScheduleController extends Controller
+{
+    public function store(Request $request): JsonResponse
+{
+    $patient = $request->user();
+    $role = strtolower((string) $patient->getRawOriginal('role'));
+    abort_unless($role === 'patient', 403, 'Cette action est réservée aux patients.');
+
+    $donnees = $request->validate([
+        'medication_id' => ['required', 'integer'],
+        'start_date' => ['required', 'date_format:Y-m-d'],
+        'end_date' => ['nullable', 'date_format:Y-m-d', 'after_or_equal:start_date'],
+        ...$this->reglesPrises(),
+    ]);
+
+    $id = DB::transaction(function () use ($donnees, $patient) {
+        $medicament = DB::table('medications')
+            ->where('id', $donnees['medication_id'])
+            ->where('patient_id', $patient->id)
+            ->where('status', 'active')
+            ->lockForUpdate()
+            ->first();
+
+        abort_if($medicament === null, 404, 'Médicament introuvable dans ta liste active.');
+
+        $maintenant = now();
+        $fin = $donnees['end_date'] ?? null;
+        $statut = $fin !== null && $fin < $maintenant->toDateString()
+            ? 'ended'
+            : 'active';
+
+        $traitementId = DB::table('treatment_schedules')->insertGetId([
+            'medication_id' => $medicament->id,
+            'created_by' => $patient->id,
+            'start_date' => $donnees['start_date'],
+            'end_date' => $fin,
+            'interval_days' => $donnees['interval_days'],
+            'quantity_per_dose' => $donnees['quantity_per_dose'],
+            'status' => $statut,
+            'created_at' => $maintenant,
+            'updated_at' => $maintenant,
+        ]);
+
+        $this->enregistrerHoraires($traitementId, $donnees['intake_times']);
+
+        return $traitementId;
+    });
+
+    return response()->json(['id' => $id], 201);
+}
+    public function generateToday(Request $request): JsonResponse
+{
+    $patient = $request->user();
+    $role = strtolower((string) $patient->getRawOriginal('role'));
+    abort_unless($role === 'patient', 403, 'Cette action est réservée aux patients.');
+
+    $maintenant = now();
+    $date = $maintenant->toDateString();
+
+    DB::transaction(function () use ($patient, $maintenant, $date) {
+        $horaires = DB::table('treatment_schedules')
+            ->join('medications', 'medications.id', '=', 'treatment_schedules.medication_id')
+            ->join('schedule_times', 'schedule_times.treatment_schedule_id', '=', 'treatment_schedules.id')
+            ->where('medications.patient_id', $patient->id)
+            ->where('medications.status', 'active')
+            ->where('treatment_schedules.status', 'active')
+            ->where('treatment_schedules.start_date', '<=', $date)
+            ->where(function ($requete) use ($date) {
+                $requete->whereNull('treatment_schedules.end_date')
+                    ->orWhere('treatment_schedules.end_date', '>=', $date);
+            })
+            ->whereRaw(
+                'MOD(DATEDIFF(?, treatment_schedules.start_date), treatment_schedules.interval_days) = 0',
+                [$date]
+            )
+            ->lockForUpdate()
+            ->get([
+                'treatment_schedules.id as treatment_schedule_id',
+                'treatment_schedules.quantity_per_dose',
+                'schedule_times.intake_time',
+            ]);
+
+        $prises = [];
+
+        foreach ($horaires as $horaire) {
+            $prises[] = [
+                'treatment_schedule_id' => $horaire->treatment_schedule_id,
+                'scheduled_at' => $date . ' ' . $horaire->intake_time,
+                'planned_quantity' => $horaire->quantity_per_dose,
+                'status' => 'pending',
+                'created_at' => $maintenant,
+                'updated_at' => $maintenant,
+            ];
+        }
+
+        if ($prises !== []) {
+            DB::table('dose_records')->upsert(
+                $prises,
+                ['treatment_schedule_id', 'scheduled_at'],
+                ['treatment_schedule_id']
+            );
+        }
+    }, 3);
+
+    return $this->today($request, $date);
+}
+    public function today(Request $request, ?string $date = null): JsonResponse
+    {
+        $date ??= today()->toDateString();
+        $prises = DB::table('dose_records')
+            ->join('treatment_schedules', 'treatment_schedules.id', '=', 'dose_records.treatment_schedule_id')
+            ->join('medications', 'medications.id', '=', 'treatment_schedules.medication_id')
+            ->where('medications.patient_id', $request->user()->id)
+            ->whereDate('dose_records.scheduled_at', $date)
+            ->orderBy('dose_records.scheduled_at')
+            ->get([
+                'dose_records.id',
+                'medications.name as medication_name',
+                'medications.dosage',
+                'dose_records.scheduled_at',
+                'dose_records.status',
+            ]);
+        $heureActuelle = now()->toDateTimeString();
+
+        foreach ($prises as $prise) {
+            $prise->can_mark_missed = $prise->status === 'pending'
+                && $prise->scheduled_at <= $heureActuelle;
+        }
+
+        return response()->json(['data' => $prises]);
+    }
+    public function index(Request $request): JsonResponse
+{
+    $traitements = DB::table('treatment_schedules')
+        ->join('medications', 'medications.id', '=', 'treatment_schedules.medication_id')
+        ->where('medications.patient_id', $request->user()->id)
+        ->orderBy('medications.name')
+        ->orderByDesc('treatment_schedules.start_date')
+        ->get([
+            'treatment_schedules.id',
+            'medications.name as medication_name',
+            'medications.dosage',
+            'medications.stock_unit',
+            'treatment_schedules.start_date',
+            'treatment_schedules.end_date',
+            'treatment_schedules.interval_days',
+            'treatment_schedules.quantity_per_dose',
+            'treatment_schedules.status',
+        ]);
+
+    $horairesParTraitement = DB::table('schedule_times')
+        ->whereIn('treatment_schedule_id', $traitements->pluck('id'))
+        ->orderBy('intake_time')
+        ->get(['treatment_schedule_id', 'intake_time'])
+        ->groupBy('treatment_schedule_id');
+
+    foreach ($traitements as $traitement) {
+        $traitement->intake_times = $horairesParTraitement
+            ->get($traitement->id, collect())
+            ->pluck('intake_time');
+    }
+
+    return response()->json(['data' => $traitements]);
+}
+    public function updateEndDate(Request $request, int $id)
+{
+    $utilisateur = $request->user();
+    abort_unless(strtolower((string) $utilisateur->getRawOriginal('role')) === 'patient', 403);
+
+    $donnees = $request->validate([
+        'end_date' => ['present', 'nullable', 'date_format:Y-m-d'],
+    ]);
+
+    return DB::transaction(function () use ($utilisateur, $id, $donnees) {
+        $traitement = DB::table('treatment_schedules as s')
+            ->join('medications as m', 'm.id', '=', 's.medication_id')
+            ->where('s.id', $id)
+            ->where('m.patient_id', $utilisateur->id)
+            ->where('s.status', 'active')
+            ->where('m.status', 'active')
+            ->select('s.id', 's.start_date')
+            ->lockForUpdate()
+            ->first();
+
+        if (!$traitement) {
+            return response()->json(['message' => 'Traitement actif introuvable.'], 404);
+        }
+
+        $dateFin = $donnees['end_date'];
+        $dateMinimale = max($traitement->start_date, today()->toDateString());
+
+        if ($dateFin !== null && $dateFin < $dateMinimale) {
+            return response()->json([
+                'message' => 'Choisis une date de fin à partir du ' . $dateMinimale . '.',
+            ], 422);
+        }
+
+        DB::table('treatment_schedules')
+            ->where('id', $traitement->id)
+            ->update([
+                'end_date' => $dateFin,
+                'updated_at' => now(),
+            ]);
+
+        return response()->json([
+            'data' => [
+                'id' => $traitement->id,
+                'end_date' => $dateFin,
+            ],
+        ]);
+    }, 3);
+}
+    public function update(Request $request, int $id): JsonResponse
+    {
+        $utilisateur = $request->user();
+        abort_unless(strtolower((string) $utilisateur->getRawOriginal('role')) === 'patient', 403);
+
+        $donnees = $request->validate($this->reglesPrises());
+
+        return DB::transaction(function () use ($utilisateur, $id, $donnees) {
+            $planification = DB::table('treatment_schedules as s')
+                ->join('medications as m', 'm.id', '=', 's.medication_id')
+                ->where('s.id', $id)
+                ->where('m.patient_id', $utilisateur->id)
+                ->where('m.status', 'active')
+                ->select('s.id', 's.start_date', 's.status')
+                ->lockForUpdate()
+                ->first();
+
+            if ($planification === null) {
+                return response()->json(['message' => 'Planification introuvable.'], 404);
+            }
+
+            if (
+                $planification->status !== 'active' ||
+                $planification->start_date <= today()->toDateString()
+            ) {
+                return response()->json([
+                    'message' => 'Seule une planification qui débute après aujourd’hui peut être modifiée.',
+                ], 409);
+            }
+
+            $priseExistante = DB::table('dose_records')
+                ->where('treatment_schedule_id', $planification->id)
+                ->lockForUpdate()
+                ->first(['id']);
+
+            if ($priseExistante !== null) {
+                return response()->json([
+                    'message' => 'Des prises sont déjà associées à cette planification.',
+                ], 409);
+            }
+
+            $frequence = (int) $donnees['interval_days'];
+            $quantite = $donnees['quantity_per_dose'];
+            $horaires = array_values($donnees['intake_times']);
+            sort($horaires, SORT_STRING);
+
+            DB::table('treatment_schedules')
+                ->where('id', $planification->id)
+                ->update([
+                    'interval_days' => $frequence,
+                    'quantity_per_dose' => $quantite,
+                    'updated_at' => now(),
+                ]);
+
+            DB::table('schedule_times')
+                ->where('treatment_schedule_id', $planification->id)
+                ->delete();
+            $this->enregistrerHoraires($planification->id, $horaires);
+
+            return response()->json([
+                'data' => [
+                    'id' => $planification->id,
+                    'interval_days' => $frequence,
+                    'quantity_per_dose' => $quantite,
+                    'intake_times' => $horaires,
+                ],
+            ]);
+        }, 3);
+    }
+
+    public function cancelUpcoming(Request $request, int $id)
+{
+    $utilisateur = $request->user();
+    abort_unless(strtolower((string) $utilisateur->getRawOriginal('role')) === 'patient', 403);
+
+    return DB::transaction(function () use ($utilisateur, $id) {
+        $planification = DB::table('treatment_schedules as s')
+            ->join('medications as m', 'm.id', '=', 's.medication_id')
+            ->where('s.id', $id)
+            ->where('m.patient_id', $utilisateur->id)
+            ->select('s.id', 's.start_date', 's.status')
+            ->lockForUpdate()
+            ->first();
+
+        if (!$planification) {
+            return response()->json(['message' => 'Planification introuvable.'], 404);
+        }
+
+        if (
+            $planification->status !== 'active' ||
+            $planification->start_date <= today()->toDateString()
+        ) {
+            return response()->json([
+                'message' => 'Choisis une planification qui débute après aujourd’hui.',
+            ], 409);
+        }
+
+        $priseExistante = DB::table('dose_records')
+            ->where('treatment_schedule_id', $planification->id)
+            ->lockForUpdate()
+            ->first();
+
+        if ($priseExistante) {
+            return response()->json([
+                'message' => 'Des prises sont déjà associées à cette planification.',
+            ], 409);
+        }
+
+        DB::table('treatment_schedules')
+            ->where('id', $planification->id)
+            ->delete();
+
+        return response()->noContent();
+    }, 3);
+}
+
+    private function reglesPrises(): array
+    {
+        return [
+            'interval_days' => ['required', 'integer', 'between:1,255'],
+            'quantity_per_dose' => ['required', 'numeric', 'decimal:0,2', 'between:0.01,999999.99'],
+            'intake_times' => ['required', 'array', 'min:1'],
+            'intake_times.*' => ['required', 'date_format:H:i', 'distinct'],
+        ];
+    }
+
+    private function enregistrerHoraires(int $traitementId, array $heures): void
+    {
+        $horaires = [];
+
+        foreach ($heures as $heure) {
+            $horaires[] = [
+                'treatment_schedule_id' => $traitementId,
+                'intake_time' => $heure . ':00',
+            ];
+        }
+
+        DB::table('schedule_times')->insert($horaires);
+    }
+}

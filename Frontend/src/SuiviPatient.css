@@ -1,0 +1,88 @@
+.tableau-de-bord .suivi-patient .accueil {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  text-align: left;
+}
+
+.tableau-de-bord .suivi-patient h1 {
+  margin-bottom: 1rem;
+  color: var(--tableau-texte);
+  font-size: clamp(1.65rem, 3vw, 2.2rem);
+}
+
+.suivi-patient :is(main, .accueil) > ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr));
+  gap: 0.85rem;
+  margin: 1rem 0;
+  padding: 0;
+  list-style: none;
+}
+
+.suivi-patient :is(main, .accueil) > ul > li {
+  min-width: 0;
+  padding: 0.9rem;
+  border: 1px solid var(--tableau-bordure);
+  border-radius: 10px;
+  background: white;
+  color: var(--tableau-texte);
+  overflow-wrap: anywhere;
+}
+
+.suivi-patient button {
+  max-width: 100%;
+  margin: 0.2rem 0.35rem 0.2rem 0;
+}
+
+.tableau-de-bord .suivi-patient button[type='submit'] {
+  border-color: var(--tableau-bleu);
+  background: var(--tableau-bleu);
+  color: white;
+}
+
+.suivi-patient form {
+  max-width: 42rem;
+}
+
+.suivi-patient fieldset {
+  min-width: 0;
+  margin: 0 0 0.75rem;
+  padding: 0.9rem;
+  border: 1px solid var(--tableau-bordure);
+  border-radius: 10px;
+  background: white;
+}
+
+.suivi-patient legend {
+  padding: 0 0.35rem;
+  font-weight: 600;
+}
+
+.suivi-patient :is(input:not([type='checkbox'], [type='radio'], [type='hidden']), select, textarea) {
+  min-width: 0;
+  max-width: 100%;
+  min-height: 44px;
+  margin: 0.2rem 0;
+  padding: 0.4rem 0.6rem;
+  border: 1px solid #9db2cf;
+  border-radius: 8px;
+  background: white;
+  color: var(--tableau-texte);
+  font: inherit;
+}
+
+.suivi-patient :is(input, select, textarea):focus-visible {
+  outline: 3px solid var(--tableau-bleu);
+  outline-offset: 2px;
+}
+
+@media (max-width: 760px) {
+  .suivi-patient :is(main, .accueil) > ul {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
