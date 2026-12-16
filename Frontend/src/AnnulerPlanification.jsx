@@ -1,0 +1,59 @@
+import { useState } from 'react'
+import { utiliserLangue } from './langue.js'
+
+export default function AnnulerPlanification({
+  token,
+  traitement,
+  planificationAnnulee,
+}) {
+  const { t } = utiliserLangue()
+  const [enCours, setEnCours] = useState(false)
+  const [message, setMessage] = useState('')
+
+  async function annuler() {
+    const confirmation = window.confirm(
+      t('Retirer définitivement cette planification de « {nom} » ?', { nom: traitement.medication_name })
+    )
+    if (!confirmation) return
+
+    setEnCours(true)
+    setMessage('')
+
+    try {
+      const reponse = await fetch(
+        `http://127.0.0.1:8000/api/schedules/${traitement.id}`,
+        {
+          method: 'DELETE',
+          headers: {
+            Accept: 'application/json',
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      )
+
+      if (!reponse.ok) {
+        const resultat = await reponse.json().catch(() => null)
+        setMessage(
+          resultat?.message ?? `Annulation impossible (HTTP ${reponse.status}).`
+        )
+        return
+      }
+
+      planificationAnnulee(traitement.id)
+    } catch {
+      setMessage('Impossible d’obtenir une réponse de Laravel.')
+    } finally {
+      setEnCours(false)
+    }
+  }
+
+  return (
+    <div>
+      <button type="button" onClick={annuler} disabled={enCours}>
+        {t(enCours ? 'Annulation…' : 'Annuler la planification')}
+      </button>
+
+      {message && <p role="alert">{t(message)}</p>}
+    </div>
+  )
+}

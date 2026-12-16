@@ -1,0 +1,296 @@
+.medicaments-page {
+  display: grid;
+  gap: 1.5rem;
+}
+
+.medicaments-page .medicaments-titre {
+  gap: 0.75rem 1rem;
+  margin-bottom: 0;
+}
+
+.medicaments-titre p {
+  margin-bottom: 0;
+  color: var(--tableau-texte-secondaire);
+}
+
+.medicaments-alerte {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  padding: 1rem;
+  border-radius: 8px;
+  background: var(--meditrack-attention);
+  color: var(--meditrack-texte-attention);
+  overflow-wrap: anywhere;
+}
+
+.medicaments-alerte h2 {
+  margin-bottom: 0.3rem;
+  color: inherit;
+  font-size: 1rem;
+}
+
+.medicaments-alerte p {
+  margin-bottom: 0;
+  font-size: 0.875rem;
+}
+
+.medicaments-outils {
+  display: flex;
+  align-items: end;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.5rem;
+}
+
+.medicaments-recherche {
+  display: grid;
+  flex: 1 1 16rem;
+  gap: 0.4rem;
+  min-width: 0;
+  max-width: 31.25rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.medicaments-champ-recherche {
+  position: relative;
+  display: block;
+}
+
+.medicaments-champ-recherche .meditrack-icone {
+  position: absolute;
+  inset-inline-start: 0.8rem;
+  inset-block-start: 50%;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+.medicaments-champ-recherche input {
+  padding-inline-start: 2.65rem;
+  font-weight: 400;
+}
+
+.medicaments-recherche input,
+.medicaments-ajout-stock input,
+.medicaments-sous-page :is(input:not([type='checkbox'], [type='radio']), select, textarea) {
+  width: 100%;
+  min-width: 0;
+  min-height: 48px;
+  padding-block: 0.45rem;
+  padding-inline-end: 0.65rem;
+  border: 1px solid var(--tableau-texte-secondaire);
+  border-radius: 8px;
+  background: white;
+  color: var(--tableau-texte);
+  font: inherit;
+}
+
+.medicaments-ajout-stock input,
+.medicaments-sous-page :is(input:not([type='checkbox'], [type='radio']), select, textarea) {
+  padding-inline-start: 0.65rem;
+}
+
+.medicaments-page input:focus-visible,
+.medicaments-sous-page :is(input, select, textarea):focus-visible {
+  outline: 3px solid var(--tableau-bleu);
+  outline-offset: 2px;
+}
+
+.medicaments-filtres,
+.medicaments-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.medicaments-filtres button[aria-pressed='true'] {
+  border-color: var(--tableau-bleu);
+  background: var(--tableau-bleu-clair);
+}
+
+.medicaments-section {
+  container-type: inline-size;
+  min-width: 0;
+  border: 1px solid var(--tableau-bordure);
+  border-radius: 12px;
+  background: white;
+}
+
+.medicaments-section h2,
+.medicaments-section .medicaments-message {
+  margin: 0;
+  padding: 1.35rem 1.5rem;
+}
+
+.medicaments-section .medicaments-message {
+  overflow-wrap: anywhere;
+}
+
+.medicaments-tableau {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  font-size: 0.9rem;
+}
+
+.medicaments-tableau :is(th, td) {
+  padding: 1.1rem 0.75rem;
+  border-top: 1px solid var(--tableau-bordure);
+  overflow-wrap: anywhere;
+  text-align: start;
+  vertical-align: middle;
+}
+
+.medicaments-tableau thead {
+  background: var(--tableau-fond);
+}
+
+.medicaments-tableau thead th:first-child {
+  width: 17%;
+  padding-inline-start: 1.5rem;
+}
+
+.medicaments-tableau thead th:last-child {
+  width: 26%;
+}
+
+.medicaments-tableau tbody th {
+  padding-inline-start: 1.5rem;
+}
+
+.medicaments-dosage,
+.medicaments-libelle {
+  color: var(--tableau-texte-secondaire);
+  font-size: 0.85rem;
+  font-weight: 400;
+}
+
+.medicaments-dosage {
+  display: block;
+}
+
+.medicaments-libelle {
+  display: none;
+}
+
+.medicaments-etat {
+  display: inline-block;
+  padding: 0.2rem 0.5rem;
+  border-radius: 999px;
+  background: var(--meditrack-succes);
+  color: var(--meditrack-texte-succes);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.medicaments-etat[data-stock-faible='true'] {
+  background: var(--meditrack-attention);
+  color: var(--meditrack-texte-attention);
+}
+
+.medicaments-actions button {
+  padding-inline: 0.55rem;
+  font-size: 0.82rem;
+}
+
+.tableau-de-bord .medicaments-retrait {
+  border-color: #dc2626;
+  background: #dc2626;
+  color: #fff;
+}
+
+.tableau-de-bord .medicaments-retrait:hover:not(:disabled) {
+  background: #b91c1c;
+}
+
+.medicaments-ajout-stock {
+  display: grid;
+  gap: 0.55rem;
+  margin-top: 0.75rem;
+}
+
+.medicaments-ajout-stock label {
+  display: grid;
+  gap: 0.3rem;
+}
+
+.tableau-de-bord .medicaments-sous-page .accueil {
+  width: 100%;
+  max-width: 100%;
+  margin: 0;
+  padding: clamp(1rem, 3vw, 1.5rem);
+  border: 1px solid var(--tableau-bordure);
+  border-radius: 12px;
+  background: white;
+  overflow-wrap: anywhere;
+}
+
+.medicaments-sous-page form {
+  max-width: 34rem;
+}
+
+.medicaments-sous-page button {
+  margin-block: 0.25rem;
+  margin-inline-end: 0.35rem;
+}
+
+@container (max-width: 850px) {
+  .medicaments-tableau {
+    display: block;
+    padding: 0 0.75rem 0.75rem;
+    font-size: 1rem;
+  }
+
+  .medicaments-tableau thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .medicaments-tableau tbody {
+    display: grid;
+    gap: 0.75rem;
+  }
+
+  .medicaments-tableau tbody tr {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.7rem;
+    padding: 0.75rem;
+    border: 1px solid var(--tableau-bordure);
+    border-radius: 8px;
+  }
+
+  .medicaments-tableau tbody :is(th, td) {
+    display: block;
+    min-width: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .medicaments-tableau tbody :is(th, td:last-child) {
+    grid-column: 1 / -1;
+  }
+
+  .medicaments-libelle {
+    display: block;
+    margin-bottom: 0.15rem;
+  }
+
+  .medicaments-actions button {
+    font-size: 0.9rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .medicaments-titre > button {
+    width: 100%;
+  }
+
+  .medicaments-recherche {
+    flex-basis: 100%;
+    max-width: none;
+  }
+}

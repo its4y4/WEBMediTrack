@@ -1,111 +1,165 @@
-:root {
-  --text: #6b6375;
-  --text-h: #08060d;
-  --bg: #fff;
-  --border: #e5e4e7;
-  --code-bg: #f4f3ec;
-  --accent: #aa3bff;
-  --accent-bg: rgba(170, 59, 255, 0.1);
-  --accent-border: rgba(170, 59, 255, 0.5);
-  --social-bg: rgba(244, 243, 236, 0.5);
-  --shadow:
-    rgba(0, 0, 0, 0.1) 0 10px 15px -3px, rgba(0, 0, 0, 0.05) 0 4px 6px -2px;
-
-  --sans: system-ui, 'Segoe UI', Roboto, sans-serif;
-  --heading: system-ui, 'Segoe UI', Roboto, sans-serif;
-  --mono: ui-monospace, Consolas, monospace;
-
-  font: 18px/145% var(--sans);
-  letter-spacing: 0.18px;
-  color-scheme: light dark;
-  color: var(--text);
-  background: var(--bg);
-  font-synthesis: none;
-  text-rendering: optimizeLegibility;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-
-  @media (max-width: 1024px) {
-    font-size: 16px;
-  }
+@font-face {
+  font-family: Inter;
+  src: url('./assets/inter-latin.woff2') format('woff2');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --text: #9ca3af;
-    --text-h: #f3f4f6;
-    --bg: #16171d;
-    --border: #2e303a;
-    --code-bg: #1f2028;
-    --accent: #c084fc;
-    --accent-bg: rgba(192, 132, 252, 0.15);
-    --accent-border: rgba(192, 132, 252, 0.5);
-    --social-bg: rgba(47, 48, 58, 0.5);
-    --shadow:
-      rgba(0, 0, 0, 0.4) 0 10px 15px -3px, rgba(0, 0, 0, 0.25) 0 4px 6px -2px;
-  }
 
-  #social .button-icon {
-    filter: invert(1) brightness(2);
-  }
+:root {
+  /* ========================================
+     MEDITRACK — LAVENDER & MINT DESIGN SYSTEM
+  ======================================== */
+
+  /* Main colors */
+  --meditrack-fond: #F8F6FC;
+  --meditrack-surface: #FFFFFF;
+  --meditrack-texte: #343348;
+  --meditrack-texte-secondaire: #817F96;
+
+  /* Primary palette */
+  --meditrack-bleu: #8174C8;
+  --meditrack-bleu-clair: #EEEAF9;
+  --meditrack-lavande: #B8A9E8;
+  --meditrack-lavande-fonce: #6F61B5;
+
+  /* Mint palette */
+  --meditrack-menthe: #B9DCCB;
+  --meditrack-menthe-clair: #EAF4ED;
+  --meditrack-menthe-fonce: #63977D;
+
+  /* Borders and surfaces */
+  --meditrack-bordure: #EAE6F2;
+  --meditrack-glass: rgba(255, 255, 255, 0.72);
+  --meditrack-glass-border: rgba(255, 255, 255, 0.8);
+
+  /* Semantic colors */
+  --meditrack-attention: #FFF4E5;
+  --meditrack-texte-attention: #9A6425;
+
+  --meditrack-succes: #EAF5EE;
+  --meditrack-texte-succes: #397A59;
+
+  --meditrack-danger: #FCEBED;
+  --meditrack-texte-danger: #B64E62;
+
+  --meditrack-info: #EAEFFC;
+  --meditrack-texte-info: #566DAA;
+
+  /* Gradients */
+  --gradient-primary: linear-gradient(
+    135deg,
+    #8174C8 0%,
+    #A99BE0 55%,
+    #B9DCCB 100%
+  );
+
+  --gradient-lavender: linear-gradient(
+    135deg,
+    #EEEAF9 0%,
+    #F8F4FF 100%
+  );
+
+  --gradient-mint: linear-gradient(
+    135deg,
+    #EAF4ED 0%,
+    #F5FAF6 100%
+  );
+
+  --gradient-background:
+    radial-gradient(ellipse at 10% 5%, rgba(184,169,232,.16), transparent 35%),
+    radial-gradient(ellipse at 90% 85%, rgba(185,220,203,.20), transparent 35%),
+    #F8F6FC;
+
+  /* Shadows */
+  --shadow-soft: 0 4px 16px rgba(76, 61, 125, 0.05);
+  --shadow-card: 0 8px 30px rgba(76, 61, 125, 0.07);
+  --shadow-hover: 0 16px 40px rgba(76, 61, 125, 0.13);
+  --shadow-floating: 0 20px 55px rgba(76, 61, 125, 0.15);
+
+  /* Radius */
+  --radius-sm: 10px;
+  --radius-md: 16px;
+  --radius-lg: 22px;
+  --radius-xl: 28px;
+  --radius-pill: 999px;
+
+  /* Motion */
+  --ease-smooth: cubic-bezier(.22, 1, .36, 1);
+  --transition-fast: 180ms var(--ease-smooth);
+  --transition-smooth: 350ms var(--ease-smooth);
+
+  background: var(--meditrack-fond);
+  color: var(--meditrack-texte);
+  color-scheme: light;
+  font: 16px/1.6 Inter, system-ui, 'Segoe UI', sans-serif;
+}
+
+/* Global reset */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
 }
 
 body {
   margin: 0;
+  min-height: 100vh;
+  background: var(--gradient-background);
+  color: var(--meditrack-texte);
+  -webkit-font-smoothing: antialiased;
 }
 
 #root {
-  width: 1126px;
-  max-width: 100%;
-  margin: 0 auto;
-  text-align: center;
-  border-inline: 1px solid var(--border);
-  min-height: 100svh;
   display: flex;
   flex-direction: column;
-  box-sizing: border-box;
+  width: 100%;
+  min-height: 100svh;
 }
 
-h1,
-h2 {
-  font-family: var(--heading);
-  font-weight: 500;
-  color: var(--text-h);
+:is(button, input, select, textarea) {
+  font: inherit;
 }
 
-h1 {
-  font-size: 56px;
-  letter-spacing: -1.68px;
-  margin: 32px 0;
-  @media (max-width: 1024px) {
-    font-size: 36px;
-    margin: 20px 0;
-  }
-}
-h2 {
-  font-size: 24px;
-  line-height: 118%;
-  letter-spacing: -0.24px;
-  margin: 0 0 8px;
-  @media (max-width: 1024px) {
-    font-size: 20px;
-  }
-}
-p {
-  margin: 0;
+button {
+  -webkit-tap-highlight-color: transparent;
 }
 
-code,
-.counter {
-  font-family: var(--mono);
-  display: inline-flex;
-  border-radius: 4px;
-  color: var(--text-h);
+:focus-visible {
+  outline: 3px solid rgba(129, 116, 200, .45);
+  outline-offset: 3px;
 }
 
-code {
-  font-size: 15px;
-  line-height: 135%;
-  padding: 4px 8px;
-  background: var(--code-bg);
+/* Logo */
+.meditrack-logo {
+  display: block;
+  flex: none;
+  width: 171px;
+  height: auto;
+}
+
+/* Existing icon sprite support */
+.meditrack-icone {
+  --icone-taille: 24px;
+  display: inline-block;
+  flex: none;
+  width: var(--icone-taille);
+  height: var(--icone-taille);
+  background-image: url('./assets/icones-meditrack.png');
+  background-repeat: no-repeat;
+  background-size: auto var(--icone-taille);
+  background-position:
+    calc(-1 * var(--icone-position) * var(--icone-taille)) center;
+  vertical-align: middle;
+}
+
+/* Selection */
+::selection {
+  background: #DCD4F5;
+  color: #343348;
 }

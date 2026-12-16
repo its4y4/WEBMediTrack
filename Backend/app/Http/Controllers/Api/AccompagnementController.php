@@ -1,0 +1,242 @@
+<?php
+
+namespace App\Http\Controllers\Api;
+
+use App\Http\Controllers\Controller;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+
+class AccompagnementController extends Controller
+{
+    /**
+     * List only the patients assigned to the authenticated tutor or supervisor.
+     */
+    public function index(Request $request): JsonResponse
+    {
+        $utilisateur = $request->user();
+        $role = strtolower((string) $utilisateur->getRawOriginal('role'));
+
+        if ($role === 'tutor') {
+            $patients = DB::table('care_relationships')
+                ->join('users', 'users.id', '=', 'care_relationships.patient_id')
+                ->where('care_relationships.tutor_id', $utilisateur->id)
+                ->where('care_relationships.status', 'active')
+                ->orderBy('users.name')
+                ->get(['users.id', 'users.name']);
+        } elseif ($role === 'supervisor') {
+            $patients = DB::table('supervisor_assignments')
+                ->join('users', 'users.id', '=', 'supervisor_assignments.patient_id')
+                ->where('supervisor_assignments.supervisor_id', $utilisateur->id)
+                ->where('supervisor_assignments.status', 'active')
+                ->orderBy('users.name')
+                ->get(['users.id', 'users.name']);
+        } else {
+            abort(403, 'Accès réservé aux tuteurs et superviseurs.');
+        }
+
+        return response()->json(['data' => $patients]);
+    }
+
+
+    /**
+     * Return dashboard statistics for the authenticated tutor or supervisor.
+     */
+    public function dashboard(Request $request): JsonResponse
+    {
+        $utilisateur = $request->user();
+        $role = strtolower((string) $utilisateur->getRawOriginal('role'));
+
+        // Get only patients actively assigned to this user.
+        if ($role === 'tutor') {
+            $patientIds = DB::table('care_relationships')
+                ->where('tutor_id', $utilisateur->id)
+                ->where('status', 'active')
+                ->pluck('patient_id')
+                ->unique()
+                ->values();
+        } elseif ($role === 'supervisor') {
+            $patientIds = DB::table('supervisor_assignments')
+                ->where('supervisor_id', $utilisateur->id)
+                ->where('status', 'active')
+                ->pluck('patient_id')
+                ->unique()
+                ->values();
+        } else {
+            abort(403, 'Accès réservé aux tuteurs et superviseurs.');
+        }
+
+        $date = today()->toDateString();
+
+        // Today's existing doses for authorized patients.
+        $prises = DB::table('dose_records')
+            ->join(
+                'treatment_schedules',
+                'treatment_schedules.id',
+                '=',
+                'dose_records.treatment_schedule_id'
+            )
+            ->join(
+                'medications',
+                'medications.id',
+                '=',
+                'treatment_schedules.medication_id'
+            )
+            ->whereIn('medications.patient_id', $patientIds)
+            ->whereDate('dose_records.scheduled_at', $date);
+
+        $statistiquesPrises = [
+            'total' => (clone $prises)->count('dose_records.id'),
+            'taken' => (clone $prises)->where('dose_records.status', 'taken')->count('dose_records.id'),
+            'pending' => (clone $prises)->where('dose_records.status', 'pending')->count('dose_records.id'),
+            'missed' => (clone $prises)->where('dose_records.status', 'missed')->count('dose_records.id'),
+            'skipped' => (clone $prises)->where('dose_records.status', 'skipped')->count('dose_records.id'),
+        ];
+
+        // Alerts that have not yet been resolved.
+        $alertesActives = DB::table('alerts')
+            ->whereIn('patient_id', $patientIds)
+            ->whereIn('status', ['new', 'reviewed']);
+
+        $nombreAlertesActives = (clone $alertesActives)->count();
+
+        // Five most recent alerts, including the patient's name.
+        $alertesRecentes = DB::table('alerts')
+            ->join('users', 'users.id', '=', 'alerts.patient_id')
+            ->leftJoin('medications', 'medications.id', '=', 'alerts.medication_id')
+            ->whereIn('alerts.patient_id', $patientIds)
+            ->orderByDesc('alerts.created_at')
+            ->orderByDesc('alerts.id')
+            ->limit(5)
+            ->get([
+                'alerts.id',
+                'alerts.type',
+                'alerts.severity',
+                'alerts.status',
+                'alerts.message',
+                'alerts.created_at',
+                'users.name as patient_name',
+                'medications.name as medication_name',
+            ]);
+
+        return response()->json([
+            'data' => [
+                'patients_count' => $patientIds->count(),
+                'doses' => $statistiquesPrises,
+                'active_alerts_count' => $nombreAlertesActives,
+                'recent_alerts' => $alertesRecentes,
+            ],
+        ]);
+    }
+
+
+    /**
+     * Show the authorized patient's daily schedule, recent history and alerts.
+     */
+    public function show(Request $request, int $patientId): JsonResponse
+    {
+        $utilisateur = $request->user();
+        $role = strtolower((string) $utilisateur->getRawOriginal('role'));
+
+        if ($role === 'tutor') {
+            $autorise = DB::table('care_relationships')
+                ->where('patient_id', $patientId)
+                ->where('tutor_id', $utilisateur->id)
+                ->where('status', 'active')
+                ->exists();
+        } elseif ($role === 'supervisor') {
+            $autorise = DB::table('supervisor_assignments')
+                ->where('patient_id', $patientId)
+                ->where('supervisor_id', $utilisateur->id)
+                ->where('status', 'active')
+                ->exists();
+        } else {
+            abort(403, 'Accès réservé aux tuteurs et superviseurs.');
+        }
+
+        // Return 404 for patients who are not assigned to this user.
+        abort_unless($autorise, 404, 'Patient introuvable.');
+
+        $date = today()->toDateString();
+
+        // Today's doses: read existing records only. Never generate or modify doses here.
+        $planning = DB::table('dose_records')
+            ->join(
+                'treatment_schedules',
+                'treatment_schedules.id',
+                '=',
+                'dose_records.treatment_schedule_id'
+            )
+            ->join(
+                'medications',
+                'medications.id',
+                '=',
+                'treatment_schedules.medication_id'
+            )
+            ->where('medications.patient_id', $patientId)
+            ->whereDate('dose_records.scheduled_at', $date)
+            ->orderBy('dose_records.scheduled_at')
+            ->get([
+                'dose_records.id',
+                'medications.name as medication_name',
+                'medications.dosage',
+                'dose_records.scheduled_at',
+                DB::raw("DATE_FORMAT(dose_records.scheduled_at, '%H:%i:%s') as intake_time"),
+                'dose_records.status',
+                'dose_records.confirmed_at',
+            ]);
+
+        // Most recent completed doses.
+        $historique = DB::table('dose_records')
+            ->join(
+                'treatment_schedules',
+                'treatment_schedules.id',
+                '=',
+                'dose_records.treatment_schedule_id'
+            )
+            ->join(
+                'medications',
+                'medications.id',
+                '=',
+                'treatment_schedules.medication_id'
+            )
+            ->where('medications.patient_id', $patientId)
+            ->whereIn('dose_records.status', ['taken', 'missed', 'skipped'])
+            ->orderByDesc('dose_records.scheduled_at')
+            ->orderByDesc('dose_records.id')
+            ->limit(10)
+            ->get([
+                'dose_records.id',
+                'medications.name as medication_name',
+                'medications.dosage',
+                'dose_records.scheduled_at',
+                'dose_records.confirmed_at',
+                'dose_records.status',
+            ]);
+
+        // Latest alerts belonging to this patient.
+        $alertes = DB::table('alerts')
+            ->leftJoin('medications', 'medications.id', '=', 'alerts.medication_id')
+            ->where('alerts.patient_id', $patientId)
+            ->orderByDesc('alerts.created_at')
+            ->orderByDesc('alerts.id')
+            ->limit(10)
+            ->get([
+                'alerts.id',
+                'alerts.type',
+                'alerts.severity',
+                'alerts.status',
+                'alerts.message',
+                'alerts.created_at',
+                'medications.name as medication_name',
+            ]);
+
+        return response()->json([
+            'data' => [
+                'planning' => $planning,
+                'historique' => $historique,
+                'alertes' => $alertes,
+            ],
+        ]);
+    }
+}

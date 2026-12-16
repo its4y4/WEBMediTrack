@@ -1,0 +1,667 @@
+
+/* ========================================
+   MEDITRACK — TUTOR WORKSPACE
+======================================== */
+
+.tuteur-accueil,
+.tuteur-page-simple {
+  display: grid;
+  gap: 1.5rem;
+}
+
+/* ---------- Welcome section ---------- */
+
+.tuteur-bienvenue {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1rem 1.5rem;
+}
+
+.tuteur-bienvenue h2 {
+  margin: 0 0 0.5rem;
+  color: #344B3C;
+  font-size: clamp(1.5rem, 3vw, 2rem);
+  font-weight: 700;
+}
+
+.tuteur-bienvenue p:not(.tuteur-surtitre) {
+  margin: 0;
+  color: #52745B;
+}
+
+.tuteur-surtitre {
+  margin: 0 0 0.5rem;
+  color: #789982;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+}
+
+/* ---------- Statistics cards ---------- */
+
+.tuteur-statistiques {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.tuteur-stat-carte {
+  min-width: 0;
+  padding: 1.35rem;
+  border: 1px solid #DCE8D9;
+  border-radius: 18px;
+  background: #FFFFFF;
+  box-shadow: 0 5px 18px rgba(52, 75, 60, 0.05);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.tuteur-stat-carte:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 9px 22px rgba(52, 75, 60, 0.09);
+}
+
+.tuteur-stat-entete {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 1.25rem;
+  color: #52745B;
+  font-size: 0.85rem;
+  font-weight: 500;
+}
+
+.tuteur-bienvenue-texte {
+  min-width: 0;
+  flex: 1;
+}
+
+.tuteur-bienvenue-texte p:last-child {
+  margin-bottom: 0;
+}
+
+.tuteur-stat-entete span:last-child {
+  display: grid;
+  flex: 0 0 34px;
+  width: 34px;
+  height: 34px;
+  place-items: center;
+  border-radius: 11px;
+  background: #F7F8F1;
+  color: #52745B;
+  font-size: 1.2rem;
+}
+.tuteur-bienvenue .tuteur-acces-patients {
+  flex: 0 0 auto;
+  width: auto;
+  margin: 0;
+  padding: 0.85rem 1.2rem;
+}
+
+.tuteur-stat-carte > strong {
+  display: block;
+  color: #344B3C;
+  font-size: clamp(1.7rem, 3vw, 2.2rem);
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+@media (max-width: 650px) {
+  .tuteur-bienvenue {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .tuteur-bienvenue .tuteur-acces-patients {
+    width: 100%;
+  }
+}
+
+/* ---------- Main content layout ---------- */
+
+.tuteur-contenu-grille {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+  align-items: stretch;
+  gap: 1.25rem;
+}
+
+.tuteur-progression,
+.tuteur-alertes {
+  min-width: 0;
+  padding: 1.5rem;
+  border: 1px solid #DCE8D9;
+  border-radius: 18px;
+  background: #FFFFFF;
+  box-shadow: 0 5px 18px rgba(52, 75, 60, 0.05);
+}
+
+.tuteur-progression h3,
+.tuteur-alertes h3 {
+  margin: 0;
+  color: #344B3C;
+  font-size: 1.05rem;
+}
+
+.tuteur-description {
+  margin: 0.5rem 0 1.5rem;
+  color: #789982;
+  font-size: 0.875rem;
+  line-height: 1.6;
+}
+
+/* ---------- Progress ---------- */
+
+.tuteur-progression-chiffres {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 0.85rem;
+}
+
+.tuteur-progression-chiffres strong {
+  color: #344B3C;
+  font-size: 2rem;
+  font-weight: 700;
+}
+
+.tuteur-progression-chiffres span {
+  color: #52745B;
+  font-size: 0.8rem;
+}
+
+.tuteur-barre-progression {
+  width: 100%;
+  height: 10px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: #DCE8D9;
+}
+
+.tuteur-barre-progression > div {
+  height: 100%;
+  border-radius: inherit;
+  background: #52745B;
+  transition: width 0.4s ease;
+}
+
+.tuteur-repartition {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem 1rem;
+  margin-top: 1.25rem;
+  color: #52745B;
+  font-size: 0.78rem;
+}
+
+/* ---------- Recent alerts ---------- */
+
+.tuteur-section-entete {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.tuteur-section-entete > span {
+  padding: 0.35rem 0.7rem;
+  border-radius: 999px;
+  background: #DCE8D9;
+  color: #344B3C;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.tuteur-liste-alertes {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.tuteur-alerte {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1rem;
+  border: 1px solid #DCE8D9;
+  border-radius: 13px;
+  background: #F7F8F1;
+}
+
+.tuteur-alerte > div {
+  min-width: 0;
+}
+
+.tuteur-alerte strong {
+  display: block;
+  margin-bottom: 0.35rem;
+  color: #344B3C;
+  font-size: 0.9rem;
+}
+
+.tuteur-alerte p {
+  margin: 0 0 0.5rem;
+  color: #52745B;
+  font-size: 0.83rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.tuteur-alerte > div > span {
+  color: #789982;
+  font-size: 0.76rem;
+}
+
+.tuteur-alerte-statut {
+  flex: 0 0 auto;
+  padding: 0.35rem 0.65rem;
+  border-radius: 999px;
+  background: #DCE8D9;
+  color: #344B3C;
+  font-size: 0.72rem;
+  font-weight: 600;
+}
+
+/* ---------- Quick access ---------- */
+
+.tuteur-acces-patients {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  width: 100%;
+  padding: 1.15rem 1.4rem;
+  border: 1px solid #344B3C;
+  border-radius: 15px;
+  background: #344B3C;
+  color: #F7F8F1;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.tuteur-acces-patients:hover {
+  background: #52745B;
+  transform: translateY(-2px);
+}
+
+.tuteur-acces-patients span {
+  font-size: 1.3rem;
+}
+
+/* ---------- Existing welcome card ---------- */
+
+.tuteur-accueil-carte {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  max-width: 780px;
+  padding: 1.75rem;
+}
+
+.tuteur-accueil-carte h2 {
+  margin: 0 0 0.5rem;
+}
+
+.tuteur-accueil-carte p {
+  margin: 0 0 1.25rem;
+  color: var(--meditrack-texte-secondaire);
+}
+
+.tuteur-accueil-icone {
+  display: grid;
+  flex: 0 0 64px;
+  width: 64px;
+  height: 64px;
+  place-items: center;
+  border-radius: 18px;
+  background: var(--meditrack-menthe-clair);
+  color: var(--meditrack-primaire-fonce);
+  font-size: 2rem;
+}
+
+/* ---------- Other pages ---------- */
+
+.tuteur-page-simple .tableau-carte {
+  max-width: 650px;
+}
+
+.tuteur-menu-icone {
+  display: grid;
+  flex: 0 0 24px;
+  width: 24px;
+  height: 24px;
+  place-items: center;
+  color: currentColor;
+  font-size: 1.25rem;
+  line-height: 1;
+}
+
+/* ---------- Responsive layout ---------- */
+
+@media (max-width: 950px) {
+  .tuteur-statistiques {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .tuteur-contenu-grille {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 650px) {
+  .tuteur-bienvenue {
+    align-items: flex-start;
+  }
+
+  .tuteur-statistiques {
+    grid-template-columns: 1fr;
+    gap: 0.75rem;
+  }
+
+  .tuteur-stat-carte {
+    padding: 1.1rem;
+  }
+
+  .tuteur-stat-entete {
+    margin-bottom: 0.75rem;
+  }
+
+  .tuteur-progression,
+  .tuteur-alertes {
+    padding: 1.15rem;
+  }
+
+  .tuteur-alerte {
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .tuteur-accueil-carte {
+    align-items: flex-start;
+    flex-direction: column;
+    padding: 1.25rem;
+  }
+
+  .tuteur-accueil-carte button {
+    width: 100%;
+  }
+}
+
+/* ---------- Tuteur header profile ---------- */
+
+.tableau-de-bord .tableau-bouton-profil {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  min-height: 42px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: #344B3C;
+}
+
+.tableau-de-bord .tableau-bouton-profil:hover {
+  background: transparent;
+  color: #344B3C;
+  transform: scale(1.06);
+}
+
+.tableau-de-bord .tableau-profil-menu {
+  position: relative;
+}
+
+.tableau-de-bord .tableau-menu-profil {
+  position: absolute;
+  z-index: 20;
+  top: calc(100% + 0.75rem);
+  right: 0;
+  display: grid;
+  gap: 0.5rem;
+  width: min(16rem, calc(100vw - 2rem));
+  padding: 0.85rem;
+  border: 1px solid #DCE8D9;
+  border-radius: 12px;
+  background: #FFFFFF;
+  box-shadow: 0 8px 24px rgba(52, 75, 60, 0.12);
+}
+
+.tableau-de-bord .tableau-menu-profil-identite {
+  display: grid;
+  gap: 0.3rem;
+  padding: 0.5rem;
+}
+
+.tableau-de-bord .tableau-menu-profil-identite span {
+  color: #52745B;
+  font-size: 0.85rem;
+}
+
+.tableau-de-bord .tableau-menu-profil-separateur {
+  height: 1px;
+  background: #DCE8D9;
+}
+
+.tableau-de-bord .tableau-menu-profil > button {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  width: 100%;
+  text-align: start;
+}
+
+.tableau-de-bord .tableau-menu-profil-deconnexion button {
+  width: 100%;
+}
+
+
+/* ===== Soft 3D cards ===== */
+
+.tuteur-stat-carte,
+.tuteur-progression,
+.tuteur-alertes {
+  position: relative;
+  border: 1px solid #DCE8D9;
+  border-radius: 18px;
+  background: #FFFFFF;
+  box-shadow:
+    0 3px 6px rgba(52, 75, 60, 0.04),
+    0 10px 22px rgba(52, 75, 60, 0.07);
+  transition:
+    transform 0.25s ease,
+    box-shadow 0.25s ease,
+    border-color 0.25s ease;
+}
+
+.tuteur-stat-carte:hover,
+.tuteur-progression:hover,
+.tuteur-alertes:hover {
+  transform: translateY(-5px);
+  border-color: #A9C5AE;
+  box-shadow:
+    0 5px 10px rgba(52, 75, 60, 0.06),
+    0 16px 28px rgba(52, 75, 60, 0.12);
+}
+
+/* Slight depth on statistic numbers */
+.tuteur-stat-carte > strong {
+  text-shadow: 0 2px 3px rgba(52, 75, 60, 0.10);
+}
+
+
+/* ===== Medication progress ===== */
+
+.tuteur-progression-chiffres {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  margin: 1.2rem 0;
+}
+
+.tuteur-progression-chiffres strong {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 76px;
+  min-height: 76px;
+  padding: 0.8rem;
+  border-radius: 22px;
+  background: #DCE8D9;
+  color: #344B3C;
+  font-size: 1.8rem;
+  box-shadow:
+    0 4px 0 #A9C5AE,
+    0 7px 12px rgba(52, 75, 60, 0.08);
+}
+
+.tuteur-barre-progression {
+  height: 15px;
+  overflow: hidden;
+  border-radius: 20px;
+  background: #DCE8D9;
+  box-shadow: inset 0 2px 4px rgba(52, 75, 60, 0.10);
+}
+
+.tuteur-barre-progression > div {
+  height: 100%;
+  border-radius: 20px;
+  background: linear-gradient(
+    90deg,
+    #A9C5AE,
+    #789982,
+    #52745B
+  );
+  box-shadow: 0 2px 5px rgba(52, 75, 60, 0.18);
+  transition: width 0.7s ease;
+}
+
+.tuteur-repartition {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.7rem 1.2rem;
+  margin-top: 1rem;
+}
+
+.tuteur-repartition span {
+  padding: 0.45rem 0.75rem;
+  border-radius: 20px;
+  background: #F7F8F1;
+  color: #344B3C;
+  font-size: 0.85rem;
+}
+
+
+.tableau-de-bord .tuteur-bienvenue .tuteur-acces-patients {
+  background: #52745B;
+  color: #F7F8F1;
+  border: 1px solid #52745B;
+  border-radius: 12px;
+  box-shadow: none;
+  transition: all 0.2s ease;
+}
+
+.tableau-de-bord .tuteur-bienvenue .tuteur-acces-patients:hover:not(:disabled) {
+  background: #344B3C;
+  color: #F7F8F1;
+  border-color: #344B3C;
+  transform: translateY(-2px);
+  box-shadow: none;
+}
+
+.tableau-de-bord .tuteur-bienvenue .tuteur-acces-patients:active:not(:disabled) {
+  background: #789982;
+  color: #F7F8F1;
+  border-color: #789982;
+  transform: translateY(2px);
+  box-shadow: none;
+}
+
+
+/* ===== Alert severity styling ===== */
+
+.tuteur-alerte-statut {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.4rem 0.75rem;
+  border-radius: 20px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.tuteur-alerte-statut.critical {
+  background: #FDE8E7;
+  color: #B42318;
+}
+
+.tuteur-alerte-statut.warning {
+  background: #FFF0DC;
+  color: #B54708;
+}
+
+.tuteur-alerte-statut.info {
+  background: #DCE8D9;
+  color: #344B3C;
+}
+
+/* Highlight the alert card according to severity */
+
+.tuteur-alerte:has(.critical) {
+  border-inline-start: 4px solid #B42318;
+  background: #FDE8E7;
+}
+
+.tuteur-alerte:has(.warning) {
+  border-inline-start: 4px solid #B54708;
+  background: #FFF0DC;
+}
+
+.tuteur-alerte:has(.info) {
+  border-inline-start: 4px solid #A9C5AE;
+}
+
+
+/* ===== Dose status indicators ===== */
+
+.tuteur-repartition span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.55rem 0.85rem;
+  border-radius: 20px;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+/* Confirmed */
+.tuteur-repartition span:nth-child(1) {
+  background: #DCE8D9;
+  color: #344B3C;
+  border: 1px solid #A9C5AE;
+}
+
+/* Missed */
+.tuteur-repartition span:nth-child(2) {
+  background: #FFF0DC;
+  color: #B54708;
+  border: 1px solid #F5C58D;
+}
+
+/* Not taken */
+.tuteur-repartition span:nth-child(3) {
+  background: #FDE8E7;
+  color: #B42318;
+  border: 1px solid #F2B8B5;
+}

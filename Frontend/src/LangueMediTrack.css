@@ -1,0 +1,55 @@
+.meditrack-selecteur-langue {
+  max-inline-size: 100%;
+  min-block-size: 44px;
+  padding: 0.45rem 0.6rem;
+  border: 1px solid #A9C5AE;
+  border-radius: 8px;
+  background: #DCE8D9;
+  color: #344B3C;
+  cursor: pointer;
+}
+
+[dir='rtl'] :is(.suivi-patient, .accueil) {
+  text-align: start;
+}
+
+
+
+.meditrack-menu-langues .meditrack-option-langue {
+  background: transparent !important;
+  color: #344B3C !important;
+}
+
+.meditrack-menu-langues .meditrack-option-langue:hover {
+  background: #F7F8F1 !important;
+  color: #344B3C !important;
+}
+
+.meditrack-menu-langues .meditrack-option-langue.active {
+  background: #DCE8D9 !important;
+  color: #344B3C !important;
+}
+
+.meditrack-menu-langues .meditrack-option-langue.active:hover {
+  background: #A9C5AE !important;
+  color: #344B3C !important;
+}
+
+/* French: dropdown aligned to the right of the language icon */
+.meditrack-langue-wrapper {
+  position: relative;
+}
+
+.meditrack-menu-langues {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  left: auto;
+  z-index: 1000;
+}
+
+/* Arabic: dropdown aligned to the left of the language icon */
+[dir="rtl"] .meditrack-menu-langues {
+  right: auto;
+  left: 0;
+}

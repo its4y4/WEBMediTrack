@@ -1,0 +1,1289 @@
+:root {
+  --meditrack-fond: #F7F8F1;
+  --meditrack-surface: #FFFFFF;
+  --meditrack-menthe-clair: #DCE8D9;
+  --meditrack-menthe: #A9C5AE;
+  --meditrack-secondaire: #789982;
+  --meditrack-primaire: #52745B;
+  --meditrack-primaire-fonce: #344B3C;
+
+  --meditrack-texte: #344B3C;
+  --meditrack-texte-secondaire: #789982;
+  --meditrack-bordure: #DCE8D9;
+
+  --meditrack-danger: #344B3C;
+  --meditrack-success: #52745B;
+  --meditrack-warning: #789982;
+
+  --gradient-primary: linear-gradient(135deg, #52745B, #789982);
+  --gradient-background: linear-gradient(135deg, #F7F8F1, #DCE8D9);
+  --gradient-mint: linear-gradient(135deg, #DCE8D9, #A9C5AE);
+
+  --shadow-soft: 0 6px 24px rgba(52, 75, 60, .06);
+  --shadow-card: 0 10px 30px rgba(52, 75, 60, .08);
+  --shadow-hover: 0 14px 32px rgba(52, 75, 60, .13);
+  --shadow-floating: 0 18px 45px rgba(52, 75, 60, .16);
+
+  --radius-card: 22px;
+  --radius-button: 13px;
+
+  --transition-smooth: .28s ease;
+  --transition-fast: .18s ease;
+
+  --header-height: 76px;
+}
+
+
+html {
+  scrollbar-gutter: stable;
+}
+
+@supports not (scrollbar-gutter: stable) {
+  html {
+    overflow-y: scroll;
+  }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+.tableau-de-bord {
+  position: relative;
+  width: 100%;
+  min-height: 100vh;
+  color: var(--meditrack-texte);
+  background:
+    radial-gradient(ellipse at 8% 5%, rgba(169, 197, 174, .22), transparent 35%),
+    radial-gradient(ellipse at 95% 85%, rgba(220, 232, 217, .45), transparent 35%),
+    var(--meditrack-fond);
+  font-family: inherit;
+}
+
+.tableau-de-bord h1,
+.tableau-de-bord h2,
+.tableau-de-bord h3,
+.tableau-de-bord h4 {
+  color: var(--meditrack-texte);
+  letter-spacing: -.025em;
+}
+
+.tableau-de-bord p {
+  line-height: 1.65;
+}
+
+.tableau-de-bord button {
+  font-family: inherit;
+}
+
+
+/* =====================================================
+   3. HEADER
+===================================================== */
+
+.tableau-entete {
+  position: sticky;
+  top: 0;
+  z-index: 130;
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  width: 100%;
+  min-height: var(--header-height);
+  padding: 10px clamp(16px, 3%, 40px);
+
+  background: rgba(247, 248, 241, .97);
+  border-bottom: 1px solid var(--meditrack-bordure);
+
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+
+.tableau-entete-gauche {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-width: 0;
+}
+
+.meditrack-logo {
+  display: block;
+  width: 171px;
+  max-width: 100%;
+  height: auto;
+  object-fit: contain;
+}
+
+.tableau-compte {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-left: auto;
+}
+
+
+/* =====================================================
+   4. HAMBURGER BUTTON
+===================================================== */
+
+.tableau-bouton-menu {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 44px;
+
+  width: 44px;
+  height: 44px;
+  padding: 0;
+
+  border: none !important;
+  border-radius: 50%;
+  outline: none;
+  background: transparent !important;
+  color: var(--meditrack-primaire-fonce) !important;
+  box-shadow: none !important;
+
+  cursor: pointer;
+  transition: transform .25s ease;
+}
+
+.tableau-hamburger {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+
+  width: 25px;
+  height: 25px;
+}
+
+.tableau-hamburger span {
+  display: block;
+  width: 24px;
+  height: 2px;
+  min-height: 2px;
+
+  border-radius: 2px;
+  background: var(--meditrack-primaire-fonce);
+
+  transition: transform .25s ease, width .25s ease, opacity .2s ease;
+}
+
+.tableau-bouton-menu:hover {
+  transform: scale(1.1);
+}
+
+.tableau-bouton-menu:hover .tableau-hamburger span:first-child {
+  width: 19px;
+  transform: translateX(-2px);
+}
+
+.tableau-bouton-menu:hover .tableau-hamburger span:last-child {
+  width: 19px;
+  transform: translateX(2px);
+}
+
+/* Open state: hamburger becomes an X */
+
+.tableau-bouton-menu.actif .tableau-hamburger span:first-child {
+  transform: translateY(8px) rotate(45deg);
+}
+
+.tableau-bouton-menu.actif .tableau-hamburger span:nth-child(2) {
+  opacity: 0;
+}
+
+.tableau-bouton-menu.actif .tableau-hamburger span:last-child {
+  transform: translateY(-8px) rotate(-45deg);
+}
+
+
+/* =====================================================
+   5. LANGUAGE SELECTOR
+===================================================== */
+
+.tableau-langue-entete {
+  position: relative;
+  z-index: 140;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.meditrack-langue-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.meditrack-langue-icone {
+  display: grid;
+  place-items: center;
+
+  width: 44px;
+  height: 44px;
+  padding: 10px;
+
+  border: none !important;
+  border-radius: 50%;
+  background: transparent !important;
+  color: var(--meditrack-primaire-fonce) !important;
+  box-shadow: none !important;
+
+  cursor: pointer;
+  transition: transform .22s ease;
+}
+
+.meditrack-langue-icone svg {
+  display: block;
+  width: 23px;
+  height: 23px;
+
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.meditrack-langue-icone:hover {
+  transform: scale(1.18);
+}
+
+/* Language dropdown */
+
+.meditrack-menu-langues {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  z-index: 150;
+
+  width: 210px;
+  padding: 10px;
+
+  border: 1px solid var(--meditrack-bordure);
+  border-radius: 17px;
+  background: var(--meditrack-surface);
+  box-shadow: var(--shadow-floating);
+
+  animation: meditrack-dropdown-enter .2s ease both;
+}
+
+.meditrack-menu-langues-titre {
+  margin: 5px 9px 9px;
+  color: var(--meditrack-texte-secondaire);
+
+  font-size: .72rem;
+  font-weight: 700;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+
+.meditrack-option-langue {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+
+  width: 100%;
+  min-height: 44px;
+  padding: 9px 11px;
+
+  border: none !important;
+  border-radius: 11px;
+  background: transparent !important;
+  color: var(--meditrack-texte) !important;
+
+  font: inherit;
+  font-size: .88rem;
+  text-align: left;
+
+  cursor: pointer;
+  box-shadow: none !important;
+
+  transition: background .18s ease, color .18s ease;
+}
+
+.meditrack-option-langue:hover,
+.meditrack-option-langue.active,
+.meditrack-option-langue.active:hover {
+  background: var(--meditrack-primaire-fonce) !important;
+  color: var(--meditrack-fond) !important;
+}
+
+.meditrack-option-langue.active {
+  font-weight: 700;
+}
+
+.meditrack-option-indicateur {
+  display: grid;
+  place-items: center;
+  flex: 0 0 28px;
+
+  width: 28px;
+  height: 28px;
+
+  border-radius: 9px;
+  background: var(--meditrack-menthe-clair);
+  color: var(--meditrack-primaire-fonce);
+
+  font-size: .78rem;
+  font-weight: 750;
+}
+
+.meditrack-option-langue:hover .meditrack-option-indicateur,
+.meditrack-option-langue.active .meditrack-option-indicateur {
+  background: var(--meditrack-secondaire);
+  color: var(--meditrack-fond);
+}
+
+.meditrack-option-nom {
+  flex: 1;
+}
+
+
+/* =====================================================
+   6. PROFILE BUTTON AND DROPDOWN
+===================================================== */
+
+.tableau-profil-menu {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.tableau-bouton-profil {
+  display: grid;
+  place-items: center;
+  flex: 0 0 44px;
+
+  width: 44px;
+  height: 44px;
+  padding: 0;
+
+  border: none !important;
+  border-radius: 50%;
+  background: transparent !important;
+  box-shadow: none !important;
+
+  cursor: pointer;
+  transition: transform .22s ease;
+}
+
+.tableau-bouton-profil:hover {
+  background: transparent !important;
+  transform: scale(1.08);
+}
+
+.tableau-avatar {
+  display: grid;
+  flex: 0 0 43px;
+  place-items: center;
+
+  width: 43px;
+  height: 43px;
+
+  border: 2px solid var(--meditrack-menthe);
+  border-radius: 50%;
+
+  background: var(--meditrack-menthe-clair);
+  color: var(--meditrack-primaire-fonce);
+
+  font-size: .9rem;
+  font-weight: 750;
+  box-shadow: 0 4px 12px rgba(52, 75, 60, .10);
+}
+
+.tableau-bouton-profil .tableau-avatar {
+  width: 41px;
+  height: 41px;
+}
+
+/* Profile dropdown */
+
+.tableau-menu-profil {
+  position: absolute;
+  top: calc(100% + 12px);
+  right: 0;
+  z-index: 150;
+
+  width: 225px;
+  padding: 11px;
+
+  border: 1px solid var(--meditrack-bordure);
+  border-radius: 17px;
+  background: var(--meditrack-surface);
+  box-shadow: var(--shadow-floating);
+
+  animation: meditrack-dropdown-enter .2s ease both;
+}
+
+.tableau-menu-profil-identite {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+
+  padding: 10px;
+  overflow-wrap: anywhere;
+}
+
+.tableau-menu-profil-identite strong {
+  color: var(--meditrack-texte);
+  font-size: .9rem;
+}
+
+.tableau-menu-profil-identite span {
+  color: var(--meditrack-texte-secondaire);
+  font-size: .77rem;
+}
+
+.tableau-menu-profil-separateur {
+  height: 1px;
+  margin: 7px 2px;
+  background: var(--meditrack-bordure);
+}
+
+.tableau-menu-profil > button {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+
+  width: 100%;
+  min-height: 43px;
+  padding: 9px 10px;
+
+  border: none;
+  border-radius: 11px;
+  background: transparent;
+  color: var(--meditrack-texte);
+
+  font: inherit;
+  font-size: .88rem;
+  text-align: left;
+
+  cursor: pointer;
+  box-shadow: none;
+}
+
+.tableau-menu-profil > button:hover {
+  background: var(--meditrack-primaire-fonce);
+  color: var(--meditrack-fond);
+}
+
+.tableau-menu-profil-deconnexion {
+  margin-top: 5px;
+}
+
+.tableau-menu-profil-deconnexion button {
+  display: flex;
+  align-items: center;
+
+  width: 100%;
+  min-height: 42px;
+  padding: 9px 10px;
+
+  border: 1px solid var(--meditrack-menthe);
+  border-radius: 11px;
+  background: var(--meditrack-menthe-clair);
+  color: var(--meditrack-primaire-fonce);
+
+  font: inherit;
+  font-size: .86rem;
+  font-weight: 650;
+
+  cursor: pointer;
+  box-shadow: none;
+}
+
+.tableau-menu-profil-deconnexion button:hover:not(:disabled) {
+  background: var(--meditrack-primaire-fonce);
+  color: var(--meditrack-fond);
+}
+
+.tableau-menu-profil-deconnexion p {
+  margin: 7px 5px 2px;
+  color: var(--meditrack-texte-secondaire);
+  font-size: .75rem;
+}
+
+
+/* =====================================================
+   7. MAIN LAYOUT
+   Sidebar does not occupy layout space.
+===================================================== */
+
+.tableau-disposition {
+  display: block !important;
+
+  width: 100%;
+  max-width: 1650px;
+  min-height: calc(100vh - var(--header-height));
+
+  margin: 0 auto;
+  padding: 24px clamp(16px, 3%, 45px);
+}
+
+.tableau-contenu {
+  display: block;
+
+  width: 100% !important;
+  max-width: 100% !important;
+  min-width: 0;
+  min-height: calc(100vh - 110px);
+
+  margin: 0 !important;
+  padding: clamp(12px, 2vw, 28px);
+
+  animation: meditrack-enter .3s ease both;
+}
+
+.tableau-contenu > * {
+  max-width: 100%;
+  min-width: 0;
+}
+
+
+/* =====================================================
+   8. SIDEBAR DRAWER
+   Fixed overlay — never squeezes page content.
+===================================================== */
+
+.tableau-barre-laterale {
+  position: fixed !important;
+
+  top: var(--header-height);
+  bottom: 0;
+  left: 0;
+  z-index: 120;
+
+  display: block;
+
+  width: min(360px, 88vw) !important;
+  height: calc(100vh - var(--header-height));
+  height: calc(100dvh - var(--header-height));
+
+  margin: 0;
+  padding: 30px 24px;
+
+  overflow-x: hidden;
+  overflow-y: auto;
+
+  border: 0;
+  border-right: 1px solid var(--meditrack-bordure);
+  border-radius: 0 22px 22px 0;
+
+  background: var(--meditrack-surface);
+  box-shadow: 12px 0 40px rgba(52, 75, 60, .12);
+
+  transform: translateX(-105%);
+  visibility: hidden;
+  pointer-events: none;
+
+  transition:
+    transform .32s cubic-bezier(.22, 1, .36, 1),
+    visibility .32s ease;
+}
+
+.tableau-de-bord.menu-ouvert .tableau-barre-laterale,
+.tableau-barre-laterale.est-ouvert {
+  transform: translateX(0);
+  visibility: visible;
+  pointer-events: auto;
+}
+
+/* Sidebar title */
+
+.tableau-menu-titre {
+  display: block;
+  margin: 0 0 20px 10px;
+
+  color: var(--meditrack-texte-secondaire);
+  font-size: .73rem;
+  font-weight: 750;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+
+/* Navigation */
+
+.tableau-menu {
+  display: grid;
+  gap: 8px;
+}
+
+.tableau-menu a,
+.tableau-menu button {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+
+  width: 100%;
+  min-height: 52px;
+  padding: 12px 14px;
+
+  border: 0;
+  border-radius: 14px;
+
+  background: transparent !important;
+  color: var(--meditrack-texte) !important;
+
+  font: inherit;
+  font-size: .9rem;
+  font-weight: 550;
+  text-align: left;
+  text-decoration: none;
+
+  cursor: pointer;
+  box-shadow: none !important;
+
+  transition:
+    background .22s ease,
+    color .22s ease,
+    transform .22s ease;
+}
+
+.tableau-menu a:hover,
+.tableau-menu button:hover,
+.tableau-menu a[aria-current="page"] {
+  background: var(--meditrack-primaire-fonce) !important;
+  color: var(--meditrack-fond) !important;
+  transform: translateX(3px);
+}
+
+.tableau-menu a[aria-current="page"] {
+  font-weight: 700;
+}
+
+.tableau-menu .meditrack-icone {
+  flex: 0 0 22px;
+  width: 22px;
+  height: 22px;
+}
+
+.tableau-menu a:hover .meditrack-icone,
+.tableau-menu button:hover .meditrack-icone,
+.tableau-menu a[aria-current="page"] .meditrack-icone {
+  filter: brightness(0) invert(1);
+}
+
+.tableau-libelle-court {
+  display: none;
+}
+
+/* Privacy card */
+
+.tableau-confidentialite {
+  display: block;
+  margin-top: 30px;
+  padding: 17px;
+
+  border: 1px solid var(--meditrack-menthe);
+  border-radius: 18px;
+
+  background: var(--meditrack-fond);
+  color: var(--meditrack-texte);
+}
+
+.tableau-confidentialite strong {
+  display: block;
+  margin: 9px 0 6px;
+  font-size: .88rem;
+}
+
+.tableau-confidentialite p {
+  margin: 0;
+  color: var(--meditrack-secondaire);
+  font-size: .79rem;
+  line-height: 1.6;
+}
+
+
+/* =====================================================
+   9. SIDEBAR OVERLAY
+===================================================== */
+
+.tableau-overlay-menu {
+  position: fixed !important;
+
+  top: var(--header-height);
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 110;
+
+  display: block;
+
+  width: 100%;
+  height: calc(100vh - var(--header-height));
+  height: calc(100dvh - var(--header-height));
+
+  padding: 0;
+
+  border: 0;
+  border-radius: 0;
+
+  background: rgba(52, 75, 60, .30);
+
+  cursor: default;
+  box-shadow: none !important;
+  transform: none !important;
+
+  animation: meditrack-overlay-enter .25s ease both;
+}
+
+.tableau-overlay-menu:hover {
+  background: rgba(52, 75, 60, .34);
+  box-shadow: none !important;
+  transform: none !important;
+}
+
+
+/* =====================================================
+   10. PAGE TITLES
+===================================================== */
+
+.tableau-titre {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+
+  margin-bottom: 25px;
+}
+
+.tableau-titre h1 {
+  margin: 0 0 8px;
+
+  color: var(--meditrack-texte);
+  font-size: clamp(1.65rem, 2.5vw, 2.25rem);
+  font-weight: 750;
+  letter-spacing: -.045em;
+}
+
+.tableau-titre p {
+  color: var(--meditrack-texte-secondaire);
+}
+
+.tableau-date {
+  display: grid;
+  gap: 5px;
+
+  color: var(--meditrack-texte-secondaire);
+  text-align: right;
+}
+
+
+/* =====================================================
+   11. CARDS
+===================================================== */
+
+.tableau-resume > div,
+.tableau-carte,
+.tableau-suivi li,
+.tableau-prise,
+.medicaments-section,
+.profil-carte,
+.public-apercu,
+.public-fonctionnalite {
+  border: 1px solid var(--meditrack-bordure);
+  border-radius: var(--radius-card);
+
+  background: var(--meditrack-surface);
+  box-shadow: var(--shadow-soft);
+
+  transition:
+    transform var(--transition-smooth),
+    box-shadow var(--transition-smooth),
+    border-color var(--transition-smooth);
+}
+
+.tableau-resume > div:hover,
+.tableau-carte:hover,
+.tableau-suivi li:hover,
+.tableau-prise:hover,
+.profil-carte:hover,
+.public-fonctionnalite:hover {
+  transform: perspective(900px) translateY(-5px) rotateX(1deg) scale(1.01);
+  border-color: var(--meditrack-menthe);
+  box-shadow: var(--shadow-hover);
+}
+
+.tableau-resume > div {
+  position: relative;
+  overflow: hidden;
+
+  min-height: 140px;
+  padding: 22px;
+}
+
+.tableau-resume > div::after {
+  position: absolute;
+  top: -38px;
+  right: -32px;
+
+  width: 105px;
+  height: 105px;
+
+  border-radius: 50%;
+  background: var(--meditrack-menthe-clair);
+
+  content: "";
+  pointer-events: none;
+
+  transition: transform .45s ease;
+}
+
+.tableau-resume > div:hover::after {
+  transform: scale(1.4);
+}
+
+.tableau-resume dd {
+  color: var(--meditrack-primaire);
+  font-size: 1.8rem;
+  font-weight: 750;
+  letter-spacing: -.04em;
+}
+
+.tableau-resume dt {
+  color: var(--meditrack-texte-secondaire);
+}
+
+
+/* =====================================================
+   12. BUTTONS
+   Default: white + dark green text
+   Hover/active: dark green + cream text
+===================================================== */
+
+.tableau-de-bord button,
+.public-bouton,
+.medicaments-actions button {
+  border-radius: var(--radius-button);
+  font: inherit;
+  cursor: pointer;
+
+  transition:
+    transform var(--transition-smooth),
+    box-shadow var(--transition-smooth),
+    background var(--transition-smooth),
+    color var(--transition-smooth),
+    border-color var(--transition-smooth);
+}
+
+/* Default buttons */
+
+.tableau-contenu button:not(:disabled),
+.tableau-contenu a[role="button"],
+.tableau-contenu input[type="submit"],
+.medicaments-actions button:not(:disabled),
+.public-bouton:not(:disabled) {
+  border: 1px solid var(--meditrack-menthe);
+  background: var(--meditrack-surface);
+  color: var(--meditrack-primaire-fonce);
+  font-weight: 650;
+}
+
+/* Hover */
+
+.tableau-contenu button:not(:disabled):hover,
+.tableau-contenu a[role="button"]:hover,
+.tableau-contenu input[type="submit"]:hover,
+.medicaments-actions button:not(:disabled):hover,
+.public-bouton:not(:disabled):hover {
+  border-color: var(--meditrack-primaire-fonce);
+  background: var(--meditrack-primaire-fonce);
+  color: var(--meditrack-fond);
+
+  box-shadow: none;
+  transform: translateY(-2px);
+}
+
+/* Pressed state */
+
+.tableau-contenu button:not(:disabled):active,
+.tableau-contenu a[role="button"]:active,
+.tableau-contenu input[type="submit"]:active,
+.medicaments-actions button:not(:disabled):active,
+.public-bouton:not(:disabled):active {
+  border-color: var(--meditrack-primaire-fonce);
+  background: var(--meditrack-primaire-fonce);
+  color: var(--meditrack-fond);
+
+  transform: scale(.97);
+  box-shadow: none;
+}
+
+/* Primary actions */
+
+.tableau-de-bord .tableau-action-principale,
+.public-bouton-principal,
+.public-connexion button[type="submit"] {
+  border: 1px solid var(--meditrack-menthe);
+  background: var(--meditrack-surface);
+  color: var(--meditrack-primaire-fonce);
+  box-shadow: none;
+}
+
+.tableau-de-bord .tableau-action-principale:hover:not(:disabled),
+.public-bouton-principal:hover:not(:disabled),
+.public-connexion button[type="submit"]:hover:not(:disabled) {
+  border-color: var(--meditrack-primaire-fonce);
+  background: var(--meditrack-primaire-fonce);
+  color: var(--meditrack-fond);
+  box-shadow: var(--shadow-hover);
+}
+
+/* Disabled buttons */
+
+.tableau-de-bord button:disabled,
+.public-bouton:disabled {
+  opacity: .55;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+
+
+/* =====================================================
+   13. MEDICATION STATUS
+===================================================== */
+
+.tableau-statut {
+  display: inline-flex;
+  align-items: center;
+
+  padding: 6px 12px;
+  border-radius: 999px;
+
+  font-size: .78rem;
+  font-weight: 700;
+}
+
+.tableau-statut[data-statut="taken"] {
+  background: var(--meditrack-menthe-clair);
+  color: var(--meditrack-primaire-fonce);
+}
+
+.tableau-statut[data-statut="due"] {
+  background: var(--meditrack-menthe);
+  color: var(--meditrack-primaire-fonce);
+}
+
+.tableau-statut[data-statut="missed"] {
+  background: var(--meditrack-secondaire);
+  color: var(--meditrack-surface);
+}
+
+
+/* =====================================================
+   14. MEDICATION TABLE
+===================================================== */
+
+.medicaments-section {
+  overflow: hidden;
+}
+
+.medicaments-section h2 {
+  background: var(--meditrack-menthe-clair);
+}
+
+.medicaments-tableau {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.medicaments-tableau thead {
+  background: var(--meditrack-menthe-clair);
+}
+
+.medicaments-tableau th,
+.medicaments-tableau td {
+  border-color: var(--meditrack-bordure);
+}
+
+.medicaments-tableau tbody tr {
+  transition: background var(--transition-fast);
+}
+
+.medicaments-tableau tbody tr:hover {
+  background: var(--meditrack-fond);
+}
+
+.medicaments-etat {
+  border-radius: 999px;
+  background: var(--meditrack-menthe-clair);
+  color: var(--meditrack-primaire-fonce);
+}
+
+
+/* =====================================================
+   15. INPUTS AND FORMS
+===================================================== */
+
+.medicaments-page :is(input:not([type="checkbox"], [type="radio"], [type="hidden"]), select, textarea),
+.medicaments-sous-page :is(input:not([type="checkbox"], [type="radio"], [type="hidden"]), select, textarea),
+.suivi-patient :is(input, select, textarea),
+.profil-page :is(input, select, textarea),
+.public-connexion :is(input, select, textarea) {
+  min-height: 44px;
+  padding: 11px 13px;
+
+  border: 1px solid var(--meditrack-bordure);
+  border-radius: 12px;
+
+  background: var(--meditrack-surface);
+  color: var(--meditrack-texte);
+
+  font: inherit;
+
+  transition:
+    border-color var(--transition-fast),
+    box-shadow var(--transition-fast);
+}
+
+.medicaments-page :is(input, select, textarea):focus,
+.medicaments-sous-page :is(input, select, textarea):focus,
+.suivi-patient :is(input, select, textarea):focus,
+.profil-page :is(input, select, textarea):focus,
+.public-connexion :is(input, select, textarea):focus {
+  border-color: var(--meditrack-primaire);
+  outline: none;
+  box-shadow: 0 0 0 4px rgba(169, 197, 174, .35);
+}
+
+
+/* =====================================================
+   16. PROFILE PAGE
+===================================================== */
+
+.profil-identite {
+  border-color: var(--meditrack-bordure);
+}
+
+.profil-information {
+  border-radius: 14px;
+  background: var(--meditrack-menthe-clair);
+}
+
+
+/* =====================================================
+   17. PUBLIC PAGES
+===================================================== */
+
+
+.public-apercu {
+  border-radius: 24px;
+  box-shadow: var(--shadow-card);
+}
+
+.public-introduction h1 {
+  letter-spacing: -.045em;
+}
+
+.public-fonctionnalite {
+  padding: 24px;
+}
+
+.public-fonctionnalite-icone {
+  border-radius: 15px;
+  background: var(--meditrack-menthe-clair);
+  transition: transform var(--transition-smooth);
+}
+
+.public-fonctionnalite:hover .public-fonctionnalite-icone {
+  transform: translateY(-4px) rotate(-4deg) scale(1.08);
+}
+
+
+/* =====================================================
+   18. ANIMATIONS
+===================================================== */
+
+@keyframes meditrack-enter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes meditrack-dropdown-enter {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(.97);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes meditrack-overlay-enter {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+
+/* =====================================================
+   19. RESPONSIVE
+===================================================== */
+
+@media (max-width: 950px) {
+  .tableau-disposition {
+    padding: 18px;
+  }
+
+  .tableau-contenu {
+    padding: 12px;
+  }
+}
+
+@media (max-width: 650px) {
+  :root {
+    --header-height: 70px;
+  }
+
+  .tableau-entete {
+    min-height: var(--header-height);
+    padding: 9px 12px;
+  }
+
+  .tableau-entete-gauche {
+    gap: 8px;
+  }
+
+  .meditrack-logo {
+    width: 125px;
+  }
+
+  .tableau-compte {
+    gap: 7px;
+  }
+
+  .tableau-bouton-menu,
+  .meditrack-langue-icone {
+    width: 40px;
+    height: 40px;
+  }
+
+  .tableau-bouton-menu {
+    flex-basis: 40px;
+  }
+
+  .tableau-bouton-profil {
+    flex-basis: 42px;
+    width: 42px;
+    height: 42px;
+  }
+
+  .tableau-bouton-profil .tableau-avatar {
+    width: 38px;
+    height: 38px;
+  }
+
+  .tableau-menu-profil {
+    right: -2px;
+  }
+
+  .tableau-menu-profil,
+  .meditrack-menu-langues {
+    max-width: calc(100vw - 24px);
+  }
+
+  .tableau-barre-laterale {
+    top: var(--header-height);
+    width: min(330px, 88vw) !important;
+
+    height: calc(100vh - var(--header-height));
+    height: calc(100dvh - var(--header-height));
+
+    padding: 24px 18px;
+  }
+
+  .tableau-overlay-menu {
+    top: var(--header-height);
+    height: calc(100vh - var(--header-height));
+    height: calc(100dvh - var(--header-height));
+  }
+
+  .tableau-disposition {
+    padding: 14px 12px;
+  }
+
+  .tableau-contenu {
+    padding: 10px 3px;
+  }
+
+  .tableau-titre {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .tableau-date {
+    text-align: left;
+  }
+}
+
+
+/* =====================================================
+   20. RTL SUPPORT
+===================================================== */
+
+[dir="rtl"] .tableau-barre-laterale {
+  right: 0;
+  left: auto;
+
+  border-right: 0;
+  border-left: 1px solid var(--meditrack-bordure);
+  border-radius: 22px 0 0 22px;
+
+  transform: translateX(105%);
+}
+
+[dir="rtl"] .tableau-de-bord.menu-ouvert .tableau-barre-laterale,
+[dir="rtl"] .tableau-barre-laterale.est-ouvert {
+  transform: translateX(0);
+}
+
+[dir="rtl"] .tableau-menu a:hover,
+[dir="rtl"] .tableau-menu button:hover,
+[dir="rtl"] .tableau-menu a[aria-current="page"] {
+  transform: translateX(-3px);
+}
+
+
+/* =====================================================
+   21. ACCESSIBILITY
+===================================================== */
+
+.tableau-de-bord :focus-visible {
+  outline: 3px solid var(--meditrack-menthe);
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}

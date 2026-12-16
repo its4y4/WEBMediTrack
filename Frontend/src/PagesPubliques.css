@@ -1,0 +1,769 @@
+/* =====================================================
+   PUBLIC LAYOUT — MEDITrack
+===================================================== */
+
+.meditrack-public {
+  --public-fond: #F7F8F1;
+  --public-surface: #FFFFFF;
+  --public-menthe-clair: #DCE8D9;
+  --public-menthe: #A9C5AE;
+  --public-secondaire: #789982;
+  --public-primaire: #52745B;
+  --public-primaire-fonce: #344B3C;
+
+  --public-texte: #344B3C;
+  --public-texte-secondaire: #789982;
+  --public-bordure: #DCE8D9;
+  --public-marge: clamp(1.25rem, 5.5vw, 6rem);
+
+  width: 100%;
+  min-height: 100svh;
+  background: var(--public-fond);
+  color: var(--public-texte);
+  text-align: start;
+}
+
+.meditrack-public :is(h1, h2, h3) {
+  color: var(--public-texte);
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.meditrack-public p {
+  line-height: 1.65;
+}
+
+
+/* =====================================================
+   PUBLIC HEADER
+===================================================== */
+
+.public-entete {
+  position: relative;
+  z-index: 100;
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+
+  width: 100%;
+  min-height: 82px;
+  padding: 0.8rem var(--public-marge);
+
+  background: rgba(255, 255, 255, 0.94);
+  border-bottom: 1px solid var(--public-bordure);
+
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+
+.public-entete-logo {
+  display: flex;
+  align-items: center;
+  flex: 0 0 auto;
+}
+
+.public-entete-logo .meditrack-logo {
+  display: block;
+  width: 158px;
+  max-width: 100%;
+  height: auto;
+  object-fit: contain;
+}
+
+
+/* =====================================================
+   PUBLIC NAVIGATION
+===================================================== */
+
+.public-navigation {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 1;
+  gap: clamp(0.5rem, 2.2vw, 2rem);
+
+  margin-inline: auto;
+}
+
+.public-navigation a {
+  position: relative;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  min-height: 44px;
+  padding: 0.35rem 0.15rem;
+
+  color: var(--public-secondaire);
+  font-size: 0.91rem;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+
+  transition: color 0.2s ease;
+}
+
+.public-navigation a::after {
+  position: absolute;
+  right: 0;
+  bottom: 4px;
+  left: 0;
+
+  height: 2px;
+  border-radius: 99px;
+
+  background: var(--public-primaire);
+  content: "";
+
+  transform: scaleX(0);
+  transform-origin: center;
+  transition: transform 0.22s ease;
+}
+
+.public-navigation a:hover {
+  color: var(--public-primaire-fonce);
+}
+
+.public-navigation a:hover::after {
+  transform: scaleX(1);
+}
+
+.public-navigation a:first-child {
+  color: var(--public-primaire-fonce);
+}
+
+
+/* =====================================================
+   HEADER ACTIONS
+===================================================== */
+
+.public-entete-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex: 0 0 auto;
+  gap: 0.65rem;
+}
+
+.public-entete-actions .public-bouton {
+  min-height: 43px;
+  padding: 0.55rem 1.15rem;
+
+  border: 1px solid var(--public-menthe);
+  border-radius: 999px;
+
+  background: var(--public-surface);
+  color: var(--public-primaire-fonce);
+
+  font: inherit;
+  font-size: 0.88rem;
+  font-weight: 700;
+
+  cursor: pointer;
+  transition:
+    background 0.22s ease,
+    color 0.22s ease,
+    border-color 0.22s ease,
+    transform 0.22s ease;
+}
+
+.public-entete-actions .public-bouton:hover {
+  border-color: var(--public-primaire-fonce);
+  background: var(--public-primaire-fonce);
+  color: var(--public-fond);
+  transform: translateY(-2px);
+}
+
+.public-entete-actions .public-bouton:active {
+  transform: scale(0.97);
+}
+
+/* Language selector */
+
+.public-entete-actions .tableau-langue-entete {
+  display: flex;
+  align-items: center;
+}
+
+.public-entete-actions .meditrack-langue-icone {
+  width: 43px;
+  height: 43px;
+  border-radius: 50%;
+  color: var(--public-primaire-fonce) !important;
+  transition:
+    background 0.2s ease,
+    transform 0.2s ease;
+}
+
+.public-entete-actions .meditrack-langue-icone:hover {
+  background: var(--public-menthe-clair) !important;
+  transform: rotate(-8deg);
+}
+
+
+/* =====================================================
+   PUBLIC LOGIN / REGISTRATION
+===================================================== */
+
+.public-connexion {
+  width: min(100%, 34rem);
+  margin-inline: auto;
+  padding: clamp(1.5rem, 4vw, 3.5rem) 1.25rem;
+}
+
+.meditrack-public .public-connexion .accueil {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: clamp(1.4rem, 4vw, 2.4rem);
+
+  border: 1px solid var(--public-bordure);
+  border-radius: 24px;
+
+  background: var(--public-surface);
+  box-shadow: 0 12px 35px rgba(52, 75, 60, 0.07);
+
+  text-align: start;
+}
+
+.meditrack-public .public-connexion h1 {
+  margin-bottom: 1.4rem;
+  color: var(--public-primaire-fonce);
+  font-size: clamp(1.6rem, 3.2vw, 2rem);
+}
+
+.public-connexion label {
+  display: block;
+  margin-bottom: 0.35rem;
+  color: var(--public-primaire-fonce);
+  font-weight: 650;
+}
+
+.public-connexion label + br {
+  display: none;
+}
+
+.public-connexion :is(input, select, textarea) {
+  width: 100%;
+  min-width: 0;
+  min-height: 46px;
+  padding: 0.7rem 0.85rem;
+
+  border: 1px solid var(--public-bordure);
+  border-radius: 12px;
+
+  background: var(--public-fond);
+  color: var(--public-texte);
+
+  font: inherit;
+
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease,
+    background 0.2s ease;
+}
+
+.public-connexion :is(input, select, textarea):focus {
+  border-color: var(--public-primaire);
+  outline: none;
+  background: var(--public-surface);
+  box-shadow: 0 0 0 4px rgba(169, 197, 174, 0.28);
+}
+
+.public-connexion button {
+  min-height: 45px;
+  padding: 0.65rem 1rem;
+
+  border: 1px solid var(--public-menthe);
+  border-radius: 12px;
+
+  background: var(--public-surface);
+  color: var(--public-primaire-fonce);
+
+  font: inherit;
+  font-weight: 650;
+  cursor: pointer;
+
+  transition:
+    background 0.2s ease,
+    color 0.2s ease,
+    transform 0.2s ease;
+}
+
+.public-connexion button:hover:not(:disabled) {
+  border-color: var(--public-primaire-fonce);
+  background: var(--public-primaire-fonce);
+  color: var(--public-fond);
+}
+
+.public-connexion button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.public-connexion form button[type="submit"] {
+  width: 100%;
+  margin-top: 0.5rem;
+
+  border-color: var(--public-primaire-fonce);
+  background: var(--public-primaire-fonce);
+  color: var(--public-fond);
+}
+
+.public-connexion form button[type="submit"]:hover:not(:disabled) {
+  background: var(--public-primaire);
+  border-color: var(--public-primaire);
+}
+
+.public-connexion .accueil > button {
+  margin-top: 0.9rem;
+}
+
+.public-connexion [role="status"] {
+  margin-top: 0.8rem;
+}
+
+.public-connexion [role="status"]:empty {
+  margin: 0;
+}
+
+
+/* =====================================================
+   RESPONSIVE HEADER
+===================================================== */
+
+@media (max-width: 850px) {
+  .public-entete {
+    flex-wrap: wrap;
+    gap: 0.5rem 1rem;
+    min-height: 76px;
+  }
+
+  .public-navigation {
+    order: 3;
+    flex: 0 0 100%;
+    justify-content: center;
+    gap: clamp(1rem, 4vw, 2.5rem);
+    padding-top: 0.25rem;
+  }
+
+  .public-entete-actions {
+    margin-inline-start: auto;
+  }
+}
+
+@media (max-width: 520px) {
+  .public-entete {
+    min-height: 70px;
+    padding: 0.65rem 1rem;
+    gap: 0.4rem;
+  }
+
+  .public-entete-logo .meditrack-logo {
+    width: 125px;
+  }
+
+  .public-entete-actions {
+    gap: 0.25rem;
+  }
+
+  .public-entete-actions .public-bouton {
+    min-height: 39px;
+    padding: 0.45rem 0.75rem;
+    font-size: 0.78rem;
+  }
+
+  .public-entete-actions .meditrack-langue-icone {
+    width: 39px;
+    height: 39px;
+  }
+
+  .public-navigation {
+    justify-content: space-between;
+    gap: 0.4rem;
+    padding-top: 0.2rem;
+  }
+
+  .public-navigation a {
+    min-height: 38px;
+    font-size: 0.78rem;
+  }
+
+  .public-connexion {
+    padding-inline: 1rem;
+  }
+}
+
+
+/* =====================================================
+   RTL SUPPORT
+===================================================== */
+
+[dir="rtl"] .public-navigation a::after {
+  transform-origin: center;
+}
+
+[dir="rtl"] .public-entete-actions {
+  margin-inline-start: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .public-entete *,
+  .public-connexion * {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+
+/* INSCRIPTION */
+
+.inscription-page {
+  min-height: calc(100vh - 82px);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 55px 20px;
+}
+
+.inscription-carte {
+  width: 100%;
+  max-width: 590px;
+  padding: 38px;
+  background: #FFFFFF;
+  border: 1px solid #DCE8D9;
+  border-radius: 25px;
+  box-shadow: 0 15px 45px rgba(52, 75, 60, 0.08);
+}
+
+.inscription-introduction {
+  text-align: center;
+  margin-bottom: 30px;
+}
+
+.inscription-petit-titre {
+  display: inline-block;
+  color: #52745B;
+  background: #DCE8D9;
+  padding: 7px 13px;
+  border-radius: 30px;
+  font-size: 12px;
+  font-weight: 700;
+  margin-bottom: 12px;
+}
+
+.inscription-introduction h1 {
+  color: #344B3C;
+  margin: 5px 0 10px;
+}
+
+.inscription-introduction p {
+  color: #789982;
+  margin: 0;
+}
+
+.choix-role {
+  border: 0;
+  padding: 0;
+  margin: 0 0 25px;
+  min-width: 0;
+}
+
+.choix-role legend {
+  color: #344B3C;
+  font-weight: 700;
+  margin-bottom: 13px;
+}
+
+.choix-role-cartes {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 13px;
+}
+
+.choix-role-carte {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 17px 14px;
+  border: 1.5px solid #DCE8D9;
+  border-radius: 17px;
+  background: #F7F8F1;
+  cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease,
+    transform 0.2s ease;
+}
+
+.choix-role-carte:hover {
+  transform: translateY(-2px);
+  border-color: #789982;
+}
+
+.choix-role-carte.selectionne {
+  background: #DCE8D9;
+  border-color: #52745B;
+}
+
+.choix-role-carte input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.choix-role-carte:focus-within {
+  outline: 2px solid #52745B;
+  outline-offset: 3px;
+}
+
+.choix-role-icone {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 39px;
+  height: 39px;
+  border-radius: 12px;
+  background: #FFFFFF;
+  color: #52745B;
+  font-size: 24px;
+}
+
+.choix-role-texte {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding-right: 10px;
+}
+
+.choix-role-texte strong {
+  color: #344B3C;
+  font-size: 14px;
+}
+
+.choix-role-texte small {
+  color: #52745B;
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.choix-role-indicateur {
+  position: absolute;
+  top: 13px;
+  right: 13px;
+  width: 13px;
+  height: 13px;
+  border: 1.5px solid #A9C5AE;
+  border-radius: 50%;
+}
+
+.choix-role-carte.selectionne .choix-role-indicateur {
+  background: #52745B;
+  border-color: #52745B;
+  box-shadow: inset 0 0 0 3px #DCE8D9;
+}
+
+.inscription-champs {
+  display: grid;
+  gap: 13px;
+}
+
+.inscription-champs p {
+  margin: 0;
+}
+
+.inscription-champs label {
+  display: block;
+  color: #344B3C;
+  font-size: 13px;
+  font-weight: 600;
+  margin-bottom: 7px;
+}
+
+.inscription-champs input {
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.inscription-information {
+  margin: 20px 0;
+  padding: 12px 14px;
+  background: #F7F8F1;
+  border-left: 3px solid #789982;
+  border-radius: 8px;
+  color: #52745B;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.inscription-submit {
+  width: 100%;
+  min-height: 48px;
+  border: 1px solid #344B3C;
+  border-radius: 13px;
+  background: #344B3C;
+  color: #F7F8F1;
+  font-weight: 700;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.inscription-submit:hover:not(:disabled) {
+  background: #F7F8F1;
+  color: #344B3C;
+}
+
+.inscription-submit:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.inscription-messages {
+  color: #52745B;
+  font-size: 13px;
+  text-align: center;
+  line-height: 1.6;
+}
+
+.inscription-liens {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px 20px;
+  margin-top: 18px;
+}
+
+.inscription-liens button {
+  border: 0;
+  background: transparent;
+  color: #52745B;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.inscription-liens button:hover {
+  color: #344B3C;
+  text-decoration: underline;
+}
+
+@media (max-width: 520px) {
+  .inscription-carte {
+    padding: 25px 18px;
+  }
+
+  .choix-role-cartes {
+    grid-template-columns: 1fr;
+  }
+}
+
+
+/* =====================================================
+   CONNEXION — SAME DESIGN AS INSCRIPTION
+===================================================== */
+
+.connexion-page {
+  min-height: calc(100svh - 82px);
+}
+
+.connexion-carte {
+  max-width: 490px;
+}
+
+/* Login fields */
+
+.connexion-champs {
+  gap: 20px;
+}
+
+.connexion-champs p {
+  margin: 0;
+}
+
+.connexion-champs label {
+  display: block;
+  margin-bottom: 8px;
+  color: #344B3C;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.connexion-champs input {
+  width: 100%;
+  min-height: 49px;
+  box-sizing: border-box;
+  padding: 12px 15px;
+
+  border: 1px solid #DCE8D9;
+  border-radius: 13px;
+
+  background: #F7F8F1;
+  color: #344B3C;
+
+  font: inherit;
+  font-size: 14px;
+
+  transition: border-color 0.2s ease,
+              box-shadow 0.2s ease,
+              background 0.2s ease;
+}
+
+.connexion-champs input::placeholder {
+  color: #789982;
+  opacity: 0.65;
+}
+
+.connexion-champs input:focus {
+  outline: none;
+  border-color: #52745B;
+  background: #FFFFFF;
+  box-shadow: 0 0 0 4px rgba(169, 197, 174, 0.25);
+}
+
+/* Submit button */
+
+.connexion-champs .inscription-submit {
+  margin-top: 8px;
+  min-height: 50px;
+}
+
+/* Error messages */
+
+.connexion-carte .inscription-messages:empty {
+  display: none;
+}
+
+.connexion-carte .inscription-messages {
+  margin: 16px 0 0;
+  padding: 0 5px;
+}
+
+/* RTL support */
+
+[dir="rtl"] .connexion-carte {
+  text-align: right;
+}
+
+[dir="rtl"] .connexion-champs input:not([type="email"]) {
+  direction: rtl;
+  text-align: right;
+}
+
+[dir="rtl"] .connexion-champs input[type="email"] {
+  direction: ltr;
+  text-align: left;
+}
+
+/* Mobile */
+
+@media (max-width: 520px) {
+  .connexion-page {
+    padding: 35px 15px;
+  }
+
+  .connexion-carte {
+    padding: 27px 20px;
+  }
+}

@@ -1,0 +1,363 @@
+
+/* ========================================
+   MEDİTRACK — TUTOR WORKSPACE
+======================================== */
+
+.accompagnement-grille {
+  display: grid;
+  grid-template-columns: minmax(0, 15rem) minmax(0, 1fr);
+  align-items: start;
+  gap: 1.25rem;
+  width: 100%;
+}
+
+/* Main cards */
+
+.accompagnement-grille .tableau-carte,
+.accompagnement-fiche {
+  min-width: 0;
+  padding: 1.25rem;
+  border: 1px solid #DCE8D9;
+  border-radius: 18px;
+  background: #FFFFFF;
+  box-shadow: 0 4px 16px rgba(52, 75, 60, 0.06);
+}
+
+.accompagnement-fiche {
+  display: grid;
+  gap: 1.1rem;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.accompagnement-grille h2,
+.accompagnement-grille h3 {
+  margin: 0 0 1rem;
+  color: #344B3C;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.accompagnement-grille h2 {
+  font-size: 1.15rem;
+}
+
+.accompagnement-grille h3 {
+  font-size: 1.05rem;
+}
+
+/* Patient list */
+
+.accompagnement-patients {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.accompagnement-patients button {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: 48px;
+  padding: 0.75rem 0.9rem;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  background: #F7F8F1;
+  color: #344B3C;
+  text-align: start;
+  font: inherit;
+  cursor: pointer;
+  transition:
+    background 160ms ease,
+    border-color 160ms ease,
+    transform 160ms ease;
+}
+
+.accompagnement-patients button:hover {
+  border-color: #A9C5AE;
+  background: #DCE8D9;
+}
+
+.accompagnement-patients button[aria-pressed='true'] {
+  border-color: #52745B;
+  background: #DCE8D9;
+  color: #344B3C;
+  font-weight: 700;
+}
+
+.accompagnement-patients button:focus-visible {
+  outline: 3px solid #789982;
+  outline-offset: 3px;
+}
+
+/* Patient heading */
+
+.accompagnement-fiche > h2 {
+  margin: 0;
+  padding: 1.1rem 1.25rem;
+  border: 1px solid #DCE8D9;
+  border-radius: 16px;
+  background: #DCE8D9;
+  color: #344B3C;
+  font-size: 1.35rem;
+}
+
+/* Medication groups */
+
+.accompagnement-groupes,
+.accompagnement-doses,
+.accompagnement-elements {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.accompagnement-groupes > li {
+  padding: 0.9rem 0;
+}
+
+.accompagnement-groupes > li + li,
+.accompagnement-elements > li + li {
+  border-block-start: 1px solid #DCE8D9;
+}
+
+.accompagnement-medicament {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 0.7rem;
+  margin-bottom: 0.7rem;
+}
+
+.accompagnement-medicament strong {
+  color: #344B3C;
+  font-size: 0.98rem;
+}
+
+.accompagnement-medicament span {
+  padding: 0.2rem 0.55rem;
+  border-radius: 20px;
+  background: #F7F8F1;
+  color: #52745B;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.accompagnement-doses {
+  display: grid;
+  gap: 0.45rem;
+  padding-inline-start: 0.75rem;
+}
+
+.accompagnement-doses li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 42px;
+  padding: 0.45rem 0.75rem;
+  border-inline-start: 3px solid #A9C5AE;
+  border-radius: 0 10px 10px 0;
+  background: #F7F8F1;
+  color: #344B3C;
+}
+
+/* History and alerts */
+
+.accompagnement-elements li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem 1rem;
+  padding-block: 0.8rem;
+  color: #344B3C;
+}
+
+.accompagnement-elements li strong {
+  font-weight: 700;
+}
+
+.accompagnement-detail {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem 0.6rem;
+  margin-top: 0.25rem;
+  color: #789982;
+  font-size: 0.85rem;
+}
+
+/* Dose status */
+
+.tableau-statut {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 27px;
+  padding: 0.25rem 0.65rem;
+  border: 1px solid #DCE8D9;
+  border-radius: 20px;
+  background: #FFFFFF;
+  color: #52745B;
+  font-size: 0.78rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.tableau-statut[data-statut='taken'] {
+  border-color: #A9C5AE;
+  background: #DCE8D9;
+  color: #344B3C;
+}
+
+.tableau-statut[data-statut='missed'] {
+  border-color: #DCE8D9;
+  background: #F7F8F1;
+  color: #344B3C;
+}
+
+/* Alert severity */
+
+.accompagnement-gravite {
+  font-weight: 700;
+}
+
+.accompagnement-gravite[data-gravite='info'] {
+  color: #52745B;
+}
+
+.accompagnement-gravite[data-gravite='warning'] {
+  color: #52745B;
+}
+
+.accompagnement-gravite[data-gravite='critical'] {
+  color: #344B3C;
+}
+
+/* Responsive */
+@media (max-width: 760px) {
+
+  .accompagnement-grille {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .accompagnement-grille .tableau-carte,
+  .accompagnement-fiche > h2 {
+    padding: 1rem;
+  }
+
+  .accompagnement-fiche {
+    gap: 0.85rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .accompagnement-patients button {
+    transition: none;
+  }
+}
+
+/* ========================================
+   DISTINCT SECTION HEADINGS
+======================================== */
+
+.accompagnement-fiche .tableau-carte h3,
+.accompagnement-grille > .tableau-carte h2 {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  margin: -1.25rem -1.25rem 1.15rem;
+  padding: 1rem 1.25rem;
+  border-bottom: 1px solid #DCE8D9;
+  border-radius: 18px 18px 0 0;
+  background: #DCE8D9;
+  color: #344B3C;
+  font-size: 1.05rem;
+  font-weight: 750;
+  letter-spacing: -0.02em;
+}
+
+.accompagnement-fiche .tableau-carte h3::before,
+.accompagnement-grille > .tableau-carte h2::before {
+  content: '';
+  width: 4px;
+  height: 1.35rem;
+  flex: 0 0 4px;
+  border-radius: 5px;
+  background: #52745B;
+}
+
+.accompagnement-fiche .tableau-carte {
+  overflow: hidden;
+}
+
+.accompagnement-grille > .tableau-carte h2 {
+  font-size: 1.05rem;
+}
+
+/* ========================================
+   ORIGINAL SEMANTIC DOSE COLORS
+======================================== */
+
+.tableau-statut {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 28px;
+  padding: 0.3rem 0.75rem;
+  border: 1px solid transparent;
+  border-radius: 30px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+/* Confirmée — green */
+.tableau-statut[data-statut='taken'] {
+  border-color: #A9C5AE;
+  background: #DCE8D9;
+  color: #344B3C;
+}
+
+/* Oubliée — red */
+.tableau-statut[data-statut='missed'] {
+  border-color: #E4B5B5;
+  background: #FBEAEA;
+  color: #A32626;
+}
+
+/* Confirmée en retard — orange */
+.tableau-statut[data-statut='late'] {
+  border-color: #E8C28D;
+  background: #FFF0D9;
+  color: #854800;
+}
+
+/* Non prise — neutral */
+.tableau-statut[data-statut='skipped'] {
+  border-color: #DCE8D9;
+  background: #F7F8F1;
+  color: #52745B;
+}
+
+/* À confirmer — neutral */
+.tableau-statut[data-statut='pending'] {
+  border-color: #DCE8D9;
+  background: #FFFFFF;
+  color: #52745B;
+}
+
+/* Mobile spacing */
+@media (max-width: 760px) {
+  .accompagnement-fiche .tableau-carte h3,
+  .accompagnement-grille > .tableau-carte h2 {
+    margin: -1rem -1rem 1rem;
+    padding: 0.9rem 1rem;
+  }
+}
