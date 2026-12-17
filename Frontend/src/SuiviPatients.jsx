@@ -32,7 +32,7 @@ const statutsAlerte = {
 }
 
 function useDonnees(chemin, token) {
-  // "cle" identifies the request: a result is shown only if it belongs to the CURRENT request
+  // "cle" identifies the request: a result is shown only if it belongs to the current request
   const cle = `${chemin}|${token}`
   const [lecture, setLecture] = useState({ cle: null })
 

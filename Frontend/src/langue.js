@@ -397,5 +397,4 @@ export const textesArabes = {
   'Connexion': 'تسجيل الدخول',
   'Tous droits réservés.': 'جميع الحقوق محفوظة.'
 
-
 }

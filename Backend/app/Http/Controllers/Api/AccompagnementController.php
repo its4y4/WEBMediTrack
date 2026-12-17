@@ -10,7 +10,7 @@ use Illuminate\Support\Facades\DB;
 class AccompagnementController extends Controller
 {
     /**
-     * List only the patients assigned to the authenticated tutor or supervisor.
+     * list only the patients assigned to the authenticated tutor or supervisor
      */
     public function index(Request $request): JsonResponse
     {
