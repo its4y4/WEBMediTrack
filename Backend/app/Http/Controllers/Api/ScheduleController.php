@@ -4,6 +4,8 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use Carbon\Carbon;
+use App\Models\TreatmentSchedule;
+use App\Services\ActivityLogger;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -46,12 +48,28 @@ class ScheduleController extends Controller
             'end_date' => $fin,
             'interval_days' => $donnees['interval_days'],
             'quantity_per_dose' => $donnees['quantity_per_dose'],
+            'instructions' => $donnees['instructions'] ?? null,
             'status' => $statut,
             'created_at' => $maintenant,
             'updated_at' => $maintenant,
         ]);
 
         $this->enregistrerHoraires($traitementId, $donnees['intake_times']);
+
+        ActivityLogger::log(
+            $patient,
+            $patient->id,
+            'treatment.created',
+            TreatmentSchedule::find($traitementId),
+            'Traitement planifié : ' . $medicament->name,
+            [
+                'start_date' => $donnees['start_date'],
+                'end_date' => $fin,
+                'quantity_per_dose' => $donnees['quantity_per_dose'],
+                'interval_days' => $donnees['interval_days'],
+                'intake_times' => $donnees['intake_times'],
+            ]
+        );
 
         return $traitementId;
     });
@@ -321,6 +339,7 @@ public function week(Request $request): JsonResponse
             'treatment_schedules.end_date',
             'treatment_schedules.interval_days',
             'treatment_schedules.quantity_per_dose',
+            'treatment_schedules.instructions',
             'treatment_schedules.status',
         ]);
 
@@ -377,6 +396,15 @@ public function week(Request $request): JsonResponse
                 'end_date' => $dateFin,
                 'updated_at' => now(),
             ]);
+
+        ActivityLogger::log(
+            $utilisateur,
+            $utilisateur->id,
+            'treatment.end_date_changed',
+            TreatmentSchedule::find($traitement->id),
+            'Date de fin du traitement : ' . ($dateFin ?? 'aucune (traitement en cours)'),
+            ['end_date' => $dateFin]
+        );
 
         return response()->json([
             'data' => [
@@ -437,6 +465,9 @@ public function week(Request $request): JsonResponse
                 ->update([
                     'interval_days' => $frequence,
                     'quantity_per_dose' => $quantite,
+                    'instructions' => array_key_exists('instructions', $donnees)
+                        ? $donnees['instructions']
+                        : DB::raw('instructions'), // not sent = unchanged
                     'updated_at' => now(),
                 ]);
 
@@ -444,6 +475,15 @@ public function week(Request $request): JsonResponse
                 ->where('treatment_schedule_id', $planification->id)
                 ->delete();
             $this->enregistrerHoraires($planification->id, $horaires);
+
+            ActivityLogger::log(
+                $utilisateur,
+                $utilisateur->id,
+                'treatment.updated',
+                TreatmentSchedule::find($planification->id),
+                'Planification modifiée',
+                ['interval_days' => $frequence, 'quantity_per_dose' => $quantite, 'intake_times' => $horaires]
+            );
 
             return response()->json([
                 'data' => [
@@ -494,6 +534,15 @@ public function week(Request $request): JsonResponse
             ], 409);
         }
 
+        ActivityLogger::log(
+            $utilisateur,
+            $utilisateur->id,
+            'treatment.cancelled',
+            null,
+            'Planification future annulée (aucune prise enregistrée)',
+            ['treatment_schedule_id' => $planification->id, 'start_date' => $planification->start_date]
+        );
+
         DB::table('treatment_schedules')
             ->where('id', $planification->id)
             ->delete();
@@ -509,6 +558,7 @@ public function week(Request $request): JsonResponse
             'quantity_per_dose' => ['required', 'numeric', 'decimal:0,2', 'between:0.01,999999.99'],
             'intake_times' => ['required', 'array', 'min:1'],
             'intake_times.*' => ['required', 'date_format:H:i', 'distinct'],
+            'instructions' => ['nullable', 'string', 'max:255'], // e.g. "après le repas"
         ];
     }
 

@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react'
-import { utiliserLangue } from './langue.js'
+import { useLangue } from './langue.js'
 import AjouterTraitement from './AjouterTraitement.jsx'
 import ModifierTraitement from './ModifierTraitement.jsx'
 import ModifierFinTraitement from './ModifierFinTraitement.jsx'
 import AnnulerPlanification from './AnnulerPlanification.jsx'
+import { urlApi } from './configApi.js'
 
 const traitementsIndisponibles = 'Les traitements sont indisponibles avec cette version de l’API.'
 
@@ -36,7 +37,7 @@ function afficherStatutTraitement(traitement) {
 }
 
 export default function MesTraitements({ token, idPatient, retournerTableauDeBord }) {
-  const { locale, t } = utiliserLangue()
+  const { locale, t } = useLangue()
   const [traitements, setTraitements] = useState([])
   const [message, setMessage] = useState('Chargement des traitements…')
   const [formulaireOuvert, setFormulaireOuvert] = useState(false)
@@ -49,7 +50,7 @@ export default function MesTraitements({ token, idPatient, retournerTableauDeBor
 
     async function chargerTraitements() {
       try {
-        const reponse = await fetch('http://127.0.0.1:8000/api/schedules', {
+        const reponse = await fetch(`${urlApi}/schedules`, {
           headers: {
             Accept: 'application/json',
             Authorization: `Bearer ${token}`,
@@ -174,6 +175,12 @@ export default function MesTraitements({ token, idPatient, retournerTableauDeBor
                 </p>
               ) : (
                 <p>{t('Aucun horaire enregistré.')}</p>
+              )}
+
+              {traitement.instructions && (
+                <p>
+                  {t('Instructions')} : <bdi>{traitement.instructions}</bdi>
+                </p>
               )}
 
               <p>{t(afficherStatutTraitement(traitement))}</p>

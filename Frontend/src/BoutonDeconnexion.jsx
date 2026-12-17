@@ -1,8 +1,9 @@
 import { useState } from 'react'
-import { utiliserLangue } from './langue.js'
+import { useLangue } from './langue.js'
+import { urlApi } from './configApi.js'
 
 export default function BoutonDeconnexion({ token, deconnexionReussie }) {
-  const { t } = utiliserLangue()
+  const { t } = useLangue()
   const [enCours, setEnCours] = useState(false)
   const [message, setMessage] = useState('')
 
@@ -11,7 +12,7 @@ export default function BoutonDeconnexion({ token, deconnexionReussie }) {
     setMessage('')
 
     try {
-      const reponse = await fetch('http://127.0.0.1:8000/api/logout', {
+      const reponse = await fetch(`${urlApi}/logout`, {
         method: 'POST',
         headers: {
           Accept: 'application/json',

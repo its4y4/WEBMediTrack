@@ -1,4 +1,6 @@
-export const urlApi = 'http://127.0.0.1:8000/api'
+import { urlApi } from './configApi.js'
+
+export { urlApi } // kept so existing imports from this file still work
 
 export function cheminMedicamentsDuPatient(idPatient) {
   return `/patients/${encodeURIComponent(idPatient)}/medications`

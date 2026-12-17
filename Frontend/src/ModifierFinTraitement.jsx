@@ -1,8 +1,9 @@
 import { useState } from 'react'
-import { utiliserLangue } from './langue.js'
+import { useLangue } from './langue.js'
+import { urlApi } from './configApi.js'
 
 export default function ModifierFinTraitement({ token, traitement, traitementModifie }) {
-  const { t } = utiliserLangue()
+  const { t } = useLangue()
   const [ouvert, setOuvert] = useState(false)
   const [dateFin, setDateFin] = useState('')
   const [message, setMessage] = useState('')
@@ -22,7 +23,7 @@ export default function ModifierFinTraitement({ token, traitement, traitementMod
     setMessage('')
 
     try {
-      const reponse = await fetch(`http://127.0.0.1:8000/api/schedules/${traitement.id}/end-date`, {
+      const reponse = await fetch(`${urlApi}/schedules/${traitement.id}/end-date`, {
         method: 'PATCH',
         headers: {
           Accept: 'application/json',

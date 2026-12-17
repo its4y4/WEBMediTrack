@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { utiliserLangue } from './langue.js'
+import { useLangue } from './langue.js'
 import AjouterMedicament from './AjouterMedicament.jsx'
 import DetailMedicament from './DetailMedicament.jsx'
 import EspacePatient from './EspacePatient.jsx'
@@ -9,7 +9,7 @@ import StockMedicaments from './StockMedicaments.jsx'
 import './MesMedicaments.css'
 
 export default function MesMedicaments({ token, ...espace }) {
-  const { t } = utiliserLangue()
+  const { t } = useLangue()
   const [recherche, setRecherche] = useState('')
   const [stockFaibleSeulement, setStockFaibleSeulement] = useState(false)
   const [formulaire, setFormulaire] = useState(null)

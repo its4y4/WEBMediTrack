@@ -15,6 +15,11 @@ use Illuminate\Support\Facades\DB;
  */
 class StockService
 {
+    // Laravel gives us an AlertService automatically (dependency injection)
+    public function __construct(private AlertService $alerts)
+    {
+    }
+
     /**
      * Record a stock movement and update the medication's current_stock, in one transaction.
      *
@@ -53,6 +58,9 @@ class StockService
 
         // Update the caller's copy so it shows the new current_stock
         $medication->refresh();
+
+        // Create or resolve the "low stock" alert according to the new stock
+        $this->alerts->syncLowStock($medication);
 
         return $movement;
     }

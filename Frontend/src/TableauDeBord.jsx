@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { utiliserLangue } from './langue.js'
+import { useLangue } from './langue.js'
 import StockMedicaments from './StockMedicaments.jsx'
 import IndicateurObservance from './IndicateurObservance.jsx'
 import RappelsPrises from './RappelsPrises.jsx'
@@ -7,15 +7,16 @@ import EspacePatient from './EspacePatient.jsx'
 import { IconeMediTrack } from './IdentiteMediTrack.jsx'
 import { lirePreferencesPatient } from './preferencesPatient.js'
 import { completerHeuresConfirmation, priseConfirmeeEnRetard } from './retardPrise.js'
+import { urlApi } from './configApi.js'
 
 const statuts = {
   pending: 'À confirmer',
   taken: 'Confirmée',
   skipped: 'Non prise',
-  missed: 'Oubliée',
+  missed: 'Sans réponse', // no answer at all (set by the system, never by a button)
 }
 
-const urlPlanning = 'http://127.0.0.1:8000/api/schedules/today'
+const urlPlanning = `${urlApi}/schedules/today`
 const intervalleActualisation = 30_000
 
 function ActionsPrise({ prise, enCours, enregistrer, t }) {
@@ -31,7 +32,7 @@ function ActionsPrise({ prise, enCours, enregistrer, t }) {
       </button>
 
       {prise.can_mark_missed && (
-        <button type="button" disabled={enCours} onClick={() => enregistrer(prise, 'missed')}>
+        <button type="button" disabled={enCours} onClick={() => enregistrer(prise, 'skipped')}>
           {t('J’ai oublié')}
         </button>
       )}
@@ -46,7 +47,7 @@ export default function TableauDeBord({
   ouvrirSurNotifications,
   ...espace
 }) {
-  const { locale, t } = utiliserLangue()
+  const { locale, t } = useLangue()
   const [prises, setPrises] = useState(null)
   const [messageChargement, setMessageChargement] = useState('Chargement des prises…')
   const [messageEnregistrement, setMessageEnregistrement] = useState('')
@@ -160,7 +161,7 @@ export default function TableauDeBord({
     setMessageEnregistrement('')
 
     try {
-      const reponse = await fetch('http://127.0.0.1:8000/api/doses', {
+      const reponse = await fetch(`${urlApi}/doses`, {
         method: 'POST',
         headers: {
           Accept: 'application/json',
@@ -179,6 +180,15 @@ export default function TableauDeBord({
           resultat.message ?? `Enregistrement impossible (HTTP ${reponse.status}).`
         )
         return
+      }
+
+      const resultatPrise = await reponse.json().catch(() => ({}))
+
+      // The dose is always recorded; if the recorded stock was too low, invite the user to update it
+      if (statut === 'taken' && resultatPrise?.stock?.needs_correction) {
+        setMessageEnregistrement(
+          'Prise enregistrée. Le stock enregistré était insuffisant : pensez à le mettre à jour dans « Mes médicaments ».'
+        )
       }
 
       const [priseEnregistree] = await completerHeuresConfirmation(

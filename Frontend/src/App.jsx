@@ -11,13 +11,38 @@ import ProfilPatient from './ProfilPatient.jsx'
 import EspaceAccompagnement from './EspaceAccompagnement.jsx'
 import { LogoMediTrack } from './IdentiteMediTrack.jsx'
 import { FournisseurLangue, SelecteurLangue } from './LangueMediTrack.jsx'
-import { utiliserLangue } from './langue.js'
+import { useLangue } from './langue.js'
 import './SuiviPatient.css'
 import './PagesPubliques.css'
+import { urlApi } from './configApi.js'
 
 const pagesSuivi = {
   traitements: MesTraitements,
   historique: HistoriquePrises,
+}
+
+// The token is kept in sessionStorage: it survives F5 (refresh),
+// but is erased when the tab is closed (safer than localStorage on a shared computer).
+const cleJeton = 'meditrack_token'
+
+function lireJetonSauvegarde() {
+  try {
+    return window.sessionStorage.getItem(cleJeton)
+  } catch {
+    return null
+  }
+}
+
+function sauvegarderJeton(token) {
+  try {
+    if (token) {
+      window.sessionStorage.setItem(cleJeton, token)
+    } else {
+      window.sessionStorage.removeItem(cleJeton)
+    }
+  } catch {
+    // storage unavailable (private mode...): the session simply won't survive F5
+  }
 }
 
 function lireRole(utilisateur) {
@@ -33,12 +58,21 @@ export default function App() {
 }
 
 function MediTrack() {
-  const { t } = utiliserLangue()
+  const { t } = useLangue()
   const [page, setPage] = useState('accueil')
-  const [session, setSession] = useState(null)
+  // After F5: start again from the saved token; the user is re-read from Laravel (/me)
+  const [session, setSession] = useState(() => {
+    const token = lireJetonSauvegarde()
+    return token ? { token, utilisateur: null } : null
+  })
   const [lectureProfil, setLectureProfil] = useState(null)
   const token = session?.token
   const roleConnexion = lireRole(session?.utilisateur)
+
+  // Keep the saved token in line with the session (login, logout, expiry)
+  useEffect(() => {
+    sauvegarderJeton(token)
+  }, [token])
 
   useEffect(() => {
     if (!token || roleConnexion) return
@@ -47,13 +81,22 @@ function MediTrack() {
 
     async function lireProfil() {
       try {
-        const reponse = await fetch('http://127.0.0.1:8000/api/me', {
+        const reponse = await fetch(`${urlApi}/me`, {
           headers: {
             Accept: 'application/json',
             Authorization: `Bearer ${token}`,
           },
           signal: controleur.signal,
         })
+
+        if (reponse.status === 401) {
+          // Saved token expired or deleted (e.g. after "migrate:fresh"): back to the login page
+          if (!controleur.signal.aborted) {
+            setSession(null)
+            setPage('connexion')
+          }
+          return
+        }
 
         if (!reponse.ok) {
           if (!controleur.signal.aborted) {

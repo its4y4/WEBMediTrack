@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { urlApi } from './apiMedicaments.js'
-import { utiliserLangue } from './langue.js'
+import { useLangue } from './langue.js'
 
 const types = {
   initial: 'Stock initial',
@@ -17,7 +17,7 @@ function afficherDateHeure(dateHeure, t) {
 }
 
 export default function DetailMedicament({ token, apiParPatient, medicamentId, retournerListe }) {
-  const { locale, t } = utiliserLangue()
+  const { locale, t } = useLangue()
   const [page, setPage] = useState(1)
   const [detail, setDetail] = useState(null)
   const [message, setMessage] = useState('Chargement de la fiche…')
@@ -27,9 +27,8 @@ export default function DetailMedicament({ token, apiParPatient, medicamentId, r
 
     async function chargerFiche() {
       try {
-        const chemin = apiParPatient
-          ? `/medications/${medicamentId}`
-          : `/stock/${medicamentId}/movements?page=${page}`
+        // Medication + estimated days + stock history (open to patient, tutor and supervisor)
+        const chemin = `/stock/${medicamentId}/movements?page=${page}`
         const reponse = await fetch(urlApi + chemin, {
           headers: {
             Accept: 'application/json',
@@ -48,9 +47,9 @@ export default function DetailMedicament({ token, apiParPatient, medicamentId, r
         const resultat = await reponse.json()
         if (controleur.signal.aborted) return
 
-        const medication = apiParPatient ? resultat?.data : resultat?.medication
-        const movements = apiParPatient ? null : resultat?.movements
-        if (!medication || (!apiParPatient && !Array.isArray(movements?.data))) {
+        const medication = resultat?.medication
+        const movements = resultat?.movements
+        if (!medication || !Array.isArray(movements?.data)) {
           setMessage('La réponse de Laravel contient un format inattendu.')
           return
         }

@@ -1,12 +1,13 @@
 import { useState } from 'react'
-import { utiliserLangue } from './langue.js'
+import { useLangue } from './langue.js'
+import { urlApi } from './configApi.js'
 
 export default function AnnulerPlanification({
   token,
   traitement,
   planificationAnnulee,
 }) {
-  const { t } = utiliserLangue()
+  const { t } = useLangue()
   const [enCours, setEnCours] = useState(false)
   const [message, setMessage] = useState('')
 
@@ -21,7 +22,7 @@ export default function AnnulerPlanification({
 
     try {
       const reponse = await fetch(
-        `http://127.0.0.1:8000/api/schedules/${traitement.id}`,
+        `${urlApi}/schedules/${traitement.id}`,
         {
           method: 'DELETE',
           headers: {

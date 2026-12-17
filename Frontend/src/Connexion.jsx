@@ -1,9 +1,10 @@
 
 import { useState } from 'react'
-import { utiliserLangue } from './langue.js'
+import { useLangue } from './langue.js'
+import { urlApi } from './configApi.js'
 
 export default function Connexion({ retournerAccueil, connexionReussie }) {
-  const { t } = utiliserLangue()
+  const { t } = useLangue()
   const [message, setMessage] = useState('')
   const [enCours, setEnCours] = useState(false)
 
@@ -17,7 +18,7 @@ export default function Connexion({ retournerAccueil, connexionReussie }) {
     setEnCours(true)
 
     try {
-      const reponse = await fetch('http://127.0.0.1:8000/api/login', {
+      const reponse = await fetch(`${urlApi}/login`, {
         method: 'POST',
         headers: { Accept: 'application/json' },
         body: identifiants,

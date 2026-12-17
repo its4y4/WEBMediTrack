@@ -1,3 +1,5 @@
+import { urlApi } from './configApi.js'
+
 function minutePrise(date) {
   if (typeof date !== 'string') return null
 
@@ -31,7 +33,7 @@ export async function completerHeuresConfirmation(prises, token, signal) {
 
   try {
     while (ids.size > 0 && page <= dernierePage) {
-      const reponse = await fetch(`http://127.0.0.1:8000/api/doses/history?page=${page}`, {
+      const reponse = await fetch(`${urlApi}/doses/history?page=${page}`, {
         headers: {
           Accept: 'application/json',
           Authorization: `Bearer ${token}`,

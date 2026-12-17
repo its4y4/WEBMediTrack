@@ -2,7 +2,7 @@ import { createContext, useContext } from 'react'
 
 export const ContexteLangue = createContext(null)
 
-export function utiliserLangue() {
+export function useLangue() {
   return useContext(ContexteLangue)
 }
 
@@ -130,17 +130,8 @@ export const textesArabes = {
   'Création en cours…': 'جارٍ إنشاء الحساب…',
   'Créer mon compte': 'إنشاء حسابي',
   'J’ai déjà un compte': 'لدي حساب بالفعل',
-  'Retour à l’accueil': 'العودة إلى الرئيسية',
-  'Saisissez votre nom complet.': 'أدخل اسمك الكامل.',
-  'Vérifiez votre adresse e-mail ou utilisez une adresse encore disponible.': 'تحقّق من بريدك الإلكتروني أو استخدم عنوانًا آخر متاحًا.',
-  'Vérifiez votre mot de passe et sa confirmation. Le mot de passe doit contenir au moins 8 caractères.': 'تحقّق من كلمة المرور وتأكيدها. يجب أن تتكوّن من 8 أحرف على الأقل.',
   'Le serveur a refusé le profil patient.': 'رفض الخادم إنشاء حساب المريض.',
-  'Les deux mots de passe doivent être identiques.': 'يجب أن تتطابق كلمتا المرور.',
-  'Vérifiez les informations saisies.': 'تحقّق من المعلومات المدخلة.',
-  'Trop de tentatives. Attendez un moment avant de réessayer.': 'عدد المحاولات كبير. انتظر قليلًا قبل إعادة المحاولة.',
   'Inscription impossible.': 'تعذّر التسجيل.',
-  'La connexion automatique a échoué. Essayez de vous connecter avec le compte créé.': 'تعذّر تسجيل الدخول تلقائيًا. حاول تسجيل الدخول بالحساب الذي أنشأته.',
-  'Impossible de joindre Laravel. Vérifiez que le serveur est démarré.': 'تعذّر الاتصال بالخادم. تحقّق من تشغيله.',
   'Bonjour,': 'مرحبًا،',
   'Résumé de la journée': 'ملخص اليوم',
   'Prises confirmées aujourd’hui': 'الجرعات المؤكدة اليوم',
@@ -150,6 +141,14 @@ export const textesArabes = {
   'Prochaine prise prévue': 'الجرعة القادمة',
   'Non prise': 'لم تُؤخذ',
   'Oubliée': 'منسية',
+  'Sans réponse': 'دون رد',
+  'Instructions (facultatif)': 'التعليمات (اختياري)',
+  'Instructions': 'التعليمات',
+  'Ex. : pendant le repas': 'مثال: أثناء الأكل',
+  'Prise enregistrée. Le stock enregistré était insuffisant : pensez à le mettre à jour dans « Mes médicaments ».': 'تم تسجيل الجرعة. كان المخزون المسجَّل غير كافٍ: يُرجى تحديثه في « أدويتي ».',
+  'Marquer comme examinée': 'تحديد كتنبيه تمت مراجعته',
+  'Marquer comme résolue': 'تحديد كتنبيه تمت معالجته',
+  'Impossible de mettre à jour l’alerte.': 'تعذّر تحديث التنبيه.',
   'Confirmée en retard': 'مؤكدة بعد الموعد',
   'Confirmer la prise': 'تأكيد الجرعة',
   'J’ai oublié': 'نسيت تناولها',
@@ -294,20 +293,11 @@ export const textesArabes = {
   'gélules': 'كبسولات',
 
   'Bienvenue sur MediTrack': 'مرحباً بك في MediTrack',
-  'Créer mon compte': 'إنشاء حسابي',
   'Choisissez votre profil pour commencer à utiliser MediTrack.': 'اختر نوع حسابك للبدء في استخدام MediTrack.',
   'Je souhaite créer un compte en tant que :': 'أرغب في إنشاء حساب بصفتي:',
-  'Patient': 'مريض',
   'Gérer mes traitements, mes médicaments et mes rappels.': 'إدارة علاجاتي وأدويتي وتذكيرات مواعيد تناولها.',
-  'Tuteur': 'مرافق',
   'Accompagner un patient avec son autorisation.': 'مرافقة مريض بعد الحصول على موافقته.',
   'Le profil Superviseur nécessite une autorisation et ne peut pas être créé directement ici.': 'يتطلب حساب المشرف الحصول على ترخيص، ولا يمكن إنشاؤه مباشرة من هنا.',
-  'Nom complet': 'الاسم الكامل',
-  'Adresse e-mail': 'البريد الإلكتروني',
-  'Mot de passe (8 caractères minimum)': 'كلمة المرور (8 أحرف على الأقل)',
-  'Confirmer le mot de passe': 'تأكيد كلمة المرور',
-  'Création en cours…': 'جارٍ إنشاء الحساب…',
-  'J’ai déjà un compte': 'لدي حساب بالفعل',
   'Retour à l’accueil': 'العودة إلى الصفحة الرئيسية',
 
   // Messages de validation

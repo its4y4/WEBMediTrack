@@ -8,7 +8,7 @@ import {
   LogoMediTrack
 } from './IdentiteMediTrack.jsx'
 import { SelecteurLangue } from './LangueMediTrack.jsx'
-import { utiliserLangue } from './langue.js'
+import { useLangue } from './langue.js'
 import './TableauDeBord.css'
 
 export default function EspacePatient({
@@ -24,7 +24,7 @@ export default function EspacePatient({
   deconnexionReussie,
   children,
 }) {
-  const { t } = utiliserLangue()
+  const { t } = useLangue()
 
   const [menuOuvert, setMenuOuvert] = useState(false)
   const [profilOuvert, setProfilOuvert] = useState(false)

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { lireMedicaments, urlApi } from './apiMedicaments.js'
-import { utiliserLangue } from './langue.js'
+import { useLangue } from './langue.js'
 
 export default function StockMedicaments({
   token,
@@ -13,7 +13,7 @@ export default function StockMedicaments({
   recevoirApiParPatient,
   afficherAlerteStock = true,
 }) {
-  const { locale, t } = utiliserLangue()
+  const { locale, t } = useLangue()
   const [medicaments, setMedicaments] = useState(null)
   const [apiParPatient, setApiParPatient] = useState(null)
   const [message, setMessage] = useState('Chargement du stock…')
@@ -177,12 +177,6 @@ export default function StockMedicaments({
         </p>
       )}
 
-      {modifierMedicament && apiParPatient && medicaments?.length > 0 && (
-        <p className="medicaments-message">
-          {t('Le réapprovisionnement est indisponible avec cette version de l’API.')}
-        </p>
-      )}
-
       {medicaments?.length === 0 && (
         <p className="medicaments-message" role="status">{t('Aucun médicament actif.')}</p>
       )}
@@ -266,23 +260,21 @@ export default function StockMedicaments({
                       {t('Retirer')}
                     </button>
 
-                    {!apiParPatient && (
-                      <button
-                        type="button"
-                        disabled={actionEnCours}
-                        aria-expanded={medicamentStock === medicament.id}
-                        aria-label={`${t('Ajouter au stock')} ${medicament.name}`}
-                        onClick={() => {
-                          setMessage('')
-                          setMedicamentStock(medicament.id)
-                        }}
-                      >
-                        {t('Ajouter au stock')}
-                      </button>
-                    )}
+                    <button
+                      type="button"
+                      disabled={actionEnCours}
+                      aria-expanded={medicamentStock === medicament.id}
+                      aria-label={`${t('Ajouter au stock')} ${medicament.name}`}
+                      onClick={() => {
+                        setMessage('')
+                        setMedicamentStock(medicament.id)
+                      }}
+                    >
+                      {t('Ajouter au stock')}
+                    </button>
                   </div>
 
-                  {!apiParPatient && medicamentStock === medicament.id && (
+                  {medicamentStock === medicament.id && (
                     <form
                       className="medicaments-ajout-stock"
                       onSubmit={(event) => ajouterAuStock(event, medicament)}

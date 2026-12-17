@@ -1,12 +1,13 @@
 import { useEffect, useState } from 'react'
-import { utiliserLangue } from './langue.js'
+import { useLangue } from './langue.js'
+import { urlApi } from './configApi.js'
 
 function afficherDate(date) {
   return date.split('-').reverse().join('/')
 }
 
 export default function IndicateurObservance({ token, recevoirIndicateur }) {
-  const { locale, t } = utiliserLangue()
+  const { locale, t } = useLangue()
   const [indicateur, setIndicateur] = useState(null)
   const [message, setMessage] = useState('Chargement de l’indicateur…')
 
@@ -15,7 +16,7 @@ export default function IndicateurObservance({ token, recevoirIndicateur }) {
 
     async function chargerObservance() {
       try {
-        const reponse = await fetch('http://127.0.0.1:8000/api/adherence', {
+        const reponse = await fetch(`${urlApi}/adherence`, {
           headers: {
             Accept: 'application/json',
             Authorization: `Bearer ${token}`,

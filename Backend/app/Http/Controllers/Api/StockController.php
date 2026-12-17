@@ -3,9 +3,14 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Models\Medication;
+use App\Models\StockMovement;
+use App\Services\ActivityLogger;
+use App\Services\StockService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Collection;
 
 class StockController extends Controller
@@ -27,75 +32,86 @@ class StockController extends Controller
 
         return response()->json(['data' => $medicaments]);
     }
-    public function refill(Request $request, int $id): JsonResponse
+    /**
+     * POST /api/stock/{medication}/refill : add a box.
+     * Who: the patient, or a tutor with "can_manage_stock" (MedicationPolicy::manageStock).
+     * The change goes through StockService (movement + current_stock + low-stock alert, together).
+     */
+    public function refill(Request $request, Medication $medication, StockService $stock): JsonResponse
     {
-    $patient = $request->user();
-    $role = strtolower((string) $patient->getRawOriginal('role'));
-    abort_unless($role === 'patient', 403, 'Cette action est réservée aux patients.');
+        Gate::authorize('manageStock', $medication);
 
-    $donnees = $request->validate([
-        'quantity' => ['required', 'numeric', 'decimal:0,2', 'between:0.01,999999.99'],
-    ]);
+        abort_unless($medication->isActive(), 409, 'Ce médicament est retiré : réactive-le avant d’ajouter du stock.');
 
-    $quantite = (string) $donnees['quantity'];
-
-    $stock = DB::transaction(function () use ($patient, $id, $quantite) {
-        $fiche = DB::table('medications')
-            ->where('id', $id)
-            ->where('patient_id', $patient->id)
-            ->where('status', 'active');
-
-        $maintenant = now();
-
-        $lignes = (clone $fiche)
-            ->whereRaw('current_stock + CAST(? AS DECIMAL(8,2)) <= 999999.99', [$quantite])
-            ->increment('current_stock', $quantite, ['updated_at' => $maintenant]);
-
-        if ($lignes === 0) {
-            abort_unless($fiche->exists(), 404);
-            abort(409, 'Cette quantité porterait le stock au-delà de sa limite.');
-        }
-
-        DB::table('stock_movements')->insert([
-            'medication_id' => $id,
-            'type' => 'refill',
-            'quantity_change' => $quantite,
-            'moved_at' => $maintenant,
-            'created_by' => $patient->id,
-            'created_at' => $maintenant,
-            'updated_at' => $maintenant,
+        $donnees = $request->validate([
+            'quantity' => ['required', 'numeric', 'decimal:0,2', 'between:0.01,999999.99'],
+            'note' => ['nullable', 'string', 'max:255'],
         ]);
 
-        $medicament = $fiche->first(['id', 'current_stock', 'minimum_threshold']);
-        $medicament->stock_low = (float) $medicament->current_stock
-            <= (float) $medicament->minimum_threshold;
-        $this->ajouterAutonomie(collect([$medicament]));
-        return $medicament;
-    }, 3);
+        $quantite = (float) $donnees['quantity'];
 
-    return response()->json(['data' => $stock]);
+        abort_if(
+            (float) $medication->current_stock + $quantite > 999999.99,
+            409,
+            'Cette quantité porterait le stock au-delà de sa limite.'
+        );
+
+        $utilisateur = $request->user();
+
+        $stock->addMovement(
+            $medication,
+            StockMovement::TYPE_REFILL,
+            $quantite,
+            $utilisateur,
+            null,
+            $donnees['note'] ?? 'Nouvelle boîte'
+        );
+
+        ActivityLogger::log(
+            $utilisateur,
+            $medication->patient_id,
+            'stock.refill',
+            $medication,
+            sprintf('Stock ajouté : %s (+%s %s)', $medication->name, $quantite + 0, $medication->stock_unit),
+            ['quantity' => $quantite, 'new_stock' => (float) $medication->current_stock]
+        );
+
+        // Same format as before, so the "Mes médicaments" page keeps working
+        $fiche = (object) [
+            'id' => $medication->id,
+            'current_stock' => (float) $medication->current_stock,
+            'minimum_threshold' => (float) $medication->minimum_threshold,
+            'stock_low' => $medication->isLowStock(),
+            'is_low_stock' => $medication->isLowStock(),
+        ];
+        $this->ajouterAutonomie(collect([$fiche]));
+
+        return response()->json(['data' => $fiche]);
     }
-    public function movements(Request $request, int $id): JsonResponse
-    {
-        $medicament = DB::table('medications')
-            ->where('id', $id)
-            ->where('patient_id', $request->user()->id)
-            ->first(['id', 'name', 'dosage', 'stock_unit', 'current_stock', 'minimum_threshold']);
 
-        abort_if($medicament === null, 404);
-        $this->ajouterAutonomie(collect([$medicament]));
+    /**
+     * GET /api/stock/{medication}/movements : stock history of one medication.
+     * Who: anyone allowed to SEE the medication (patient, active tutor, assigned supervisor).
+     */
+    public function movements(Medication $medication): JsonResponse
+    {
+        Gate::authorize('view', $medication);
+
+        $fiche = (object) $medication->only(['id', 'name', 'dosage', 'stock_unit', 'current_stock', 'minimum_threshold']);
+        $this->ajouterAutonomie(collect([$fiche]));
 
         $mouvements = DB::table('stock_movements')
-            ->where('medication_id', $medicament->id)
+            ->where('medication_id', $medication->id)
             ->orderByDesc('moved_at')
             ->orderByDesc('id')
             ->paginate(10, ['id', 'type', 'quantity_change', 'moved_at']);
 
         return response()->json([
-            'medication' => $medicament,
+            'medication' => $fiche,
             'movements' => $mouvements,
         ]);
     }
+
     private function ajouterAutonomie(Collection $medicaments): void
 {
     $date = today()->toDateString();

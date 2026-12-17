@@ -1,6 +1,7 @@
 
 import { useState } from 'react'
-import { utiliserLangue } from './langue.js'
+import { useLangue } from './langue.js'
+import { urlApi } from './configApi.js'
 
 const messagesValidation = {
   name: 'Saisissez votre nom complet.',
@@ -14,7 +15,7 @@ export default function Inscription({
   ouvrirConnexion,
   inscriptionReussie,
 }) {
-  const { langue, t } = utiliserLangue()
+  const { langue, t } = useLangue()
   const [enCours, setEnCours] = useState(false)
   const [messages, setMessages] = useState([])
   const [role, setRole] = useState('patient')
@@ -36,7 +37,7 @@ export default function Inscription({
     setMessages([])
 
     try {
-      const reponse = await fetch('http://127.0.0.1:8000/api/register', {
+      const reponse = await fetch(`${urlApi}/register`, {
         method: 'POST',
         headers: {
           Accept: 'application/json',
