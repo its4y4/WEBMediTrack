@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState} from 'react'
-import { ContexteLangue, textesArabes, utiliserLangue } from './langue.js'
+import { ContexteLangue, textesArabes, useLangue } from './langue.js'
 import './LangueMediTrack.css'
 
 const cleLangue = 'meditrack-langue'
@@ -52,7 +52,7 @@ export function FournisseurLangue({ children }) {
 }
 
 export function SelecteurLangue() {
-  const { langue, changerLangue, t } = utiliserLangue()
+  const { langue, changerLangue, t } = useLangue()
   const [ouvert, setOuvert] = useState(false)
   const conteneurRef = useRef(null)
 

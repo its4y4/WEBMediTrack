@@ -3,9 +3,10 @@ import BoutonDeconnexion from './BoutonDeconnexion.jsx'
 import EspacePatient from './EspacePatient.jsx'
 import { AvatarMediTrack, IconeMediTrack } from './IdentiteMediTrack.jsx'
 import { SelecteurLangue } from './LangueMediTrack.jsx'
-import { utiliserLangue } from './langue.js'
+import { useLangue } from './langue.js'
 import { enregistrerPreferencesPatient, lirePreferencesPatient } from './preferencesPatient.js'
 import './ProfilPatient.css'
+import { urlApi } from './configApi.js'
 
 const roles = {
   patient: 'Compte patient',
@@ -14,7 +15,7 @@ const roles = {
 }
 
 function PreferencesCompte({ idPatient }) {
-  const { langue, changerLangue, t } = utiliserLangue()
+  const { langue, changerLangue, t } = useLangue()
   const [preferences, setPreferences] = useState(() => lirePreferencesPatient(idPatient))
   const [langueChoisie, setLangueChoisie] = useState(null)
   const [message, setMessage] = useState('')
@@ -86,7 +87,7 @@ function PreferencesCompte({ idPatient }) {
 }
 
 export default function ProfilPatient({ token, deconnexionReussie, ouvrirModeSimplifie, ...espace }) {
-  const { locale, t } = utiliserLangue()
+  const { locale, t } = useLangue()
   const [resultat, setResultat] = useState({ message: 'Chargement de votre profil…' })
 
   useEffect(() => {
@@ -94,7 +95,7 @@ export default function ProfilPatient({ token, deconnexionReussie, ouvrirModeSim
 
     async function chargerProfil() {
       try {
-        const reponse = await fetch('http://127.0.0.1:8000/api/me', {
+        const reponse = await fetch(`${urlApi}/me`, {
           headers: {
             Accept: 'application/json',
             Authorization: `Bearer ${token}`,

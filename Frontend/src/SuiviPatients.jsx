@@ -1,14 +1,15 @@
 import { useEffect, useState } from 'react'
-import { utiliserLangue } from './langue.js'
+import { useLangue } from './langue.js'
 import { priseConfirmeeEnRetard } from './retardPrise.js'
 import './SuiviPatients.css'
+import { urlApi } from './configApi.js'
 
-const urlPatients = 'http://127.0.0.1:8000/api/accompagnement/patients'
+const urlPatients = `${urlApi}/accompagnement/patients`
 
 const statutsPrise = {
   pending: 'À confirmer',
   taken: 'Confirmée',
-  missed: 'Oubliée',
+  missed: 'Sans réponse',
   skipped: 'Non prise',
 }
 
@@ -30,8 +31,10 @@ const statutsAlerte = {
   resolved: 'Résolue',
 }
 
-function utiliserDonnees(chemin, token) {
-  const [lecture, setLecture] = useState({ chargement: true })
+function useDonnees(chemin, token) {
+  // "cle" identifies the request: a result is shown only if it belongs to the CURRENT request
+  const cle = `${chemin}|${token}`
+  const [lecture, setLecture] = useState({ cle: null })
 
   useEffect(() => {
     const controleur = new AbortController()
@@ -53,27 +56,27 @@ function utiliserDonnees(chemin, token) {
             403: 'Accès à cet espace refusé.',
             404: 'Les informations demandées ne sont plus accessibles.',
           }[reponse.status] ?? 'Impossible de charger le suivi des patients.'
-          setLecture({ erreur })
+          setLecture({ cle, erreur })
           return
         }
 
         const resultat = await reponse.json()
         if (!controleur.signal.aborted) {
-          setLecture({ donnees: resultat?.data })
+          setLecture({ cle, donnees: resultat?.data })
         }
       } catch {
         if (!controleur.signal.aborted) {
-          setLecture({ erreur: 'Impossible de joindre Laravel.' })
+          setLecture({ cle, erreur: 'Impossible de joindre Laravel.' })
         }
       }
     }
 
-    setLecture({ chargement: true })
     charger()
     return () => controleur.abort()
-  }, [chemin, token])
+  }, [chemin, token, cle])
 
-  return lecture
+  // A result from a previous request (another patient...) is never shown: we are loading
+  return lecture.cle === cle ? lecture : { chargement: true }
 }
 
 function afficherDate(dateHeure) {
@@ -81,9 +84,9 @@ function afficherDate(dateHeure) {
 }
 
 export default function SuiviPatients({ token, role }) {
-  const { t } = utiliserLangue()
+  const { t } = useLangue()
   const [patientChoisi, setPatientChoisi] = useState(null)
-  const { donnees, erreur, chargement } = utiliserDonnees(urlPatients, token)
+  const { donnees, erreur, chargement } = useDonnees(urlPatients, token)
 
   const listeValide = Array.isArray(donnees)
   const patient = listeValide && (donnees.find(({ id }) => id === patientChoisi) ?? donnees[0])
@@ -118,14 +121,14 @@ export default function SuiviPatients({ token, role }) {
         )}
       </section>
 
-      {patient && <FichePatient key={patient.id} patient={patient} token={token} />}
+      {patient && <FichePatient key={patient.id} patient={patient} token={token} role={role} />}
     </div>
   )
 }
 
-function FichePatient({ patient, token }) {
-  const { t } = utiliserLangue()
-  const { donnees, erreur, chargement } = utiliserDonnees(`${urlPatients}/${patient.id}`, token)
+function FichePatient({ patient, token, role }) {
+  const { t } = useLangue()
+  const { donnees, erreur, chargement } = useDonnees(`${urlPatients}/${patient.id}`, token)
   const sectionsVisibles = donnees && [
     donnees.planning, donnees.historique, donnees.alertes,
   ].some(Array.isArray)
@@ -146,14 +149,16 @@ function FichePatient({ patient, token }) {
       {Array.isArray(donnees?.historique) && (
         <ListePrises titre="Historique des prises" prises={donnees.historique} historique />
       )}
-      {Array.isArray(donnees?.alertes) && <ListeAlertes alertes={donnees.alertes} />}
+      {Array.isArray(donnees?.alertes) && (
+        <ListeAlertes alertes={donnees.alertes} token={token} peutExaminer={role === 'supervisor'} />
+      )}
     </section>
   )
 }
 
 
 function ListePrises({ titre, prises, historique = false }) {
-  const { t } = utiliserLangue()
+  const { t } = useLangue()
 
   // Keep the history chronological and unchanged.
   if (historique) {
@@ -263,29 +268,81 @@ function ListePrises({ titre, prises, historique = false }) {
 }
 
 
-function ListeAlertes({ alertes }) {
-  const { t } = utiliserLangue()
+function ListeAlertes({ alertes, token, peutExaminer }) {
+  const { t } = useLangue()
+  // Status changes made here (the list itself comes from the server)
+  const [statutsModifies, setStatutsModifies] = useState({})
+  const [enCours, setEnCours] = useState(null)
+  const [erreur, setErreur] = useState('')
+
+  // PATCH /api/alerts/{id}/review : only the assigned supervisor (checked again by Laravel)
+  async function examiner(alerte, statut) {
+    setEnCours(alerte.id)
+    setErreur('')
+
+    try {
+      const reponse = await fetch(`${urlApi}/alerts/${alerte.id}/review`, {
+        method: 'PATCH',
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({ status: statut }),
+      })
+
+      if (!reponse.ok) {
+        const resultat = await reponse.json().catch(() => ({}))
+        setErreur(resultat.message ?? 'Impossible de mettre à jour l’alerte.')
+        return
+      }
+
+      setStatutsModifies((statuts) => ({ ...statuts, [alerte.id]: statut }))
+    } catch {
+      setErreur('Impossible de joindre Laravel.')
+    } finally {
+      setEnCours(null)
+    }
+  }
 
   return (
     <section className="tableau-carte">
       <h3>{t('Alertes récentes')}</h3>
+      {erreur && <p role="alert">{t(erreur)}</p>}
       {alertes.length === 0 ? <p>{t('Aucune alerte récente.')}</p> : (
         <ul className="accompagnement-elements">
-          {alertes.map((alerte) => (
-            <li key={alerte.id}>
-              <div>
-                <strong>{t(typesAlerte[alerte.type] ?? alerte.type)}</strong>
-                {alerte.medication_name && <div><bdi>{alerte.medication_name}</bdi></div>}
-                {alerte.created_at && <div className="accompagnement-detail"><bdi>{afficherDate(alerte.created_at)}</bdi></div>}
-              </div>
-              <div className="accompagnement-detail">
-                <span className="accompagnement-gravite" data-gravite={alerte.severity}>
-                  {t(gravitesAlerte[alerte.severity] ?? alerte.severity)}
-                </span>
-                <span>{t(statutsAlerte[alerte.status] ?? alerte.status)}</span>
-              </div>
-            </li>
-          ))}
+          {alertes.map((alerte) => {
+            const statut = statutsModifies[alerte.id] ?? alerte.status
+
+            return (
+              <li key={alerte.id}>
+                <div>
+                  <strong>{t(typesAlerte[alerte.type] ?? alerte.type)}</strong>
+                  {alerte.medication_name && <div><bdi>{alerte.medication_name}</bdi></div>}
+                  {alerte.created_at && <div className="accompagnement-detail"><bdi>{afficherDate(alerte.created_at)}</bdi></div>}
+                </div>
+                <div className="accompagnement-detail">
+                  <span className="accompagnement-gravite" data-gravite={alerte.severity}>
+                    {t(gravitesAlerte[alerte.severity] ?? alerte.severity)}
+                  </span>
+                  <span>{t(statutsAlerte[statut] ?? statut)}</span>
+                </div>
+
+                {peutExaminer && statut !== 'resolved' && (
+                  <div className="accompagnement-actions-alerte">
+                    {statut === 'new' && (
+                      <button type="button" disabled={enCours === alerte.id} onClick={() => examiner(alerte, 'reviewed')}>
+                        {t('Marquer comme examinée')}
+                      </button>
+                    )}
+                    <button type="button" disabled={enCours === alerte.id} onClick={() => examiner(alerte, 'resolved')}>
+                      {t('Marquer comme résolue')}
+                    </button>
+                  </div>
+                )}
+              </li>
+            )
+          })}
         </ul>
       )}
     </section>

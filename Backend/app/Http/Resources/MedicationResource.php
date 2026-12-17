@@ -21,6 +21,8 @@ class MedicationResource extends JsonResource
             'minimum_threshold' => (float) $this->minimum_threshold,
             'current_stock' => (float) $this->current_stock,
             'is_low_stock' => $this->isLowStock(),
+            'estimated_days' => $this->estimatedDaysLeft(),
+            'needs_stock_correction' => (float) $this->current_stock < 0, // a dose was recorded with too little stock
             'status' => $this->status,
             'notes' => $this->notes,
             'created_at' => $this->created_at?->toIso8601String(),

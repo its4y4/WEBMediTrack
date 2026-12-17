@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { cheminMedicamentsDuPatient, urlApi } from './apiMedicaments.js'
-import { utiliserLangue } from './langue.js'
+import { useLangue } from './langue.js'
 
 export default function AjouterMedicament({
   token,
@@ -10,7 +10,7 @@ export default function AjouterMedicament({
   annuler,
   medicamentEnregistre,
 }) {
-  const { t } = utiliserLangue()
+  const { t } = useLangue()
   const [message, setMessage] = useState('')
   const [envoiEnCours, setEnvoiEnCours] = useState(false)
   const modification = medicament !== null

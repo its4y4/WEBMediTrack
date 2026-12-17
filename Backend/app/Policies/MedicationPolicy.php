@@ -56,6 +56,20 @@ class MedicationPolicy
     }
 
     /**
+     * Add a box or correct the stock: the patient, or a tutor with "can_manage_stock".
+     */
+    public function manageStock(User $user, Medication $medication): Response
+    {
+        if (! $user->canViewPatient($medication->patient)) {
+            return Response::denyAsNotFound();
+        }
+
+        return $user->canManagePatientData($medication->patient, CareRelationship::PERM_MANAGE_STOCK)
+            ? Response::allow()
+            : Response::deny("Vous n'avez pas la permission de modifier le stock de ce patient.");
+    }
+
+    /**
      * Shared rule for every change: the patient, or a tutor with "can_manage_medications".
      */
     private function manage(User $user, User $patient): Response

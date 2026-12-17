@@ -665,3 +665,24 @@
   color: #B42318;
   border: 1px solid #F2B8B5;
 }
+
+/* ===== Statistic card descriptions ===== */
+
+.tuteur-stat-description {
+  margin: 0.45rem 0 0;
+  color: #789982;
+  font-size: 0.8rem;
+  line-height: 1.5;
+}
+
+.tuteur-stat-icone {
+  display: grid;
+  flex: 0 0 36px;
+  width: 36px;
+  height: 36px;
+  place-items: center;
+  border-radius: 12px;
+  background: #F7F8F1;
+  color: #52745B;
+  font-size: 1.2rem;
+}

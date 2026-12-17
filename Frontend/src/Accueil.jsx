@@ -2,7 +2,7 @@
 import { useState } from 'react'
 import './Accueil.css'
 import { IconeMediTrack } from './IdentiteMediTrack.jsx'
-import { utiliserLangue } from './langue.js'
+import { useLangue } from './langue.js'
 
 const fonctionnalites = [
   {
@@ -56,7 +56,7 @@ const questions = [
 ]
 
 export default function Accueil({ ouvrirConnexion, ouvrirInscription }) {
-  const { t } = utiliserLangue()
+  const { t } = useLangue()
   const [questionOuverte, setQuestionOuverte] = useState(0)
 
   return (

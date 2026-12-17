@@ -37,6 +37,33 @@ class Medication extends Model
         return (float) $this->current_stock <= (float) $this->minimum_threshold;
     }
 
+    /**
+     * Estimated number of days the current stock will last ("Autonomie estimée").
+     * = stock / quantity taken per day by the treatments active today.
+     * null when it cannot be estimated (no active treatment).
+     */
+    public function estimatedDaysLeft(): ?float
+    {
+        $today = today()->toDateString();
+
+        $perDay = $this->treatmentSchedules()
+            ->where('status', TreatmentSchedule::STATUS_ACTIVE)
+            ->where('start_date', '<=', $today)
+            ->where(fn ($query) => $query->whereNull('end_date')->orWhere('end_date', '>=', $today))
+            ->withCount('scheduleTimes')
+            ->get()
+            ->sum(fn (TreatmentSchedule $schedule) => $schedule->interval_days > 0
+                ? (float) $schedule->quantity_per_dose * $schedule->schedule_times_count / $schedule->interval_days
+                : 0);
+
+        if ($perDay <= 0) {
+            return null;
+        }
+
+        // A negative stock ("to correct") means no days left
+        return round(max((float) $this->current_stock, 0) / $perDay, 1);
+    }
+
     // ---------- Relationships ----------
 
     // The patient who owns this medication

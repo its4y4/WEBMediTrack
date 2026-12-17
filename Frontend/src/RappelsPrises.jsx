@@ -1,7 +1,7 @@
-import { utiliserLangue } from './langue.js'
+import { useLangue } from './langue.js'
 
 export default function RappelsPrises({ rappels }) {
-  const { t } = utiliserLangue()
+  const { t } = useLangue()
 
   return (
     <section>

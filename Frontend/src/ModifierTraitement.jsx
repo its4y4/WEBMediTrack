@@ -1,8 +1,9 @@
 import { useState } from 'react'
-import { utiliserLangue } from './langue.js'
+import { useLangue } from './langue.js'
+import { urlApi } from './configApi.js'
 
 export default function ModifierTraitement({ token, traitement, retournerListe, traitementModifie }) {
-  const { t } = utiliserLangue()
+  const { t } = useLangue()
   const [frequence, setFrequence] = useState(String(traitement.interval_days))
   const [quantite, setQuantite] = useState(String(traitement.quantity_per_dose))
   const [horaires, setHoraires] = useState(() =>
@@ -21,7 +22,7 @@ export default function ModifierTraitement({ token, traitement, retournerListe, 
     setMessage('')
 
     try {
-      const reponse = await fetch(`http://127.0.0.1:8000/api/schedules/${traitement.id}`, {
+      const reponse = await fetch(`${urlApi}/schedules/${traitement.id}`, {
         method: 'PATCH',
         headers: {
           Accept: 'application/json',

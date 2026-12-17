@@ -5,6 +5,8 @@ use App\Http\Controllers\Api\DoseController;
 use App\Http\Controllers\Api\MedicationController;
 use App\Http\Controllers\Api\ScheduleController;
 use App\Http\Controllers\Api\AccompagnementController;
+use App\Http\Controllers\Api\AlertController;
+use App\Http\Controllers\Api\StockController;
 use Illuminate\Support\Facades\Route;
 
 // ---------- Public routes ----------
@@ -49,9 +51,16 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::delete('/schedules/{id}', [ScheduleController::class, 'cancelUpcoming']);
 
     // Accompagnement
-    // Accompagnement
     Route::get('/accompagnement/dashboard', [AccompagnementController::class, 'dashboard']);
     Route::get('/accompagnement/patients', [AccompagnementController::class, 'index']);
     Route::get('/accompagnement/patients/{patientId}', [AccompagnementController::class, 'show']);
+
+    // Stock (access checked by MedicationPolicy: patient, or tutor with can_manage_stock)
+    Route::get('/stock', [StockController::class, 'index']);
+    Route::post('/stock/{medication}/refill', [StockController::class, 'refill']);
+    Route::get('/stock/{medication}/movements', [StockController::class, 'movements']);
+
+    // Alerts: review by the assigned supervisor (AlertPolicy)
+    Route::patch('/alerts/{alert}/review', [AlertController::class, 'review']);
 
 });

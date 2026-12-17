@@ -8,9 +8,10 @@ import {
   LogoMediTrack
 } from './IdentiteMediTrack.jsx'
 import { SelecteurLangue } from './LangueMediTrack.jsx'
-import { utiliserLangue } from './langue.js'
+import { useLangue } from './langue.js'
 import './TableauDeBord.css'
 import './EspaceAccompagnement.css'
+import { urlApi } from './configApi.js'
 
 const titresParRole = {
   tutor: 'Espace tuteur',
@@ -37,7 +38,7 @@ function TuteurAccueil({ token, utilisateur, ouvrirPatients }) {
         setErreur('')
 
         const reponse = await fetch(
-          'http://127.0.0.1:8000/api/accompagnement/dashboard',
+          `${urlApi}/accompagnement/dashboard`,
           {
             headers: {
               Accept: 'application/json',
@@ -161,7 +162,7 @@ function TuteurAccueil({ token, utilisateur, ouvrirPatients }) {
 
           <div className="tuteur-repartition">
             <span>Confirmées : {doses.taken}</span>
-            <span>Oubliées : {doses.missed}</span>
+            <span>Sans réponse : {doses.missed}</span>
             <span>Non prises : {doses.skipped}</span>
           </div>
         </section>
@@ -209,7 +210,7 @@ export default function EspaceAccompagnement({
   message,
   deconnexionReussie,
 }) {
-  const { t } = utiliserLangue()
+  const { t } = useLangue()
   const [page, setPage] = useState('accueil')
   const [menuOuvert, setMenuOuvert] = useState(false)
   const [profilOuvert, setProfilOuvert] = useState(false)

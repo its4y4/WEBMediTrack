@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react'
-import { utiliserLangue } from './langue.js'
+import { useLangue } from './langue.js'
 import { priseConfirmeeEnRetard } from './retardPrise.js'
+import { urlApi } from './configApi.js'
 
 const statuts = {
   taken: 'Confirmée',
-  missed: 'Oubliée',
+  missed: 'Sans réponse',
   skipped: 'Non prise',
 }
 
@@ -15,7 +16,7 @@ function afficherDateHeure(dateHeure, t) {
 }
 
 export default function HistoriquePrises({ token, retournerTableauDeBord }) {
-  const { t } = utiliserLangue()
+  const { t } = useLangue()
   const [page, setPage] = useState(1)
   const [historique, setHistorique] = useState(null)
   const [message, setMessage] = useState('Chargement de l’historique…')
@@ -25,7 +26,7 @@ export default function HistoriquePrises({ token, retournerTableauDeBord }) {
 
     async function chargerHistorique() {
       try {
-        const reponse = await fetch(`http://127.0.0.1:8000/api/doses/history?page=${page}`, {
+        const reponse = await fetch(`${urlApi}/doses/history?page=${page}`, {
           headers: {
             Accept: 'application/json',
             Authorization: `Bearer ${token}`,

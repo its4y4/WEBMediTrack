@@ -7,6 +7,8 @@ use App\Http\Resources\MedicationResource;
 use App\Models\Medication;
 use App\Models\StockMovement;
 use App\Models\User;
+use App\Services\ActivityLogger;
+use App\Services\AlertService;
 use App\Services\StockService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -73,6 +75,15 @@ class MedicationController extends Controller
             return $medication;
         });
 
+        ActivityLogger::log(
+            $author,
+            $patient->id,
+            'medication.created',
+            $medication,
+            trim('Médicament ajouté : ' . $medication->name . ' ' . ($medication->dosage ?? '')),
+            ['initial_stock' => $initialStock]
+        );
+
         return (new MedicationResource($medication->refresh()))
             ->response()
             ->setStatusCode(201);
@@ -91,7 +102,7 @@ class MedicationController extends Controller
     /**
      * PATCH /api/medications/{medication} : edit the information (never the stock).
      */
-    public function update(Request $request, Medication $medication): MedicationResource
+    public function update(Request $request, Medication $medication, AlertService $alerts): MedicationResource
     {
         Gate::authorize('update', $medication);
 
@@ -114,7 +125,21 @@ class MedicationController extends Controller
             ]);
         }
 
+        $avant = $medication->only(array_keys($data)); // values before the change, for the journal
+
         $medication->update($data);
+
+        // The threshold may have changed: create or resolve the "low stock" alert
+        $alerts->syncLowStock($medication);
+
+        ActivityLogger::log(
+            $request->user(),
+            $medication->patient_id,
+            'medication.updated',
+            $medication,
+            'Médicament modifié : ' . $medication->name,
+            ['before' => $avant, 'after' => $data]
+        );
 
         return new MedicationResource($medication);
     }
@@ -123,12 +148,23 @@ class MedicationController extends Controller
      * PATCH /api/medications/{medication}/deactivate : the "Retirer" button.
      * The medication is kept (with its history), but marked as inactive.
      */
-    public function deactivate(Medication $medication): MedicationResource
+    public function deactivate(Request $request, Medication $medication, AlertService $alerts): MedicationResource
     {
         Gate::authorize('deactivate', $medication);
 
         $medication->status = Medication::STATUS_INACTIVE;
         $medication->save();
+
+        // A withdrawn medication no longer needs a "low stock" alert
+        $alerts->syncLowStock($medication);
+
+        ActivityLogger::log(
+            $request->user(),
+            $medication->patient_id,
+            'medication.deactivated',
+            $medication,
+            'Médicament retiré : ' . $medication->name
+        );
 
         return new MedicationResource($medication);
     }

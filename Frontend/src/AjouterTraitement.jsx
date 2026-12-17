@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react'
 import { lireMedicaments } from './apiMedicaments.js'
-import { utiliserLangue } from './langue.js'
+import { useLangue } from './langue.js'
+import { urlApi } from './configApi.js'
 
 export default function AjouterTraitement({ token, idPatient, retournerListe }) {
-  const { t } = utiliserLangue()
+  const { t } = useLangue()
   const [medicaments, setMedicaments] = useState([])
   const [nombreHoraires, setNombreHoraires] = useState(1)
   const [message, setMessage] = useState('Chargement des médicaments…')
@@ -62,7 +63,7 @@ export default function AjouterTraitement({ token, idPatient, retournerListe }) 
     setEnvoiEnCours(true)
 
     try {
-      const reponse = await fetch('http://127.0.0.1:8000/api/schedules', {
+      const reponse = await fetch(`${urlApi}/schedules`, {
         method: 'POST',
         headers: {
           Accept: 'application/json',
@@ -130,6 +131,13 @@ export default function AjouterTraitement({ token, idPatient, retournerListe }) 
                 {t('Quantité par prise')}
                 <br />
                 <input name="quantity_per_dose" type="number" min="0.01" max="999999.99" step="0.01" required />
+              </label>
+            </p>
+            <p>
+              <label>
+                {t('Instructions (facultatif)')}
+                <br />
+                <input name="instructions" type="text" maxLength="255" placeholder={t('Ex. : pendant le repas')} />
               </label>
             </p>
 
