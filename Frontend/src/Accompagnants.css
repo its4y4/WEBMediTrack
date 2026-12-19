@@ -1,0 +1,139 @@
+/* Feature B: patient page "Mes accompagnants" + tutor invitations block */
+
+.accompagnants {
+  display: grid;
+  gap: 1rem;
+}
+
+.accompagnants h2 {
+  margin: 0.5rem 0;
+  font-size: 1.15rem;
+}
+
+.accompagnants-explication {
+  max-width: 42rem;
+  color: var(--tableau-texte-secondaire, #5b6475);
+}
+
+.accompagnants-message {
+  padding: 0.6rem 0.8rem;
+  border-radius: 8px;
+  background: #e8f5ee;
+  color: #1d6b43;
+}
+
+.accompagnants-formulaire {
+  display: grid;
+  gap: 0.6rem;
+  max-width: 42rem;
+}
+
+.accompagnants-formulaire input[type='email'] {
+  width: 100%;
+  padding: 0.55rem 0.7rem;
+  border: 1px solid var(--tableau-bordure, #d6dbe4);
+  border-radius: 8px;
+  font: inherit;
+}
+
+.accompagnants .accompagnants-liste {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr));
+  gap: 0.85rem;
+  margin: 0.5rem 0;
+  padding: 0;
+  list-style: none;
+}
+
+.accompagnants-carte {
+  display: grid;
+  gap: 0.4rem;
+  min-width: 0;
+  padding: 0.9rem;
+  border: 1px solid var(--tableau-bordure, #d6dbe4);
+  border-radius: 10px;
+  background: white;
+  overflow-wrap: anywhere;
+}
+
+.accompagnants-carte p {
+  margin: 0;
+}
+
+.accompagnants-entete {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 0.5rem;
+}
+
+.accompagnants-statut {
+  flex: none;
+  padding: 0.15rem 0.55rem;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.accompagnants-statut.est-pending {
+  background: #fff4dc;
+  color: #8a5a00;
+}
+
+.accompagnants-statut.est-active {
+  background: #e8f5ee;
+  color: #1d6b43;
+}
+
+.accompagnants-autorisations {
+  display: grid;
+  gap: 0.35rem;
+  margin: 0;
+  padding: 0.6rem 0.75rem;
+  border: 1px solid var(--tableau-bordure, #d6dbe4);
+  border-radius: 8px;
+}
+
+.accompagnants-autorisations label {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  cursor: pointer;
+}
+
+.accompagnants-droits {
+  margin: 0;
+  padding-inline-start: 1.2rem;
+}
+
+.accompagnants-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.accompagnants-confirmation {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  font-weight: 600;
+}
+
+.accompagnants .accompagnants-bouton-fin {
+  border-color: #b42318;
+  color: #b42318;
+  background: white;
+}
+
+.accompagnants .accompagnants-bouton-principal {
+  border-color: var(--tableau-bleu, #2563eb);
+  background: var(--tableau-bleu, #2563eb);
+  color: white;
+}
+
+.accompagnants-gestion summary {
+  cursor: pointer;
+  font-weight: 600;
+}
