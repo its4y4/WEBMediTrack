@@ -4,10 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\DoseRecord;
-use App\Models\StockMovement;
-use App\Services\ActivityLogger;
-use App\Services\AlertService;
-use App\Services\StockService;
+use App\Services\DoseAnswerService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -99,7 +96,7 @@ public function adherence(Request $request): JsonResponse
      *
      * Who: the patient, or an active tutor with "can_confirm_doses" (DoseRecordPolicy).
      */
-    public function store(Request $request, StockService $stock, AlertService $alerts): JsonResponse
+    public function store(Request $request, DoseAnswerService $answers): JsonResponse
     {
         $donnees = $request->validate([
             'dose_record_id' => ['required', 'integer'],
@@ -113,79 +110,10 @@ public function adherence(Request $request): JsonResponse
 
         Gate::authorize('answer', $dose); // 404 if not visible, 403 if no permission
 
-        $utilisateur = $request->user();
-        $statut = $donnees['status'];
         $medicament = $dose->treatmentSchedule->medication;
 
-        $prise = DB::transaction(function () use ($dose, $statut, $utilisateur, $medicament, $stock, $alerts) {
-            // Lock the dose: a double click (or patient + tutor at the same second) waits here
-            $prise = DoseRecord::whereKey($dose->id)->lockForUpdate()->firstOrFail();
-
-            // Same answer twice: nothing to do (and above all, no second stock deduction)
-            if ($prise->status === $statut) {
-                return $prise;
-            }
-
-            $maintenant = now();
-            $ancienStatut = $prise->status;
-
-            if ($ancienStatut === DoseRecord::STATUS_MISSED) {
-                // A dose without answer can still be confirmed later the same day
-                abort_unless(
-                    $prise->scheduled_at->isSameDay($maintenant),
-                    409,
-                    'Cette prise date d’un jour précédent et ne peut plus être modifiée.'
-                );
-            } else {
-                abort_unless($ancienStatut === DoseRecord::STATUS_PENDING, 409, 'Cette prise est déjà enregistrée.');
-            }
-
-            if ($statut === DoseRecord::STATUS_SKIPPED) {
-                abort_if(
-                    $prise->scheduled_at->greaterThan($maintenant),
-                    409,
-                    'Tu peux signaler une prise non effectuée à partir de l’heure prévue.'
-                );
-            }
-
-            $prise->status = $statut;
-            $prise->confirmed_at = $maintenant;
-            $prise->confirmed_by = $utilisateur->id;
-            $prise->save();
-
-            if ($statut === DoseRecord::STATUS_TAKEN) {
-                // The dose is ALWAYS recorded, even if the recorded stock is too low:
-                // a correct history matters more than the stock number (it may become negative = "to correct").
-                $stock->addMovement(
-                    $medicament,
-                    StockMovement::TYPE_INTAKE,
-                    -1 * (float) $prise->planned_quantity,
-                    $utilisateur,
-                    $prise
-                );
-            }
-
-            if ($ancienStatut === DoseRecord::STATUS_MISSED) {
-                $alerts->resolveMissedDose($prise->id);
-            }
-
-            ActivityLogger::log(
-                $utilisateur,
-                $medicament->patient_id,
-                $statut === DoseRecord::STATUS_TAKEN ? 'dose.taken' : 'dose.skipped',
-                $prise,
-                sprintf(
-                    '%s %s — prise de %s %s',
-                    $medicament->name,
-                    $medicament->dosage ?? '',
-                    $prise->scheduled_at->format('d/m H:i'),
-                    $statut === DoseRecord::STATUS_TAKEN ? 'confirmée' : 'signalée comme non prise'
-                ),
-                ['previous_status' => $ancienStatut, 'status' => $statut]
-            );
-
-            return $prise;
-        }, 3);
+        // All the rules (lock, no double deduction, same-day, stock, alert, journal) are in the service
+        $prise = $answers->answer($dose, $donnees['status'], $request->user(), 'app');
 
         $medicament->refresh();
         $stockActuel = (float) $medicament->current_stock;

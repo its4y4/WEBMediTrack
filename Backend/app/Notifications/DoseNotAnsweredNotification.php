@@ -3,10 +3,14 @@
 namespace App\Notifications;
 
 use App\Models\DoseRecord;
+use App\Notifications\Concerns\BuildsDosePush;
 use Illuminate\Notifications\Notification;
+use Illuminate\Support\Str;
+use NotificationChannels\WebPush\WebPushChannel;
+use NotificationChannels\WebPush\WebPushMessage;
 
 /**
- * "Prise non confirmée": no answer after D1 + D2.
+ * "Prise non confirmée": no answer after expected answer periods (15 mins-30 mins).
  * One notification, worded for each recipient:
  *   - the patient    : can still answer the same day
  *   - a tutor        : can answer only with "can_confirm_doses", otherwise just view
@@ -15,6 +19,8 @@ use Illuminate\Notifications\Notification;
  */
 class DoseNotAnsweredNotification extends Notification
 {
+    use BuildsDosePush;
+
     public const AUDIENCE_PATIENT = 'patient';
     public const AUDIENCE_TUTOR = 'tutor';
     public const AUDIENCE_SUPERVISOR = 'supervisor';
@@ -29,7 +35,35 @@ class DoseNotAnsweredNotification extends Notification
 
     public function via(object $notifiable): array
     {
-        return ['database'];
+        return ['database', WebPushChannel::class];
+    }
+
+    /**
+     * The browser notification. It can appear on screen over other apps, so:
+     *   - the patient sees the medication (their own device),
+     *   - tutors and supervisors see only the patient's first name, no medication.
+     */
+    public function toWebPush(object $notifiable, $notification): WebPushMessage
+    {
+        if ($this->audience === self::AUDIENCE_PATIENT) {
+            $data = $this->toArray($notifiable);
+
+            return $this->buildDosePush($notifiable, $this->dose, $data['title'], $data['message'], canAnswer: true);
+        }
+
+        $patient = $this->dose->treatmentSchedule->medication->patient;
+        $firstName = Str::before(trim($patient->name), ' ');
+        $time = $this->dose->scheduled_at->format('H:i');
+
+        return $this->buildDosePush(
+            $notifiable,
+            $this->dose,
+            'Prise non confirmée',
+            "Une prise de {$firstName} prévue à {$time} n’a pas été confirmée.",
+            canAnswer: $this->audience === self::AUDIENCE_TUTOR && $this->canAnswer,
+            takenLabel: 'Confirmer la prise',
+            skippedLabel: 'Non prise',
+        );
     }
 
     public function toArray(object $notifiable): array

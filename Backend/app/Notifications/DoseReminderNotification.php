@@ -3,7 +3,10 @@
 namespace App\Notifications;
 
 use App\Models\DoseRecord;
+use App\Notifications\Concerns\BuildsDosePush;
 use Illuminate\Notifications\Notification;
+use NotificationChannels\WebPush\WebPushChannel;
+use NotificationChannels\WebPush\WebPushMessage;
 
 /**
  * Reminder sent to the PATIENT: at the planned time ("reminder"),
@@ -12,6 +15,8 @@ use Illuminate\Notifications\Notification;
  */
 class DoseReminderNotification extends Notification
 {
+    use BuildsDosePush;
+
     public const KIND_REMINDER = 'dose_reminder';
     public const KIND_FOLLOW_UP = 'dose_follow_up';
 
@@ -22,11 +27,23 @@ class DoseReminderNotification extends Notification
     }
 
     /**
-     * Channels. "database" = the in-app bell (Web Push is added in step 3).
+     * Channels: "database" = the in-app bell, WebPushChannel = the browser notification.
+     * If the user has not activated push on any browser, WebPushChannel simply sends nothing.
      */
     public function via(object $notifiable): array
     {
-        return ['database'];
+        return ['database', WebPushChannel::class];
+    }
+
+    /**
+     * The browser notification: same text as the bell, with the two answer buttons
+     * (the patient can always answer their own dose).
+     */
+    public function toWebPush(object $notifiable, $notification): WebPushMessage
+    {
+        $data = $this->toArray($notifiable);
+
+        return $this->buildDosePush($notifiable, $this->dose, $data['title'], $data['message'], canAnswer: true);
     }
 
     /**

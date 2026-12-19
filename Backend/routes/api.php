@@ -9,6 +9,7 @@ use App\Http\Controllers\Api\AlertController;
 use App\Http\Controllers\Api\NotificationController;
 use App\Http\Controllers\Api\StockController;
 use App\Http\Controllers\Api\PushSubscriptionController;
+use App\Http\Controllers\Api\PushActionController;
 use Illuminate\Support\Facades\Route;
 
 // ---------- Public routes ----------
@@ -17,6 +18,13 @@ Route::post('/register', [AuthController::class, 'register'])
 
 Route::post('/login', [AuthController::class, 'login'])
     ->middleware('throttle:5,1');
+
+// Web Push buttons: no login token (the service worker has none).
+// Protected by a signed link that expires at the end of the dose's day (PushActionLinks).
+Route::post('/push-actions/doses/{dose}/{status}/{user}', [PushActionController::class, 'answerDose'])
+    ->whereIn('status', ['taken', 'skipped'])
+    ->middleware(['signed', 'throttle:30,1'])
+    ->name('push.dose-answer');
 
 // ---------- Protected routes ----------
 Route::middleware('auth:sanctum')->group(function () {
