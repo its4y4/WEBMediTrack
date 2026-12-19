@@ -7,6 +7,7 @@ import TableauDeBord from './TableauDeBord.jsx'
 import MesMedicaments from './MesMedicaments.jsx'
 import MesTraitements from './MesTraitements.jsx'
 import HistoriquePrises from './HistoriquePrises.jsx'
+import MesAccompagnants from './MesAccompagnants.jsx'
 import ProfilPatient from './ProfilPatient.jsx'
 import EspaceAccompagnement from './EspaceAccompagnement.jsx'
 import { LogoMediTrack } from './IdentiteMediTrack.jsx'
@@ -19,6 +20,7 @@ import { urlApi } from './configApi.js'
 const pagesSuivi = {
   traitements: MesTraitements,
   historique: HistoriquePrises,
+  accompagnants: MesAccompagnants,
 }
 
 // The token is kept in sessionStorage: it survives F5 (refresh),
@@ -176,6 +178,7 @@ function MediTrack() {
       ouvrirTraitements: () => ouvrirPage('traitements'),
       ouvrirMedicaments: () => ouvrirPage('medicaments'),
       ouvrirHistorique: () => ouvrirPage('historique'),
+      ouvrirAccompagnants: () => ouvrirPage('accompagnants'),
       ouvrirProfil: () => ouvrirPage('profil'),
       ouvrirNotifications: (event) => {
         event.preventDefault()

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 
 import BoutonDeconnexion from './BoutonDeconnexion.jsx'
 import SuiviPatients from './SuiviPatients.jsx'
+import InvitationsAccompagnement from './InvitationsAccompagnement.jsx'
 import {
   AvatarMediTrack,
   IconeMediTrack,
@@ -213,6 +214,7 @@ export default function EspaceAccompagnement({
 }) {
   const { t } = useLangue()
   const [page, setPage] = useState('accueil')
+  const [versionPatients, setVersionPatients] = useState(0) // +1 after accept / leave -> reload the list
   const [menuOuvert, setMenuOuvert] = useState(false)
   const [profilOuvert, setProfilOuvert] = useState(false)
 
@@ -483,7 +485,11 @@ export default function EspaceAccompagnement({
                 <p>{t('Consultez les patients que vous êtes autorisé à accompagner.')}</p>
               </div>
             </div>
-            <SuiviPatients token={token} role="tutor" />
+            <InvitationsAccompagnement
+              token={token}
+              changement={() => setVersionPatients((version) => version + 1)}
+            />
+            <SuiviPatients key={versionPatients} token={token} role="tutor" />
           </section>
         )}
 

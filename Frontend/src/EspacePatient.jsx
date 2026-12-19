@@ -20,6 +20,7 @@ export default function EspacePatient({
   ouvrirTraitements,
   ouvrirMedicaments,
   ouvrirHistorique,
+  ouvrirAccompagnants,
   ouvrirProfil,
   ouvrirNotifications,
   deconnexionReussie,
@@ -68,6 +69,13 @@ export default function EspacePatient({
       court: 'Historique',
       icone: 'horloge',
       ouvrir: ouvrirHistorique,
+    },
+    {
+      id: 'accompagnants',
+      titre: 'Mes accompagnants',
+      court: 'Accompagnants',
+      icone: 'confidentialite',
+      ouvrir: ouvrirAccompagnants,
     },
     {
       id: 'profil',

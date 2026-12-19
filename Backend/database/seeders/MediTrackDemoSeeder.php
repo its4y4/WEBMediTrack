@@ -56,18 +56,18 @@ class MediTrackDemoSeeder extends Seeder
         ]);
 
         // ---------------------------------------------------------- 2. Links
-        // Fatima authorized Ahmed: he can confirm doses and add stock, not edit treatments
+        // Fatima invited Ahmed and he accepted: he can confirm her doses
+        // (can_manage_stock stays false: this permission is not offered in the app yet)
         $link = CareRelationship::create([
             'patient_id' => $fatima->id,
             'tutor_id' => $ahmed->id,
             'can_confirm_doses' => true,
-            'can_manage_stock' => true,
         ]);
         $link->status = CareRelationship::STATUS_ACTIVE;
         $link->authorized_at = now()->subDays(10);
         $link->save();
 
-        // Youssef has NOT accepted Ahmed yet: the link stays "pending" (no access)
+        // Youssef invited Ahmed, who has NOT answered yet: the link stays "pending" (no access)
         CareRelationship::create([
             'patient_id' => $youssef->id,
             'tutor_id' => $ahmed->id,

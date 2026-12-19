@@ -6,10 +6,11 @@ use App\Http\Controllers\Api\MedicationController;
 use App\Http\Controllers\Api\ScheduleController;
 use App\Http\Controllers\Api\AccompagnementController;
 use App\Http\Controllers\Api\AlertController;
+use App\Http\Controllers\Api\CareLinkController;
 use App\Http\Controllers\Api\NotificationController;
 use App\Http\Controllers\Api\StockController;
-use App\Http\Controllers\Api\PushSubscriptionController;
 use App\Http\Controllers\Api\PushActionController;
+use App\Http\Controllers\Api\PushSubscriptionController;
 use Illuminate\Support\Facades\Route;
 
 // ---------- Public routes ----------
@@ -19,7 +20,7 @@ Route::post('/register', [AuthController::class, 'register'])
 Route::post('/login', [AuthController::class, 'login'])
     ->middleware('throttle:5,1');
 
-// Web Push buttons: no login token (the service worker has none).
+// Web Push buttons (Step 3): no login token (the service worker has none).
 // Protected by a signed link that expires at the end of the dose's day (PushActionLinks).
 Route::post('/push-actions/doses/{dose}/{status}/{user}', [PushActionController::class, 'answerDose'])
     ->whereIn('status', ['taken', 'skipped'])
@@ -65,6 +66,14 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/accompagnement/patients', [AccompagnementController::class, 'index']);
     Route::get('/accompagnement/patients/{patientId}', [AccompagnementController::class, 'show']);
 
+    // Patient-tutor links (feature B): rules in CareRelationshipPolicy + CareLinkService
+    Route::get('/care-links', [CareLinkController::class, 'index']);
+    Route::post('/care-links', [CareLinkController::class, 'store'])->middleware('throttle:10,1'); // limits email guessing
+    Route::patch('/care-links/{careLink}/permissions', [CareLinkController::class, 'updatePermissions']);
+    Route::post('/care-links/{careLink}/accept', [CareLinkController::class, 'accept']);
+    Route::post('/care-links/{careLink}/decline', [CareLinkController::class, 'decline']);
+    Route::post('/care-links/{careLink}/revoke', [CareLinkController::class, 'revoke']);
+
     // Stock (access checked by MedicationPolicy: patient, or tutor with can_manage_stock)
     Route::get('/stock', [StockController::class, 'index']);
     Route::post('/stock/{medication}/refill', [StockController::class, 'refill']);
@@ -78,8 +87,9 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::patch('/notifications/read-all', [NotificationController::class, 'markAllRead']); // before {id}
     Route::patch('/notifications/{id}/read', [NotificationController::class, 'markRead']);
 
-    // Web Push: save / remove this browser's subscription
+    // Web Push: save / remove this browser's subscription (Step 3)
     Route::post('/push-subscriptions', [PushSubscriptionController::class, 'store']);
     Route::post('/push-subscriptions/check', [PushSubscriptionController::class, 'check']);
     Route::delete('/push-subscriptions', [PushSubscriptionController::class, 'destroy']);
+
 });
