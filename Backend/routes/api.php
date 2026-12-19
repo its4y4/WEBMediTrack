@@ -80,5 +80,6 @@ Route::middleware('auth:sanctum')->group(function () {
 
     // Web Push: save / remove this browser's subscription
     Route::post('/push-subscriptions', [PushSubscriptionController::class, 'store']);
+    Route::post('/push-subscriptions/check', [PushSubscriptionController::class, 'check']);
     Route::delete('/push-subscriptions', [PushSubscriptionController::class, 'destroy']);
 });
