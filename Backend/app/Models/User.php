@@ -12,6 +12,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Sanctum\HasApiTokens;
+use NotificationChannels\WebPush\HasPushSubscriptions;
 
 // Fields that can be filled in one go (e.g. User::create([...]) at registration).
 // account_status is NOT here on purpose: a form must never be able to change it.
@@ -22,7 +23,7 @@ use Laravel\Sanctum\HasApiTokens;
 class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
-    use HasApiTokens, HasFactory, Notifiable;
+    use HasApiTokens, HasFactory, Notifiable, HasPushSubscriptions;
 
     // ---------- Allowed values (same as the enums in the migration) ----------
 
@@ -141,6 +142,7 @@ class User extends Authenticatable
         // so MySQL cannot delete them automatically: we do it here.
         static::deleting(function (User $user) {
             $user->notifications()->delete();
+            $user->pushSubscriptions()->delete();
         });
     }
 

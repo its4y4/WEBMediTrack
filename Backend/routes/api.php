@@ -8,6 +8,7 @@ use App\Http\Controllers\Api\AccompagnementController;
 use App\Http\Controllers\Api\AlertController;
 use App\Http\Controllers\Api\NotificationController;
 use App\Http\Controllers\Api\StockController;
+use App\Http\Controllers\Api\PushSubscriptionController;
 use Illuminate\Support\Facades\Route;
 
 // ---------- Public routes ----------
@@ -69,4 +70,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::patch('/notifications/read-all', [NotificationController::class, 'markAllRead']); // before {id}
     Route::patch('/notifications/{id}/read', [NotificationController::class, 'markRead']);
 
+    // Web Push: save / remove this browser's subscription
+    Route::post('/push-subscriptions', [PushSubscriptionController::class, 'store']);
+    Route::delete('/push-subscriptions', [PushSubscriptionController::class, 'destroy']);
 });
