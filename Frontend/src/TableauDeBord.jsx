@@ -51,7 +51,6 @@ export default function TableauDeBord({
   utilisateur,
   token,
   modeSimplifie = false,
-  ouvrirSurNotifications,
   ...espace
 }) {
   const { locale, t } = useLangue()
@@ -257,21 +256,14 @@ export default function TableauDeBord({
       .format(observance.rate / 100)
   const prenom = utilisateur.name?.trim().split(/\s+/)[0]
 
-  const montrerNotifications = !modeSimplifie && (afficherNotifications || ouvrirSurNotifications)
-
-  useEffect(() => {
-    if (ouvrirSurNotifications) {
-      document.getElementById('tableau-notifications')?.focus()
-    }
-  }, [ouvrirSurNotifications])
+  const montrerNotifications = !modeSimplifie && afficherNotifications
 
   return (
     <EspacePatient
       {...espace}
       utilisateur={utilisateur}
       token={token}
-      pageActive={ouvrirSurNotifications ? 'notifications' : 'tableauDeBord'}
-      afficherLienNotifications={montrerNotifications}
+      pageActive="tableauDeBord"
     >
       <main className="tableau-jour" data-mode-simplifie={modeSimplifie}>
         <div className="tableau-titre">
@@ -435,10 +427,8 @@ export default function TableauDeBord({
               </div>
 
               {montrerNotifications && (
-                <section id="tableau-notifications" className="tableau-carte" tabIndex={-1}>
+                <section id="tableau-notifications" className="tableau-carte">
                   <h2>{t('Notifications récentes')}</h2>
-
-                  {!afficherNotifications && <p>{t('Aucune notification récente.')}</p>}
 
                   {afficherRappels && (
                     <RappelsPrises rappels={prisesDues} />

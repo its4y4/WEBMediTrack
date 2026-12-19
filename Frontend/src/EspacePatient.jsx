@@ -22,7 +22,6 @@ export default function EspacePatient({
   ouvrirHistorique,
   ouvrirAccompagnants,
   ouvrirProfil,
-  ouvrirNotifications,
   deconnexionReussie,
   children,
 }) {
@@ -55,13 +54,6 @@ export default function EspacePatient({
       court: 'Stock',
       icone: 'medicaments',
       ouvrir: ouvrirMedicaments,
-    },
-    {
-      id: 'notifications',
-      titre: 'Notifications',
-      court: 'Alertes',
-      icone: 'notifications',
-      ouvrir: ouvrirNotifications,
     },
     {
       id: 'historique',

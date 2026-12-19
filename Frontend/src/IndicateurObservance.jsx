@@ -16,7 +16,7 @@ export default function IndicateurObservance({ token, recevoirIndicateur }) {
 
     async function chargerObservance() {
       try {
-        const reponse = await fetch(`${urlApi}/adherence`, {
+        const reponse = await fetch(`${urlApi}/doses/adherence`, {
           headers: {
             Accept: 'application/json',
             Authorization: `Bearer ${token}`,
