@@ -1,416 +1,112 @@
-/* MEDITRACK — PATIENT DIRECTORY */
-
-.accompagnement-page {
-  display: grid;
-  gap: 1.5rem;
-  width: 100%;
-  min-width: 0;
-  margin-block-start: 1.25rem;
-}
 
 /* ========================================
-   PATIENT DIRECTORY
+   MEDİTRACK — TUTOR WORKSPACE
 ======================================== */
 
-.accompagnement-annuaire {
+.accompagnement-grille {
+  display: grid;
+  grid-template-columns: minmax(0, 15rem) minmax(0, 1fr);
+  align-items: start;
+  gap: 1.25rem;
   width: 100%;
+}
+
+/* Main cards */
+
+.accompagnement-grille .tableau-carte,
+.accompagnement-fiche {
   min-width: 0;
-  margin: 0;
-  padding: 1.5rem !important;
+  padding: 1.25rem;
   border: 1px solid #DCE8D9;
   border-radius: 18px;
   background: #FFFFFF;
+  box-shadow: 0 4px 16px rgba(52, 75, 60, 0.06);
 }
 
-.accompagnement-annuaire-entete {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  margin-bottom: 1.5rem;
-}
-
-.accompagnement-annuaire-entete h2 {
-  margin: 0 0 0.4rem !important;
-  padding: 0 !important;
-  border: 0 !important;
-  background: transparent !important;
-  color: #344B3C;
-  font-size: 1.2rem;
-  font-weight: 750;
-}
-
-.accompagnement-annuaire-entete h2::before {
-  display: none !important;
-}
-
-.accompagnement-annuaire-entete p {
-  margin: 0;
-  color: #789982;
-  font-size: 0.88rem;
-  line-height: 1.5;
-}
-
-.accompagnement-compteur {
+.accompagnement-fiche {
   display: grid;
-  flex: 0 0 auto;
-  min-width: 42px;
-  height: 42px;
-  padding-inline: 0.65rem;
-  place-items: center;
-  border: 1px solid #A9C5AE;
-  border-radius: 13px;
-  background: #DCE8D9;
-  color: #344B3C;
-  font-weight: 750;
-  font-variant-numeric: tabular-nums;
-}
-
-/* ========================================
-   SEARCH
-======================================== */
-
-.accompagnement-recherche {
-  position: relative;
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  width: 100%;
-  max-width: 440px;
-  min-height: 50px;
-  margin: 0 0 1.5rem;
-  padding: 0 1rem;
-  border: 1px solid #DCE8D9;
-  border-radius: 13px;
-  background: #F7F8F1;
-  color: #52745B;
-  transition: border-color 160ms ease;
-}
-
-.accompagnement-recherche > span:not(.sr-only) {
-  flex: 0 0 auto;
-  font-size: 1.25rem;
-}
-
-.accompagnement-recherche input {
-  flex: 1;
-  width: 100%;
-  min-width: 0;
-  padding: 0.7rem 0;
-  border: 0 !important;
-  outline: 0 !important;
-  box-shadow: none !important;
-  background: transparent;
-  color: #344B3C;
-  font: inherit;
-  appearance: none;
-}
-
-.accompagnement-recherche input:focus {
-  outline: none !important;
-  border: 0 !important;
-  box-shadow: none !important;
-}
-
-.accompagnement-recherche input::placeholder {
-  color: #789982;
-  opacity: 1;
-}
-
-.accompagnement-recherche:focus-within {
-  border-color: #789982;
-}
-
-.accompagnement-recherche:has(input:focus-visible) {
-  outline: 2px solid #A9C5AE;
-  outline-offset: 2px;
-}
-
-.accompagnement-recherche .sr-only {
-  position: absolute;
-  width: 1px;
-  height: 1px;
+  gap: 1.1rem;
   padding: 0;
-  margin: -1px;
-  overflow: hidden;
-  clip: rect(0, 0, 0, 0);
-  white-space: nowrap;
   border: 0;
+  background: transparent;
+  box-shadow: none;
 }
 
-/* ========================================
-   PATIENT CARDS
-======================================== */
+.accompagnement-grille h2,
+.accompagnement-grille h3 {
+  margin: 0 0 1rem;
+  color: #344B3C;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.accompagnement-grille h2 {
+  font-size: 1.15rem;
+}
+
+.accompagnement-grille h3 {
+  font-size: 1.05rem;
+}
+
+/* Patient list */
 
 .accompagnement-patients {
   display: grid;
-  grid-template-columns: repeat(
-    auto-fill,
-    minmax(min(100%, 320px), 1fr)
-  );
-  gap: 0.85rem;
+  gap: 0.5rem;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.accompagnement-patients li {
-  min-width: 0;
-}
-
-/* Override dashboard button defaults */
-
-.tableau-de-bord .accompagnement-patient-bouton,
-.tableau-de-bord .accompagnement-patient-bouton:hover:not(:disabled),
-.tableau-de-bord .accompagnement-patient-bouton:focus:not(:disabled) {
+.accompagnement-patients button {
   display: flex;
   align-items: center;
-  gap: 0.85rem;
   width: 100%;
-  min-height: 88px;
-  padding: 0.9rem;
-  border: 1px solid #DCE8D9 !important;
-  border-radius: 15px;
-  background: #FFFFFF !important;
-  color: #344B3C !important;
+  min-height: 48px;
+  padding: 0.75rem 0.9rem;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  background: #F7F8F1;
+  color: #344B3C;
   text-align: start;
   font: inherit;
-  opacity: 1;
-  filter: none;
-  cursor: pointer;
-  box-shadow: none !important;
-  transition:
-    transform 180ms ease,
-    border-color 180ms ease,
-    background 180ms ease;
-}
-
-.tableau-de-bord .accompagnement-patient-bouton:hover:not(:disabled) {
-  transform: translateY(-2px);
-  border-color: #A9C5AE !important;
-  background: #F7F8F1 !important;
-  color: #344B3C !important;
-}
-
-.tableau-de-bord .accompagnement-patient-bouton:active:not(:disabled) {
-  transform: translateY(0);
-  border-color: #789982 !important;
-  background: #DCE8D9 !important;
-}
-
-.tableau-de-bord .accompagnement-patient-bouton:focus-visible {
-  outline: 3px solid #789982;
-  outline-offset: 3px;
-}
-
-/* Patient avatar */
-
-.accompagnement-avatar {
-  display: grid;
-  flex: 0 0 44px;
-  width: 44px;
-  height: 44px;
-  place-items: center;
-  border: 1px solid #A9C5AE;
-  border-radius: 50%;
-  background: #DCE8D9;
-  color: #344B3C;
-  font-size: 0.85rem;
-  font-weight: 750;
-}
-
-/* Patient identity */
-
-.accompagnement-patient-identite {
-  display: grid;
-  flex: 1;
-  min-width: 0;
-  gap: 0.3rem;
-}
-
-.accompagnement-patient-identite strong {
-  overflow-wrap: anywhere;
-  color: #344B3C !important;
-  font-size: 0.94rem;
-}
-
-.accompagnement-patient-identite small {
-  color: #789982 !important;
-  font-size: 0.78rem;
-}
-
-.accompagnement-patient-fleche {
-  flex: 0 0 auto;
-  color: #52745B !important;
-  font-size: 1.2rem;
-  transition: transform 160ms ease;
-}
-
-.accompagnement-patient-bouton:hover .accompagnement-patient-fleche {
-  transform: translateX(3px);
-}
-
-/* ========================================
-   EMPTY STATES
-======================================== */
-
-.accompagnement-vide,
-.accompagnement-resultat-vide {
-  display: grid;
-  justify-items: center;
-  gap: 0.55rem;
-  padding: 2.5rem 1rem;
-  color: #52745B;
-  text-align: center;
-}
-
-.accompagnement-vide > span {
-  font-size: 2rem;
-}
-
-.accompagnement-vide strong {
-  color: #344B3C;
-}
-
-.accompagnement-vide p {
-  margin: 0;
-  color: #789982;
-  font-size: 0.85rem;
-  line-height: 1.5;
-}
-
-.accompagnement-resultat-vide {
-  margin: 0;
-  color: #789982;
-}
-
-/* ========================================
-   INDIVIDUAL PATIENT RECORD
-======================================== */
-
-.accompagnement-fiche {
-  display: grid;
-  gap: 1.1rem;
-  width: 100%;
-  min-width: 0;
-}
-
-.accompagnement-fiche-entete {
-  display: grid;
-  gap: 1rem;
-}
-
-.accompagnement-retour {
-  display: inline-flex;
-  align-items: center;
-  justify-self: start;
-  gap: 0.5rem;
-  min-height: 42px;
-  padding: 0.55rem 0.8rem;
-  border: 1px solid #DCE8D9;
-  border-radius: 10px;
-  background: #FFFFFF;
-  color: #52745B;
-  font: inherit;
-  font-size: 0.85rem;
-  font-weight: 650;
   cursor: pointer;
   transition:
     background 160ms ease,
-    border-color 160ms ease;
+    border-color 160ms ease,
+    transform 160ms ease;
 }
 
-.accompagnement-retour:hover {
+.accompagnement-patients button:hover {
   border-color: #A9C5AE;
   background: #DCE8D9;
-  color: #344B3C;
 }
 
-.accompagnement-retour:focus-visible {
+.accompagnement-patients button[aria-pressed='true'] {
+  border-color: #52745B;
+  background: #DCE8D9;
+  color: #344B3C;
+  font-weight: 700;
+}
+
+.accompagnement-patients button:focus-visible {
   outline: 3px solid #789982;
   outline-offset: 3px;
 }
 
-.accompagnement-identite-patient {
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-  min-width: 0;
-  padding: 1.2rem;
+/* Patient heading */
+
+.accompagnement-fiche > h2 {
+  margin: 0;
+  padding: 1.1rem 1.25rem;
   border: 1px solid #DCE8D9;
   border-radius: 16px;
   background: #DCE8D9;
-}
-
-.accompagnement-avatar-grand {
-  flex-basis: 58px;
-  width: 58px;
-  height: 58px;
-  font-size: 1.05rem;
-}
-
-.accompagnement-identite-patient h2 {
-  margin: 0 0 0.35rem;
-  overflow-wrap: anywhere;
   color: #344B3C;
-  font-size: 1.3rem;
+  font-size: 1.35rem;
 }
 
-.accompagnement-identite-patient span:not(.accompagnement-avatar) {
-  color: #52745B;
-  font-size: 0.85rem;
-}
-
-/* ========================================
-   RECORD SECTIONS
-======================================== */
-
-.accompagnement-fiche .tableau-carte {
-  min-width: 0;
-  padding: 1.25rem;
-  overflow: hidden;
-  border: 1px solid #DCE8D9;
-  border-radius: 18px;
-  background: #FFFFFF;
-  box-shadow: none;
-}
-
-.accompagnement-fiche .tableau-carte h3 {
-  display: flex;
-  align-items: center;
-  gap: 0.7rem;
-  margin: -1.25rem -1.25rem 1.15rem;
-  padding: 1rem 1.25rem;
-  border-bottom: 1px solid #DCE8D9;
-  border-radius: 18px 18px 0 0;
-  background: #DCE8D9;
-  color: #344B3C;
-  font-size: 1.05rem;
-  font-weight: 750;
-}
-
-.accompagnement-fiche .tableau-carte h3::before {
-  flex: 0 0 4px;
-  width: 4px;
-  height: 1.35rem;
-  border-radius: 5px;
-  background: #52745B;
-  content: '';
-}
-
-.accompagnement-fiche > p[role='status'],
-.accompagnement-fiche > p[role='alert'] {
-  margin: 0;
-  padding: 1rem;
-  border: 1px solid #DCE8D9;
-  border-radius: 12px;
-  background: #F7F8F1;
-  color: #52745B;
-}
-
-/* ========================================
-   MEDICATION GROUPS
-======================================== */
+/* Medication groups */
 
 .accompagnement-groupes,
 .accompagnement-doses,
@@ -444,7 +140,6 @@
 
 .accompagnement-medicament span {
   padding: 0.2rem 0.55rem;
-  border: 1px solid #DCE8D9;
   border-radius: 20px;
   background: #F7F8F1;
   color: #52745B;
@@ -472,9 +167,7 @@
   color: #344B3C;
 }
 
-/* ========================================
-   HISTORY AND ALERTS
-======================================== */
+/* History and alerts */
 
 .accompagnement-elements li {
   display: flex;
@@ -499,18 +192,18 @@
   font-size: 0.85rem;
 }
 
-/* ========================================
-   DOSE STATUS
-======================================== */
+/* Dose status */
 
 .tableau-statut {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: 28px;
-  padding: 0.3rem 0.75rem;
+  min-height: 27px;
+  padding: 0.25rem 0.65rem;
   border: 1px solid #DCE8D9;
-  border-radius: 30px;
+  border-radius: 20px;
+  background: #FFFFFF;
+  color: #52745B;
   font-size: 0.78rem;
   font-weight: 700;
   white-space: nowrap;
@@ -523,36 +216,14 @@
 }
 
 .tableau-statut[data-statut='missed'] {
-  border-color: #52745B;
-  background: #DCE8D9;
-  color: #344B3C;
-}
-
-.tableau-statut[data-statut='late'] {
-  border-color: #789982;
-  background: #A9C5AE;
-  color: #344B3C;
-}
-
-.tableau-statut[data-statut='skipped'] {
   border-color: #DCE8D9;
   background: #F7F8F1;
-  color: #52745B;
+  color: #344B3C;
 }
 
-.tableau-statut[data-statut='pending'] {
-  border-color: #DCE8D9;
-  background: #FFFFFF;
-  color: #52745B;
-}
-
-/* ========================================
-   ALERT SEVERITY
-======================================== */
+/* Alert severity */
 
 .accompagnement-gravite {
-  display: inline-flex;
-  align-items: center;
   font-weight: 700;
 }
 
@@ -561,82 +232,175 @@
 }
 
 .accompagnement-gravite[data-gravite='warning'] {
-  color: #344B3C;
-  text-decoration: underline;
-  text-decoration-style: dashed;
-  text-underline-offset: 3px;
+  color: #52745B;
 }
 
 .accompagnement-gravite[data-gravite='critical'] {
   color: #344B3C;
-  text-decoration: underline;
-  text-decoration-thickness: 2px;
-  text-underline-offset: 3px;
 }
 
-/* ========================================
-   RESPONSIVE
-======================================== */
-
+/* Responsive */
 @media (max-width: 760px) {
-  .accompagnement-annuaire {
-    padding: 1rem !important;
+
+  .accompagnement-grille {
+    grid-template-columns: minmax(0, 1fr);
   }
 
-  .accompagnement-patients {
-    grid-template-columns: minmax(0, 1fr);
+  .accompagnement-grille .tableau-carte,
+  .accompagnement-fiche > h2 {
+    padding: 1rem;
   }
 
   .accompagnement-fiche {
     gap: 0.85rem;
   }
+}
 
-  .accompagnement-fiche .tableau-carte {
-    padding: 1rem;
+@media (prefers-reduced-motion: reduce) {
+  .accompagnement-patients button {
+    transition: none;
   }
+}
 
-  .accompagnement-fiche .tableau-carte h3 {
+/* ========================================
+   DISTINCT SECTION HEADINGS
+======================================== */
+
+.accompagnement-fiche .tableau-carte h3,
+.accompagnement-grille > .tableau-carte h2 {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  margin: -1.25rem -1.25rem 1.15rem;
+  padding: 1rem 1.25rem;
+  border-bottom: 1px solid #DCE8D9;
+  border-radius: 18px 18px 0 0;
+  background: #DCE8D9;
+  color: #344B3C;
+  font-size: 1.05rem;
+  font-weight: 750;
+  letter-spacing: -0.02em;
+}
+
+.accompagnement-fiche .tableau-carte h3::before,
+.accompagnement-grille > .tableau-carte h2::before {
+  content: '';
+  width: 4px;
+  height: 1.35rem;
+  flex: 0 0 4px;
+  border-radius: 5px;
+  background: #52745B;
+}
+
+.accompagnement-fiche .tableau-carte {
+  overflow: hidden;
+}
+
+.accompagnement-grille > .tableau-carte h2 {
+  font-size: 1.05rem;
+}
+
+/* ========================================
+   ORIGINAL SEMANTIC DOSE COLORS
+======================================== */
+
+.tableau-statut {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 28px;
+  padding: 0.3rem 0.75rem;
+  border: 1px solid transparent;
+  border-radius: 30px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+/* Confirmée — green */
+.tableau-statut[data-statut='taken'] {
+  border-color: #A9C5AE;
+  background: #DCE8D9;
+  color: #344B3C;
+}
+
+/* Oubliée — red */
+.tableau-statut[data-statut='missed'] {
+  border-color: #E4B5B5;
+  background: #FBEAEA;
+  color: #A32626;
+}
+
+/* Confirmée en retard — orange */
+.tableau-statut[data-statut='late'] {
+  border-color: #E8C28D;
+  background: #FFF0D9;
+  color: #854800;
+}
+
+/* Non prise — neutral */
+.tableau-statut[data-statut='skipped'] {
+  border-color: #DCE8D9;
+  background: #F7F8F1;
+  color: #52745B;
+}
+
+/* À confirmer — neutral */
+.tableau-statut[data-statut='pending'] {
+  border-color: #DCE8D9;
+  background: #FFFFFF;
+  color: #52745B;
+}
+
+/* Mobile spacing */
+@media (max-width: 760px) {
+  .accompagnement-fiche .tableau-carte h3,
+  .accompagnement-grille > .tableau-carte h2 {
     margin: -1rem -1rem 1rem;
     padding: 0.9rem 1rem;
   }
 }
 
-@media (max-width: 460px) {
-  .accompagnement-annuaire-entete {
-    align-items: flex-start;
-  }
-
-  .accompagnement-identite-patient {
-    padding: 1rem;
-  }
-
-  .accompagnement-elements li {
-    align-items: flex-start;
-  }
-
-  .accompagnement-detail {
-    font-size: 0.8rem;
-  }
-
-  .accompagnement-doses {
-    padding-inline-start: 0.4rem;
-  }
+/* Supervisor actions on an alert ("Marquer comme examinée" / "résolue") */
+.accompagnement-actions-alerte,
+.accompagnement-actions-prise {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+  width: 100%;
 }
 
-/* ========================================
-   REDUCED MOTION
-======================================== */
+.accompagnement-actions-alerte button,
+.accompagnement-actions-prise button {
+  min-height: 44px;
+  padding: 8px 14px;
+  font: inherit;
+  font-weight: 600;
+  border: 1.5px solid currentColor;
+  border-radius: 10px;
+  background: transparent;
+  cursor: pointer;
+}
 
-@media (prefers-reduced-motion: reduce) {
-  .accompagnement-patient-bouton,
-  .accompagnement-recherche,
-  .accompagnement-retour,
-  .accompagnement-patient-fleche {
-    transition: none !important;
-  }
+.accompagnement-actions-alerte button:disabled,
+.accompagnement-actions-prise button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
 
-  .accompagnement-patient-bouton:hover,
-  .accompagnement-patient-fleche {
-    transform: none !important;
-  }
+/* Feature B (B7): tutor manages treatments / medications when authorized */
+.accompagnement-gestion {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-block: 0.5rem 1rem;
+}
+
+.gestion-patient-avis {
+  margin: 0 0 0.75rem;
+  padding: 0.6rem 0.8rem;
+  border-radius: 8px;
+  background: var(--tableau-bleu-clair, #eaf1ff);
 }

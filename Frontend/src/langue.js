@@ -470,4 +470,14 @@ export const textesArabes = {
   'Mes accompagnements et autorisations': 'مرافقاتي وصلاحياتي',
   'Arrêter l’accompagnement': 'إنهاء المرافقة',
   'Vous n’accompagnez plus ce patient.': 'لم تعد ترافق هذا المريض.',
+
+  // ACCOMPAGNANTS — gestion par le tuteur (B7)
+  'Gérer ses traitements': 'إدارة علاجاته',
+  'Gérer ses médicaments': 'إدارة أدويته',
+  'sera informé(e) de chaque modification que vous faites.': 'سيتم إعلامه بكل تعديل تقوم به.',
+  'Traitements du patient': 'علاجات المريض',
+  'Médicaments du patient': 'أدوية المريض',
+  'Retour au suivi': 'العودة إلى المتابعة',
+  'Unité': 'الوحدة',
+  'Saisissez le traitement tel qu’il figure sur l’ordonnance. MediTrack ne remplace pas l’avis d’un professionnel de santé.': 'أدخل العلاج كما هو مكتوب في الوصفة الطبية. لا يحل MediTrack محل رأي أخصائي الرعاية الصحية.',
 }

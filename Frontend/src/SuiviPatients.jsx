@@ -3,6 +3,7 @@ import { useLangue } from './langue.js'
 import { priseConfirmeeEnRetard } from './retardPrise.js'
 import './SuiviPatients.css'
 import { urlApi } from './configApi.js'
+import GestionPatientTuteur from './GestionPatientTuteur.jsx'
 
 const urlPatients = `${urlApi}/accompagnement/patients`
 
@@ -14,7 +15,7 @@ const statutsPrise = {
 }
 
 const typesAlerte = {
-  missed_dose: 'Prise oubliée',
+  missed_dose: 'Prise non confirmée', // no answer: we do not know if it was forgotten
   repeated_missed_doses: 'Oublis répétés',
   low_stock: 'Stock faible',
 }
@@ -32,7 +33,7 @@ const statutsAlerte = {
 }
 
 function useDonnees(chemin, token) {
-  // "cle" identifies the request: a result is shown only if it belongs to the current request
+  // "cle" identifies the request: a result is shown only if it belongs to the CURRENT request
   const cle = `${chemin}|${token}`
   const [lecture, setLecture] = useState({ cle: null })
 
@@ -128,14 +129,52 @@ export default function SuiviPatients({ token, role }) {
 
 function FichePatient({ patient, token, role }) {
   const { t } = useLangue()
-  const { donnees, erreur, chargement } = useDonnees(`${urlPatients}/${patient.id}`, token)
+  const [gestion, setGestion] = useState(null) // null | 'traitements' | 'medicaments' (tutor, B7)
+  const [version, setVersion] = useState(0) // +1 when coming back: reload the follow-up
+  const { donnees, erreur, chargement } = useDonnees(`${urlPatients}/${patient.id}?v=${version}`, token)
   const sectionsVisibles = donnees && [
     donnees.planning, donnees.historique, donnees.alertes,
   ].some(Array.isArray)
 
+  // The buttons only appear with the permission; Laravel checks it again on every call
+  const peutGererTraitements = role === 'tutor' && donnees?.permissions?.can_manage_treatments === true
+  const peutGererMedicaments = role === 'tutor' && donnees?.permissions?.can_manage_medications === true
+
+  if (gestion) {
+    return (
+      <section className="accompagnement-fiche" aria-labelledby="accompagnement-fiche-titre">
+        <h2 id="accompagnement-fiche-titre"><bdi>{patient.name}</bdi></h2>
+        <GestionPatientTuteur
+          token={token}
+          patient={patient}
+          vue={gestion}
+          retour={() => {
+            setGestion(null)
+            setVersion((valeur) => valeur + 1)
+          }}
+        />
+      </section>
+    )
+  }
+
   return (
     <section className="accompagnement-fiche" aria-labelledby="accompagnement-fiche-titre">
       <h2 id="accompagnement-fiche-titre"><bdi>{patient.name}</bdi></h2>
+
+      {(peutGererTraitements || peutGererMedicaments) && (
+        <div className="accompagnement-gestion">
+          {peutGererTraitements && (
+            <button type="button" onClick={() => setGestion('traitements')}>
+              {t('Gérer ses traitements')}
+            </button>
+          )}
+          {peutGererMedicaments && (
+            <button type="button" onClick={() => setGestion('medicaments')}>
+              {t('Gérer ses médicaments')}
+            </button>
+          )}
+        </div>
+      )}
       {chargement && <p role="status">{t('Chargement du suivi…')}</p>}
       {erreur && <p role="alert">{t(erreur)}</p>}
       {!chargement && !erreur && !donnees && (
@@ -144,7 +183,13 @@ function FichePatient({ patient, token, role }) {
       {donnees && !sectionsVisibles && <p>{t('Aucune donnée de suivi autorisée pour ce patient.')}</p>}
 
       {Array.isArray(donnees?.planning) && (
-        <ListePrises titre="Prises du jour" prises={donnees.planning} />
+        <ListePrises
+          titre="Prises du jour"
+          prises={donnees.planning}
+          token={token}
+          nomPatient={patient.name}
+          peutConfirmer={role === 'tutor' && donnees.permissions?.can_confirm_doses === true}
+        />
       )}
       {Array.isArray(donnees?.historique) && (
         <ListePrises titre="Historique des prises" prises={donnees.historique} historique />
@@ -157,8 +202,61 @@ function FichePatient({ patient, token, role }) {
 }
 
 
-function ListePrises({ titre, prises, historique = false }) {
+function ListePrises({ titre, prises, historique = false, token, nomPatient, peutConfirmer = false }) {
   const { t } = useLangue()
+  // Answers given here by the tutor (the list itself comes from the server)
+  const [reponses, setReponses] = useState({})
+  const [enCours, setEnCours] = useState(null)
+  const [message, setMessage] = useState('')
+
+  // POST /api/doses : allowed for a tutor with "can_confirm_doses" (checked again by Laravel)
+  async function repondre(prise, statut) {
+    const question = statut === 'taken'
+      ? 'Confirmer que {nom} a pris {medicament} de {heure} ?'
+      : 'Confirmer que {nom} n’a pas pris {medicament} de {heure} ?'
+    const valeurs = {
+      nom: nomPatient,
+      medicament: prise.medication_name,
+      heure: prise.intake_time.slice(0, 5),
+    }
+
+    // A tutor answers on someone else's behalf: ask before recording
+    if (!window.confirm(t(question, valeurs))) return
+
+    setEnCours(prise.id)
+    setMessage('')
+
+    try {
+      const reponse = await fetch(`${urlApi}/doses`, {
+        method: 'POST',
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({ dose_record_id: prise.id, status: statut }),
+      })
+      const resultat = await reponse.json().catch(() => ({}))
+
+      if (!reponse.ok) {
+        setMessage(resultat.message ?? 'Enregistrement impossible.')
+        return
+      }
+
+      setReponses((liste) => ({
+        ...liste,
+        [prise.id]: { status: resultat.status, confirmed_at: resultat.confirmed_at },
+      }))
+
+      if (statut === 'taken' && resultat?.stock?.needs_correction) {
+        setMessage('Prise enregistrée. Le stock enregistré était insuffisant : pensez à le mettre à jour dans « Mes médicaments ».')
+      }
+    } catch {
+      setMessage('Impossible de joindre Laravel.')
+    } finally {
+      setEnCours(null)
+    }
+  }
 
   // Keep the history chronological and unchanged.
   if (historique) {
@@ -225,6 +323,7 @@ function ListePrises({ titre, prises, historique = false }) {
   return (
     <section className="tableau-carte">
       <h3>{t(titre)}</h3>
+      {message && <p role="status">{t(message)}</p>}
 
       {groupes.length === 0 ? (
         <p>{t('Aucune prise enregistrée.')}</p>
@@ -238,7 +337,11 @@ function ListePrises({ titre, prises, historique = false }) {
               </div>
 
               <ul className="accompagnement-doses">
-                {groupe.prises.map((prise) => {
+                {groupe.prises.map((priseServeur) => {
+                  const prise = { ...priseServeur, ...reponses[priseServeur.id] }
+                  // Open dose: not answered yet ("pending"), or without answer earlier today ("missed")
+                  const ouverte = prise.status === 'pending' || prise.status === 'missed'
+                  const heureDepassee = new Date(prise.scheduled_at.replace(' ', 'T')) <= new Date()
                   const statut = priseConfirmeeEnRetard(prise)
                     ? 'Confirmée en retard'
                     : statutsPrise[prise.status ?? 'pending']
@@ -255,6 +358,26 @@ function ListePrises({ titre, prises, historique = false }) {
                           {t(statut ?? prise.status)}
                         </span>
 
+                      {peutConfirmer && ouverte && (
+                        <div className="accompagnement-actions-prise">
+                          <button
+                            type="button"
+                            disabled={enCours === prise.id}
+                            onClick={() => repondre(prise, 'taken')}
+                          >
+                            {t('Confirmer la prise')}
+                          </button>
+                          {heureDepassee && (
+                            <button
+                              type="button"
+                              disabled={enCours === prise.id}
+                              onClick={() => repondre(prise, 'skipped')}
+                            >
+                              {t('Non prise')}
+                            </button>
+                          )}
+                        </div>
+                      )}
                     </li>
                   )
                 })}

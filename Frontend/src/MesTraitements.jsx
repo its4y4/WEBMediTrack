@@ -36,7 +36,15 @@ function afficherStatutTraitement(traitement) {
   return 'Actif'
 }
 
-export default function MesTraitements({ token, idPatient, retournerTableauDeBord }) {
+// Also used in the tutor space (feature B, B7): the tutor passes the patient's id,
+// a title and the label of the back button. Laravel checks can_manage_treatments.
+export default function MesTraitements({
+  token,
+  idPatient,
+  retournerTableauDeBord,
+  titre = 'Mes traitements',
+  libelleRetour = 'Retour au tableau de bord',
+}) {
   const { locale, t } = useLangue()
   const [traitements, setTraitements] = useState([])
   const [message, setMessage] = useState('Chargement des traitements…')
@@ -50,7 +58,8 @@ export default function MesTraitements({ token, idPatient, retournerTableauDeBor
 
     async function chargerTraitements() {
       try {
-        const reponse = await fetch(`${urlApi}/schedules`, {
+        const filtrePatient = idPatient ? `?patient_id=${encodeURIComponent(idPatient)}` : ''
+        const reponse = await fetch(`${urlApi}/schedules${filtrePatient}`, {
           headers: {
             Accept: 'application/json',
             Authorization: `Bearer ${token}`,
@@ -86,7 +95,7 @@ export default function MesTraitements({ token, idPatient, retournerTableauDeBor
 
     chargerTraitements()
     return () => controleur.abort()
-  }, [token, formulaireOuvert])
+  }, [token, idPatient, formulaireOuvert])
 
   if (formulaireOuvert) {
     return (
@@ -124,7 +133,7 @@ export default function MesTraitements({ token, idPatient, retournerTableauDeBor
 
   return (
     <main className="accueil">
-      <h1>{t('Mes traitements')}</h1>
+      <h1>{t(titre)}</h1>
 
       <button
         type="button"
@@ -135,7 +144,7 @@ export default function MesTraitements({ token, idPatient, retournerTableauDeBor
       </button>
 
       <button type="button" onClick={retournerTableauDeBord}>
-        {t('Retour au tableau de bord')}
+        {t(libelleRetour)}
       </button>
 
       {messageListe && <p role="status">{t(messageListe)}</p>}

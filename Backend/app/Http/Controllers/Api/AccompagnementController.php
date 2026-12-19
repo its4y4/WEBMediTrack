@@ -10,7 +10,7 @@ use Illuminate\Support\Facades\DB;
 class AccompagnementController extends Controller
 {
     /**
-     * list only the patients assigned to the authenticated tutor or supervisor
+     * List only the patients assigned to the authenticated tutor or supervisor.
      */
     public function index(Request $request): JsonResponse
     {
@@ -138,12 +138,27 @@ class AccompagnementController extends Controller
         $utilisateur = $request->user();
         $role = strtolower((string) $utilisateur->getRawOriginal('role'));
 
+        // What this user may DO for the patient (React shows the buttons accordingly;
+        // Laravel checks again on each action through the Policies)
+        $permissions = [
+            'can_confirm_doses' => false,
+            'can_manage_medications' => false,
+            'can_manage_treatments' => false,
+        ];
+
         if ($role === 'tutor') {
-            $autorise = DB::table('care_relationships')
+            $lien = DB::table('care_relationships')
                 ->where('patient_id', $patientId)
                 ->where('tutor_id', $utilisateur->id)
                 ->where('status', 'active')
-                ->exists();
+                ->first(['can_confirm_doses', 'can_manage_medications', 'can_manage_treatments']);
+
+            $autorise = $lien !== null;
+
+            // Only the 3 permissions offered in the app (can_manage_stock is never sent)
+            foreach (array_keys($permissions) as $permission) {
+                $permissions[$permission] = (bool) ($lien->{$permission} ?? false);
+            }
         } elseif ($role === 'supervisor') {
             $autorise = DB::table('supervisor_assignments')
                 ->where('patient_id', $patientId)
@@ -236,6 +251,7 @@ class AccompagnementController extends Controller
                 'planning' => $planning,
                 'historique' => $historique,
                 'alertes' => $alertes,
+                'permissions' => $permissions,
             ],
         ]);
     }
