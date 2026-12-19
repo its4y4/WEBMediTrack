@@ -12,6 +12,7 @@ import { useLangue } from './langue.js'
 import './TableauDeBord.css'
 import './EspaceAccompagnement.css'
 import { urlApi } from './configApi.js'
+import ClocheNotifications from './ClocheNotifications.jsx'
 
 const titresParRole = {
   tutor: 'Espace tuteur',
@@ -284,6 +285,12 @@ export default function EspaceAccompagnement({
               <SelecteurLangue />
             </div>
 
+            <ClocheNotifications
+              token={token}
+              role={role}
+              ouvrirPatients={() => document.querySelector('.accompagnement-fiche')?.scrollIntoView({ behavior: 'smooth' })}
+            />
+
             <div className="tableau-profil-menu" ref={profilRef}>
               <button
                 type="button"
@@ -366,6 +373,8 @@ export default function EspaceAccompagnement({
           <div className="tableau-langue-entete">
             <SelecteurLangue />
           </div>
+
+          <ClocheNotifications token={token} role="tutor" ouvrirPatients={() => naviguerVers('patients')} />
 
           <div className="tableau-profil-menu" ref={profilRef}>
             <button
@@ -480,11 +489,12 @@ export default function EspaceAccompagnement({
 
         {page === 'notifications' && (
           <section className="tuteur-page-simple">
-            <h1>{t('Notifications')}</h1>
-            <p>{t('Les alertes de vos patients seront regroupées ici.')}</p>
-            <button type="button" onClick={() => naviguerVers('patients')}>
-              {t('Consulter les patients')}
-            </button>
+            <ClocheNotifications
+              token={token}
+              role="tutor"
+              affichage="page"
+              ouvrirPatients={() => naviguerVers('patients')}
+            />
           </section>
         )}
 

@@ -66,6 +66,9 @@ export const textesArabes = {
   'Alertes récentes': 'التنبيهات الأخيرة',
   'Aucune alerte récente.': 'لا توجد تنبيهات حديثة.',
   'Prise oubliée': 'جرعة منسية',
+  'Prise non confirmée': 'جرعة غير مؤكدة',
+  'Confirmer que {nom} a pris {medicament} de {heure} ?': 'هل تؤكد أن {nom} تناول(ت) {medicament} المقررة على الساعة {heure}؟',
+  'Confirmer que {nom} n’a pas pris {medicament} de {heure} ?': 'هل تؤكد أن {nom} لم يتناول(تتناول) {medicament} المقررة على الساعة {heure}؟',
   'Information': 'معلومة',
   'Avertissement': 'تحذير',
   'Critique': 'حرِج',
@@ -142,6 +145,18 @@ export const textesArabes = {
   'Non prise': 'لم تُؤخذ',
   'Oubliée': 'منسية',
   'Sans réponse': 'دون رد',
+  'Notifications ({nombre} non lues)': 'الإشعارات ({nombre} غير مقروءة)',
+  'Tout marquer comme lu': 'تحديد الكل كمقروء',
+  'Marquer comme lu': 'تحديد كمقروء',
+  'Aucune notification.': 'لا توجد إشعارات.',
+  'Chargement…': 'جارٍ التحميل…',
+  'Je l’ai prise': 'تناولتها',
+  'Je ne l’ai pas prise': 'لم أتناولها',
+  'Prise': 'الجرعة',
+  'Confirmer que cette prise a été effectuée ?': 'هل تؤكد أن هذه الجرعة قد أُخذت؟',
+  'Confirmer que cette prise n’a pas été effectuée ?': 'هل تؤكد أن هذه الجرعة لم تُؤخذ؟',
+  'C’est l’heure de votre prise': 'حان موعد جرعتك',
+  'Rappel : prise à confirmer': 'تذكير: جرعة بانتظار التأكيد',
   'Instructions (facultatif)': 'التعليمات (اختياري)',
   'Instructions': 'التعليمات',
   'Ex. : pendant le repas': 'مثال: أثناء الأكل',
@@ -396,5 +411,6 @@ export const textesArabes = {
   'Navigation de pied de page': 'قائمة التنقل السفلية',
   'Connexion': 'تسجيل الدخول',
   'Tous droits réservés.': 'جميع الحقوق محفوظة.'
+
 
 }

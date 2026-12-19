@@ -19,6 +19,13 @@ const statuts = {
 const urlPlanning = `${urlApi}/schedules/today`
 const intervalleActualisation = 30_000
 
+// A dose can still be answered: not answered yet ("pending"),
+// or without answer earlier today ("missed", Laravel accepts an answer the same day)
+const estOuverte = (prise) => prise.status === 'pending' || prise.status === 'missed'
+
+// Its time has passed: it must be "regularised" (confirmed or reported as not taken)
+const aRegulariser = (prise) => Boolean(prise.can_mark_missed) || prise.status === 'missed'
+
 function ActionsPrise({ prise, enCours, enregistrer, t }) {
   return (
     <div className="tableau-actions-prise">
@@ -31,7 +38,7 @@ function ActionsPrise({ prise, enCours, enregistrer, t }) {
         {t('Confirmer la prise')}
       </button>
 
-      {prise.can_mark_missed && (
+      {aRegulariser(prise) && (
         <button type="button" disabled={enCours} onClick={() => enregistrer(prise, 'skipped')}>
           {t('J’ai oublié')}
         </button>
@@ -60,6 +67,19 @@ export default function TableauDeBord({
   const [preferences] = useState(() => lirePreferencesPatient(utilisateur.id))
   const suiviPlanning = useRef(null)
   const lecturePlanning = useRef(null)
+  // Increased when a dose is answered elsewhere (the bell): reloads today's doses right away
+  const [versionPlanning, setVersionPlanning] = useState(0)
+
+  useEffect(() => {
+    function priseRepondueAilleurs() {
+      setVersionPlanning((version) => version + 1)
+      setVersionObservance((version) => version + 1)
+      setVersionStock((version) => version + 1)
+    }
+
+    window.addEventListener('meditrack:dose-answered', priseRepondueAilleurs)
+    return () => window.removeEventListener('meditrack:dose-answered', priseRepondueAilleurs)
+  }, [])
 
   useEffect(() => {
     const minuterie = window.setInterval(() => {
@@ -150,7 +170,7 @@ export default function TableauDeBord({
       controleur.abort()
       window.clearTimeout(minuteur)
     }
-  }, [token, confirmationEnCours])
+  }, [token, confirmationEnCours, versionPlanning])
 
   async function enregistrerPrise(prise, statut) {
     if (confirmationEnCours) return
@@ -217,9 +237,9 @@ export default function TableauDeBord({
 
   const prisesDuJour = prises ?? []
   const prisesConfirmees = prisesDuJour.filter((prise) => prise.status === 'taken')
-  const prisesRestantes = prisesDuJour.filter((prise) => prise.status === 'pending')
-  const prisesDues = prisesRestantes.filter((prise) => prise.can_mark_missed)
-  const prochainePrise = prisesRestantes.find((prise) => !prise.can_mark_missed)
+  const prisesRestantes = prisesDuJour.filter(estOuverte)
+  const prisesDues = prisesRestantes.filter(aRegulariser)
+  const prochainePrise = prisesRestantes.find((prise) => !aRegulariser(prise))
   const priseEnAvant = modeSimplifie ? null : prisesDues[0] ?? prochainePrise
   const message = messageEnregistrement || messageChargement
 
@@ -279,15 +299,15 @@ export default function TableauDeBord({
         {priseEnAvant && (
           <section
             className="tableau-carte tableau-prise-en-avant"
-            data-a-regulariser={Boolean(priseEnAvant.can_mark_missed)}
+            data-a-regulariser={aRegulariser(priseEnAvant)}
             aria-labelledby="titre-prise-en-avant"
           >
             <div className="tableau-ligne-prise">
               <p className="tableau-prochaine">
-                {t(priseEnAvant.can_mark_missed ? 'Prise à régulariser' : 'Prochaine prise prévue')}
+                {t(aRegulariser(priseEnAvant) ? 'Prise à régulariser' : 'Prochaine prise prévue')}
               </p>
-              <span className="tableau-statut" data-statut={priseEnAvant.can_mark_missed ? 'due' : 'pending'}>
-                {t(priseEnAvant.can_mark_missed ? 'À confirmer' : 'À venir')}
+              <span className="tableau-statut" data-statut={aRegulariser(priseEnAvant) ? 'due' : 'pending'}>
+                {t(aRegulariser(priseEnAvant) ? 'À confirmer' : 'À venir')}
               </span>
             </div>
             <div className="tableau-prise-en-avant-detail">
@@ -373,7 +393,7 @@ export default function TableauDeBord({
                       </span>
                     </div>
 
-                    {prise.status === 'pending' && prise.id !== priseEnAvant?.id && (
+                    {estOuverte(prise) && prise.id !== priseEnAvant?.id && (
                       <ActionsPrise
                         prise={prise}
                         enCours={confirmationEnCours}

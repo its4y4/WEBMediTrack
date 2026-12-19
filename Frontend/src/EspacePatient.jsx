@@ -10,6 +10,7 @@ import {
 import { SelecteurLangue } from './LangueMediTrack.jsx'
 import { useLangue } from './langue.js'
 import './TableauDeBord.css'
+import ClocheNotifications from './ClocheNotifications.jsx'
 
 export default function EspacePatient({
   utilisateur,
@@ -145,6 +146,8 @@ export default function EspacePatient({
           <div className="tableau-langue-entete">
             <SelecteurLangue />
           </div>
+
+          <ClocheNotifications token={token} role="patient" />
 
           {/* PROFILE MENU */}
           <div className="tableau-profil-menu" ref={profilRef}>
