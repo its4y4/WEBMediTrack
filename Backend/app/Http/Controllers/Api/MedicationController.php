@@ -7,6 +7,7 @@ use App\Http\Resources\MedicationResource;
 use App\Models\Medication;
 use App\Models\StockMovement;
 use App\Models\User;
+use App\Notifications\PatientDataChangedNotification;
 use App\Services\ActivityLogger;
 use App\Services\AlertService;
 use App\Services\StockService;
@@ -84,6 +85,9 @@ class MedicationController extends Controller
             ['initial_stock' => $initialStock]
         );
 
+        // A tutor added it: the patient is told (bell with details, generic push)
+        PatientDataChangedNotification::sendIfByOther($author, $patient->id, 'medication.created', $medication->name . ' ' . ($medication->dosage ?? ''));
+
         return (new MedicationResource($medication->refresh()))
             ->response()
             ->setStatusCode(201);
@@ -141,6 +145,8 @@ class MedicationController extends Controller
             ['before' => $avant, 'after' => $data]
         );
 
+        PatientDataChangedNotification::sendIfByOther($request->user(), $medication->patient_id, 'medication.updated', $medication->name . ' ' . ($medication->dosage ?? ''));
+
         return new MedicationResource($medication);
     }
 
@@ -165,6 +171,8 @@ class MedicationController extends Controller
             $medication,
             'Médicament retiré : ' . $medication->name
         );
+
+        PatientDataChangedNotification::sendIfByOther($request->user(), $medication->patient_id, 'medication.deactivated', $medication->name . ' ' . ($medication->dosage ?? ''));
 
         return new MedicationResource($medication);
     }

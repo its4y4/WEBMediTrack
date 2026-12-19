@@ -57,6 +57,7 @@ export default function AjouterTraitement({ token, idPatient, retournerListe }) 
     const donnees = {
       ...Object.fromEntries(formulaire),
       intake_times: formulaire.getAll('intake_times'),
+      ...(idPatient ? { patient_id: idPatient } : {}), // whose treatment (the patient, or a tutor for them)
     }
 
     setMessage('')
@@ -90,6 +91,8 @@ export default function AjouterTraitement({ token, idPatient, retournerListe }) 
   return (
     <main className="accueil">
       <h1>{t('Ajouter un traitement')}</h1>
+
+      <p>{t('Saisissez le traitement tel qu’il figure sur l’ordonnance. MediTrack ne remplace pas l’avis d’un professionnel de santé.')}</p>
 
       {message && <p role="status">{t(message)}</p>}
 

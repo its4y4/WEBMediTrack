@@ -56,12 +56,13 @@ class MediTrackDemoSeeder extends Seeder
         ]);
 
         // ---------------------------------------------------------- 2. Links
-        // Fatima invited Ahmed and he accepted: he can confirm her doses
+        // Fatima invited Ahmed and he accepted: he can confirm her doses and enter her treatments
         // (can_manage_stock stays false: this permission is not offered in the app yet)
         $link = CareRelationship::create([
             'patient_id' => $fatima->id,
             'tutor_id' => $ahmed->id,
             'can_confirm_doses' => true,
+            'can_manage_treatments' => true,
         ]);
         $link->status = CareRelationship::STATUS_ACTIVE;
         $link->authorized_at = now()->subDays(10);

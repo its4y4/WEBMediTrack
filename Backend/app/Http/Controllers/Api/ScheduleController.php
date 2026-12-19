@@ -5,28 +5,32 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use Carbon\Carbon;
 use App\Models\TreatmentSchedule;
+use App\Models\User;
+use App\Notifications\PatientDataChangedNotification;
 use App\Services\ActivityLogger;
 use App\Services\DoseGenerator;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
 
 class ScheduleController extends Controller
 {
     public function store(Request $request): JsonResponse
 {
-    $patient = $request->user();
-    $role = strtolower((string) $patient->getRawOriginal('role'));
-    abort_unless($role === 'patient', 403, 'Cette action est réservée aux patients.');
+    $acteur = $request->user(); // the patient, or a tutor with can_manage_treatments
 
     $donnees = $request->validate([
+        'patient_id' => ['sometimes', 'integer'], // sent by the tutor screens; absent = myself
         'medication_id' => ['required', 'integer'],
         'start_date' => ['required', 'date_format:Y-m-d'],
         'end_date' => ['nullable', 'date_format:Y-m-d', 'after_or_equal:start_date'],
         ...$this->reglesPrises(),
     ]);
 
-    $id = DB::transaction(function () use ($donnees, $patient) {
+    $patient = $this->patientCible($request);
+
+    [$id, $sujet] = DB::transaction(function () use ($donnees, $patient, $acteur) {
         $medicament = DB::table('medications')
             ->where('id', $donnees['medication_id'])
             ->where('patient_id', $patient->id)
@@ -44,7 +48,7 @@ class ScheduleController extends Controller
 
         $traitementId = DB::table('treatment_schedules')->insertGetId([
             'medication_id' => $medicament->id,
-            'created_by' => $patient->id,
+            'created_by' => $acteur->id,
             'start_date' => $donnees['start_date'],
             'end_date' => $fin,
             'interval_days' => $donnees['interval_days'],
@@ -58,7 +62,7 @@ class ScheduleController extends Controller
         $this->enregistrerHoraires($traitementId, $donnees['intake_times']);
 
         ActivityLogger::log(
-            $patient,
+            $acteur,
             $patient->id,
             'treatment.created',
             TreatmentSchedule::find($traitementId),
@@ -72,8 +76,10 @@ class ScheduleController extends Controller
             ]
         );
 
-        return $traitementId;
+        return [$traitementId, $medicament->name . ' ' . ($medicament->dosage ?? '')];
     });
+
+    PatientDataChangedNotification::sendIfByOther($acteur, $patient->id, 'treatment.created', $sujet);
 
     return response()->json(['id' => $id], 201);
 }
@@ -276,15 +282,8 @@ public function week(Request $request): JsonResponse
 
     public function index(Request $request): JsonResponse
 {
-    $patient = $request->user();
-
-    $role = strtolower((string) $patient->getRawOriginal('role'));
-
-    abort_unless(
-        $role === 'patient',
-        403,
-        'Cette action est réservée aux patients.'
-    );
+    // ?patient_id= sent by the tutor screens; absent = myself
+    $patient = $this->patientCible($request);
 
     $traitements = DB::table('treatment_schedules')
         ->join('medications', 'medications.id', '=', 'treatment_schedules.medication_id')
@@ -320,21 +319,23 @@ public function week(Request $request): JsonResponse
 }
     public function updateEndDate(Request $request, int $id)
 {
-    $utilisateur = $request->user();
-    abort_unless(strtolower((string) $utilisateur->getRawOriginal('role')) === 'patient', 403);
+    $utilisateur = $request->user(); // the patient, or a tutor with can_manage_treatments
+    $patient = $this->patientDuTraitement($id);
 
     $donnees = $request->validate([
         'end_date' => ['present', 'nullable', 'date_format:Y-m-d'],
     ]);
 
-    return DB::transaction(function () use ($utilisateur, $id, $donnees) {
+    $sujet = null;
+
+    $reponse = DB::transaction(function () use ($utilisateur, $patient, $id, $donnees, &$sujet) {
         $traitement = DB::table('treatment_schedules as s')
             ->join('medications as m', 'm.id', '=', 's.medication_id')
             ->where('s.id', $id)
-            ->where('m.patient_id', $utilisateur->id)
+            ->where('m.patient_id', $patient->id)
             ->where('s.status', 'active')
             ->where('m.status', 'active')
-            ->select('s.id', 's.start_date')
+            ->select('s.id', 's.start_date', 'm.name', 'm.dosage')
             ->lockForUpdate()
             ->first();
 
@@ -358,9 +359,11 @@ public function week(Request $request): JsonResponse
                 'updated_at' => now(),
             ]);
 
+        $sujet = $traitement->name . ' ' . ($traitement->dosage ?? '');
+
         ActivityLogger::log(
             $utilisateur,
-            $utilisateur->id,
+            $patient->id,
             'treatment.end_date_changed',
             TreatmentSchedule::find($traitement->id),
             'Date de fin du traitement : ' . ($dateFin ?? 'aucune (traitement en cours)'),
@@ -374,21 +377,29 @@ public function week(Request $request): JsonResponse
             ],
         ]);
     }, 3);
+
+    if ($sujet !== null) {
+        PatientDataChangedNotification::sendIfByOther($utilisateur, $patient->id, 'treatment.end_date_changed', $sujet);
+    }
+
+    return $reponse;
 }
     public function update(Request $request, int $id): JsonResponse
     {
-        $utilisateur = $request->user();
-        abort_unless(strtolower((string) $utilisateur->getRawOriginal('role')) === 'patient', 403);
+        $utilisateur = $request->user(); // the patient, or a tutor with can_manage_treatments
+        $patient = $this->patientDuTraitement($id);
 
         $donnees = $request->validate($this->reglesPrises());
 
-        return DB::transaction(function () use ($utilisateur, $id, $donnees) {
+        $sujet = null;
+
+        $reponse = DB::transaction(function () use ($utilisateur, $patient, $id, $donnees, &$sujet) {
             $planification = DB::table('treatment_schedules as s')
                 ->join('medications as m', 'm.id', '=', 's.medication_id')
                 ->where('s.id', $id)
-                ->where('m.patient_id', $utilisateur->id)
+                ->where('m.patient_id', $patient->id)
                 ->where('m.status', 'active')
-                ->select('s.id', 's.start_date', 's.status')
+                ->select('s.id', 's.start_date', 's.status', 'm.name', 'm.dosage')
                 ->lockForUpdate()
                 ->first();
 
@@ -437,9 +448,11 @@ public function week(Request $request): JsonResponse
                 ->delete();
             $this->enregistrerHoraires($planification->id, $horaires);
 
+            $sujet = $planification->name . ' ' . ($planification->dosage ?? '');
+
             ActivityLogger::log(
                 $utilisateur,
-                $utilisateur->id,
+                $patient->id,
                 'treatment.updated',
                 TreatmentSchedule::find($planification->id),
                 'Planification modifiée',
@@ -455,19 +468,27 @@ public function week(Request $request): JsonResponse
                 ],
             ]);
         }, 3);
+
+        if ($sujet !== null) {
+            PatientDataChangedNotification::sendIfByOther($utilisateur, $patient->id, 'treatment.updated', $sujet);
+        }
+
+        return $reponse;
     }
 
     public function cancelUpcoming(Request $request, int $id)
 {
-    $utilisateur = $request->user();
-    abort_unless(strtolower((string) $utilisateur->getRawOriginal('role')) === 'patient', 403);
+    $utilisateur = $request->user(); // the patient, or a tutor with can_manage_treatments
+    $patient = $this->patientDuTraitement($id);
 
-    return DB::transaction(function () use ($utilisateur, $id) {
+    $sujet = null;
+
+    $reponse = DB::transaction(function () use ($utilisateur, $patient, $id, &$sujet) {
         $planification = DB::table('treatment_schedules as s')
             ->join('medications as m', 'm.id', '=', 's.medication_id')
             ->where('s.id', $id)
-            ->where('m.patient_id', $utilisateur->id)
-            ->select('s.id', 's.start_date', 's.status')
+            ->where('m.patient_id', $patient->id)
+            ->select('s.id', 's.start_date', 's.status', 'm.name', 'm.dosage')
             ->lockForUpdate()
             ->first();
 
@@ -495,9 +516,11 @@ public function week(Request $request): JsonResponse
             ], 409);
         }
 
+        $sujet = $planification->name . ' ' . ($planification->dosage ?? '');
+
         ActivityLogger::log(
             $utilisateur,
-            $utilisateur->id,
+            $patient->id,
             'treatment.cancelled',
             null,
             'Planification future annulée (aucune prise enregistrée)',
@@ -510,7 +533,53 @@ public function week(Request $request): JsonResponse
 
         return response()->noContent();
     }, 3);
+
+    if ($sujet !== null) {
+        PatientDataChangedNotification::sendIfByOther($utilisateur, $patient->id, 'treatment.cancelled', $sujet);
+    }
+
+    return $reponse;
 }
+
+    /**
+     * The patient whose treatments are listed or created (feature B, B7).
+     * No patient_id = the logged-in user. Rules: TreatmentSchedulePolicy (404 / 403).
+     */
+    private function patientCible(Request $request): User
+    {
+        $acteur = $request->user();
+        $patientId = $request->input('patient_id');
+
+        if ($patientId === null) {
+            $patient = $acteur;
+        } else {
+            abort_unless(filter_var($patientId, FILTER_VALIDATE_INT) !== false, 422, 'Patient invalide.');
+            $patient = User::find((int) $patientId);
+            abort_if($patient === null, 404, 'Patient introuvable.');
+        }
+
+        Gate::forUser($acteur)->authorize('manage', [TreatmentSchedule::class, $patient]);
+
+        return $patient;
+    }
+
+    /**
+     * The patient who owns an existing treatment, after the same permission check.
+     */
+    private function patientDuTraitement(int $id): User
+    {
+        $patientId = DB::table('treatment_schedules as s')
+            ->join('medications as m', 'm.id', '=', 's.medication_id')
+            ->where('s.id', $id)
+            ->value('m.patient_id');
+
+        abort_if($patientId === null, 404, 'Planification introuvable.');
+
+        $patient = User::findOrFail($patientId);
+        Gate::authorize('manage', [TreatmentSchedule::class, $patient]);
+
+        return $patient;
+    }
 
     private function reglesPrises(): array
     {
