@@ -410,7 +410,16 @@ export const textesArabes = {
   'Un suivi plus simple, au quotidien.': 'متابعة أسهل كل يوم.',
   'Navigation de pied de page': 'قائمة التنقل السفلية',
   'Connexion': 'تسجيل الدخول',
-  'Tous droits réservés.': 'جميع الحقوق محفوظة.'
+  'Tous droits réservés.': 'جميع الحقوق محفوظة.',
+
+  // NOTIFICATIONS DU NAVIGATEUR (Web Push)
+  'Activer les notifications': 'تفعيل الإشعارات',
+  'Désactiver les notifications du navigateur': 'إيقاف إشعارات المتصفح',
+  'Notifications activées sur ce navigateur.': 'تم تفعيل الإشعارات على هذا المتصفح.',
+  'Notifications désactivées sur ce navigateur.': 'تم إيقاف الإشعارات على هذا المتصفح.',
+  'Activation impossible. Réessayez.': 'تعذّر التفعيل. حاول مجددًا.',
+  'Votre navigateur ne permet pas les notifications.': 'متصفحك لا يدعم الإشعارات.',
+  'Les notifications sont bloquées pour MediTrack. Autorisez-les dans les paramètres du navigateur (icône à gauche de l’adresse).': 'الإشعارات محظورة على MediTrack. اسمح بها من إعدادات المتصفح (الرمز الموجود بجانب العنوان).',
 
 
 }

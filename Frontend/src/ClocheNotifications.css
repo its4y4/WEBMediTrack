@@ -1,4 +1,3 @@
-/* ===== Notifications: bell in the header + list (also used as a full page) ===== */
 
 .notifications-cloche {
   position: relative;
@@ -164,4 +163,33 @@
 
 .notifications-page {
   max-width: 760px;
+}
+
+/* "Activer les notifications" (browser notifications, Step 3) */
+.notifications-push {
+  margin: 0 0 12px;
+  padding: 10px 12px;
+  border: 1px dashed var(--meditrack-bordure, #dce8d9);
+  border-radius: 12px;
+}
+
+.notifications-push button {
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--meditrack-primaire, #52745b);
+  border-radius: 10px;
+  background: var(--meditrack-surface, #fff);
+  color: var(--meditrack-primaire, #52745b);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.notifications-push button:disabled {
+  opacity: .6;
+  cursor: wait;
+}
+
+.notifications-push p {
+  margin: 6px 0 0;
+  font-size: .9rem;
 }

@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useLangue } from './langue.js'
 import { urlApi } from './configApi.js'
+import BoutonNotificationsPush from './BoutonNotificationsPush.jsx'
+import { lireEtatPush } from './notificationsPush.js'
 import './ClocheNotifications.css'
 
 /*
@@ -79,6 +81,31 @@ export default function ClocheNotifications({ token, role, affichage = 'cloche',
       window.clearInterval(minuterie)
     }
   }, [appeler, version])
+
+  // As soon as the space opens (the bell is in every header): if this browser still
+  // receives the notifications of ANOTHER user, stop them (see lireEtatPush)
+  useEffect(() => {
+    lireEtatPush(token).catch(() => {})
+  }, [token])
+
+  // Messages from the service worker (public/sw.js): a push arrived, or a dose was
+  // answered from a push button -> reload the list (and today's doses) right away
+  useEffect(() => {
+    if (!('serviceWorker' in navigator)) return
+
+    function surMessage(event) {
+      const type = event.data?.type
+      if (type !== 'meditrack:push-received' && type !== 'meditrack:dose-answered') return
+
+      if (type === 'meditrack:dose-answered') {
+        window.dispatchEvent(new Event('meditrack:dose-answered'))
+      }
+      setVersion((valeur) => valeur + 1)
+    }
+
+    navigator.serviceWorker.addEventListener('message', surMessage)
+    return () => navigator.serviceWorker.removeEventListener('message', surMessage)
+  }, [])
 
   // Bell mode: close with Escape or a click outside
   useEffect(() => {
@@ -180,6 +207,8 @@ export default function ClocheNotifications({ token, role, affichage = 'cloche',
           </button>
         )}
       </div>
+
+      <BoutonNotificationsPush token={token} />
 
       {message && <p className="notifications-message" role="status">{t(message)}</p>}
 

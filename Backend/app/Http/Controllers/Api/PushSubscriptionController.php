@@ -9,7 +9,7 @@ use NotificationChannels\WebPush\PushSubscription;
 
 /**
  * Saves or removes the "push mailbox" of the current browser
- * for the logged-in user
+ * for the logged-in user (Web Push, Step 3).
  *
  * A user can have several subscriptions (one per browser).
  * The encryption keys are never sent back in responses.
@@ -37,6 +37,20 @@ class PushSubscriptionController extends Controller
         );
 
         return response()->json(['message' => 'Notifications activées sur ce navigateur.'], 201);
+    }
+
+    // POST /api/push-subscriptions/check   (body: { "endpoint": "..." })
+    // Does THIS browser's subscription belong to the logged-in user?
+    // Only answers yes/no about the user's own subscriptions: nothing about other users.
+    public function check(Request $request): JsonResponse
+    {
+        $data = $request->validate([
+            'endpoint' => ['required', 'string', 'max:' . PushSubscription::ENDPOINT_MAX_LENGTH],
+        ]);
+
+        return response()->json([
+            'active' => $request->user()->pushSubscriptions()->where('endpoint', $data['endpoint'])->exists(),
+        ]);
     }
 
     // DELETE /api/push-subscriptions   (body: { "endpoint": "..." })
