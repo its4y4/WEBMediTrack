@@ -180,10 +180,6 @@ function MediTrack() {
       ouvrirHistorique: () => ouvrirPage('historique'),
       ouvrirAccompagnants: () => ouvrirPage('accompagnants'),
       ouvrirProfil: () => ouvrirPage('profil'),
-      ouvrirNotifications: (event) => {
-        event.preventDefault()
-        ouvrirPage('notifications')
-      },
       deconnexionReussie: fermerSession,
     }
 
@@ -215,7 +211,6 @@ function MediTrack() {
       <TableauDeBord
         {...espace}
         modeSimplifie={page === 'tableauSimplifie'}
-        ouvrirSurNotifications={page === 'notifications'}
       />
     )
   }

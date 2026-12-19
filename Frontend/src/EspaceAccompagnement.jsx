@@ -23,7 +23,6 @@ const titresParRole = {
 const navigationTuteur = [
   { id: 'accueil', titre: 'Accueil', icone: '⌂' },
   { id: 'patients', titre: 'Mes patients', icone: '♧' },
-  { id: 'notifications', titre: 'Notifications', icone: '♢' },
   { id: 'profil', titre: 'Mon profil', icone: '○' },
 ]
 
@@ -490,17 +489,6 @@ export default function EspaceAccompagnement({
               changement={() => setVersionPatients((version) => version + 1)}
             />
             <SuiviPatients key={versionPatients} token={token} role="tutor" />
-          </section>
-        )}
-
-        {page === 'notifications' && (
-          <section className="tuteur-page-simple">
-            <ClocheNotifications
-              token={token}
-              role="tutor"
-              affichage="page"
-              ouvrirPatients={() => naviguerVers('patients')}
-            />
           </section>
         )}
 
