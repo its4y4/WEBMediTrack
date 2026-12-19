@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use Carbon\Carbon;
 use App\Models\TreatmentSchedule;
 use App\Services\ActivityLogger;
+use App\Services\DoseGenerator;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -76,58 +77,18 @@ class ScheduleController extends Controller
 
     return response()->json(['id' => $id], 201);
 }
-    public function generateToday(Request $request): JsonResponse
-{
-    $patient = $request->user();
-    $role = strtolower((string) $patient->getRawOriginal('role'));
-    abort_unless($role === 'patient', 403, 'Cette action est réservée aux patients.');
+    public function generateToday(Request $request, DoseGenerator $generator): JsonResponse
+    {
+        $patient = $request->user();
+        $role = strtolower((string) $patient->getRawOriginal('role'));
+        abort_unless($role === 'patient', 403, 'Cette action est réservée aux patients.');
 
-    $maintenant = now();
-    $date = $maintenant->toDateString();
+        // Same code as the reminder engine (App\Services\DoseGenerator)
+        $generator->generateForDate(now(), $patient->id);
 
-    DB::transaction(function () use ($patient, $maintenant, $date) {
-        $horaires = DB::table('treatment_schedules')
-            ->join('medications', 'medications.id', '=', 'treatment_schedules.medication_id')
-            ->join('schedule_times', 'schedule_times.treatment_schedule_id', '=', 'treatment_schedules.id')
-            ->where('medications.patient_id', $patient->id)
-            ->where('medications.status', 'active')
-            ->where('treatment_schedules.status', 'active')
-            ->where('treatment_schedules.start_date', '<=', $date)
-            ->where(function ($requete) use ($date) {
-                $requete->whereNull('treatment_schedules.end_date')
-                    ->orWhere('treatment_schedules.end_date', '>=', $date);
-            })
-            ->whereRaw(
-                'MOD(DATEDIFF(?, treatment_schedules.start_date), treatment_schedules.interval_days) = 0',
-                [$date]
-            )
-            ->lockForUpdate()
-            ->get([
-                'treatment_schedules.id as treatment_schedule_id',
-                'treatment_schedules.quantity_per_dose',
-                'schedule_times.intake_time',
-            ]);
+        return $this->today($request, now()->toDateString());
+    }
 
-        $prises = [];
-
-        foreach ($horaires as $horaire) {
-            $prises[] = [
-                'treatment_schedule_id' => $horaire->treatment_schedule_id,
-                'scheduled_at' => $date . ' ' . $horaire->intake_time,
-                'planned_quantity' => $horaire->quantity_per_dose,
-                'status' => 'pending',
-                'created_at' => $maintenant,
-                'updated_at' => $maintenant,
-            ];
-        }
-
-        if ($prises !== []) {
-            DB::table('dose_records')->insertOrIgnore($prises);
-        }
-    }, 3);
-
-    return $this->today($request, $date);
-}
     public function today(Request $request, ?string $date = null): JsonResponse
     {
         $patient = $request->user();

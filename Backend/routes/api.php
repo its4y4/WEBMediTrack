@@ -6,6 +6,7 @@ use App\Http\Controllers\Api\MedicationController;
 use App\Http\Controllers\Api\ScheduleController;
 use App\Http\Controllers\Api\AccompagnementController;
 use App\Http\Controllers\Api\AlertController;
+use App\Http\Controllers\Api\NotificationController;
 use App\Http\Controllers\Api\StockController;
 use Illuminate\Support\Facades\Route;
 
@@ -62,5 +63,10 @@ Route::middleware('auth:sanctum')->group(function () {
 
     // Alerts: review by the assigned supervisor (AlertPolicy)
     Route::patch('/alerts/{alert}/review', [AlertController::class, 'review']);
+
+    // In-app notifications (the bell): each user only sees their own
+    Route::get('/notifications', [NotificationController::class, 'index']);
+    Route::patch('/notifications/read-all', [NotificationController::class, 'markAllRead']); // before {id}
+    Route::patch('/notifications/{id}/read', [NotificationController::class, 'markRead']);
 
 });
