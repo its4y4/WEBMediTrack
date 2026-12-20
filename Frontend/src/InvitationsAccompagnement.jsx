@@ -30,7 +30,8 @@ function ListeAutorisations({ permissions }) {
  * "changement" tells the parent to reload the patient list after an action.
  * The permissions are chosen by the patient only: here they are read-only.
  */
-export default function InvitationsAccompagnement({ token, changement }) {
+// afficherGestion=false: the home page shows permissions and "stop" inside each patient card instead
+export default function InvitationsAccompagnement({ token, changement, afficherGestion = true }) {
   const { t } = useLangue()
   const [liens, setLiens] = useState(null)
   const [erreur, setErreur] = useState('')
@@ -115,7 +116,7 @@ export default function InvitationsAccompagnement({ token, changement }) {
         </section>
       )}
 
-      {actifs.length > 0 && (
+      {afficherGestion && actifs.length > 0 && (
         <details className="tableau-carte accompagnants-gestion">
           <summary>{t('Mes accompagnements et autorisations')}</summary>
 

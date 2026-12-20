@@ -17,10 +17,10 @@
 .accompagnement-fiche {
   min-width: 0;
   padding: 1.25rem;
-  border: 1px solid #DCE8D9;
+  border: 1px solid var(--mt-line);
   border-radius: 18px;
   background: #FFFFFF;
-  box-shadow: 0 4px 16px rgba(52, 75, 60, 0.06);
+  box-shadow: 0 4px 16px rgba(69, 43, 48, 0.06);
 }
 
 .accompagnement-fiche {
@@ -35,7 +35,7 @@
 .accompagnement-grille h2,
 .accompagnement-grille h3 {
   margin: 0 0 1rem;
-  color: #344B3C;
+  color: var(--mt-ink);
   font-weight: 700;
   letter-spacing: -0.02em;
 }
@@ -66,8 +66,8 @@
   padding: 0.75rem 0.9rem;
   border: 1px solid transparent;
   border-radius: 12px;
-  background: #F7F8F1;
-  color: #344B3C;
+  background: var(--mt-bg);
+  color: var(--mt-ink);
   text-align: start;
   font: inherit;
   cursor: pointer;
@@ -78,19 +78,19 @@
 }
 
 .accompagnement-patients button:hover {
-  border-color: #A9C5AE;
-  background: #DCE8D9;
+  border-color: var(--mt-sage);
+  background: var(--mt-line);
 }
 
 .accompagnement-patients button[aria-pressed='true'] {
-  border-color: #52745B;
-  background: #DCE8D9;
-  color: #344B3C;
+  border-color: var(--mt-primary);
+  background: var(--mt-line);
+  color: var(--mt-ink);
   font-weight: 700;
 }
 
 .accompagnement-patients button:focus-visible {
-  outline: 3px solid #789982;
+  outline: 3px solid var(--mt-muted);
   outline-offset: 3px;
 }
 
@@ -99,10 +99,10 @@
 .accompagnement-fiche > h2 {
   margin: 0;
   padding: 1.1rem 1.25rem;
-  border: 1px solid #DCE8D9;
+  border: 1px solid var(--mt-line);
   border-radius: 16px;
-  background: #DCE8D9;
-  color: #344B3C;
+  background: var(--mt-line);
+  color: var(--mt-ink);
   font-size: 1.35rem;
 }
 
@@ -122,7 +122,7 @@
 
 .accompagnement-groupes > li + li,
 .accompagnement-elements > li + li {
-  border-block-start: 1px solid #DCE8D9;
+  border-block-start: 1px solid var(--mt-line);
 }
 
 .accompagnement-medicament {
@@ -134,15 +134,15 @@
 }
 
 .accompagnement-medicament strong {
-  color: #344B3C;
+  color: var(--mt-ink);
   font-size: 0.98rem;
 }
 
 .accompagnement-medicament span {
   padding: 0.2rem 0.55rem;
   border-radius: 20px;
-  background: #F7F8F1;
-  color: #52745B;
+  background: var(--mt-bg);
+  color: var(--mt-primary);
   font-size: 0.8rem;
   font-weight: 600;
 }
@@ -161,10 +161,10 @@
   gap: 0.6rem;
   min-height: 42px;
   padding: 0.45rem 0.75rem;
-  border-inline-start: 3px solid #A9C5AE;
+  border-inline-start: 3px solid var(--mt-sage);
   border-radius: 0 10px 10px 0;
-  background: #F7F8F1;
-  color: #344B3C;
+  background: var(--mt-bg);
+  color: var(--mt-ink);
 }
 
 /* History and alerts */
@@ -176,7 +176,7 @@
   justify-content: space-between;
   gap: 0.65rem 1rem;
   padding-block: 0.8rem;
-  color: #344B3C;
+  color: var(--mt-ink);
 }
 
 .accompagnement-elements li strong {
@@ -188,7 +188,7 @@
   flex-wrap: wrap;
   gap: 0.3rem 0.6rem;
   margin-top: 0.25rem;
-  color: #789982;
+  color: var(--mt-muted);
   font-size: 0.85rem;
 }
 
@@ -200,25 +200,25 @@
   justify-content: center;
   min-height: 27px;
   padding: 0.25rem 0.65rem;
-  border: 1px solid #DCE8D9;
+  border: 1px solid var(--mt-line);
   border-radius: 20px;
   background: #FFFFFF;
-  color: #52745B;
+  color: var(--mt-primary);
   font-size: 0.78rem;
   font-weight: 700;
   white-space: nowrap;
 }
 
 .tableau-statut[data-statut='taken'] {
-  border-color: #A9C5AE;
-  background: #DCE8D9;
-  color: #344B3C;
+  border-color: var(--mt-sage);
+  background: var(--mt-line);
+  color: var(--mt-ink);
 }
 
 .tableau-statut[data-statut='missed'] {
-  border-color: #DCE8D9;
-  background: #F7F8F1;
-  color: #344B3C;
+  border-color: var(--mt-line);
+  background: var(--mt-bg);
+  color: var(--mt-ink);
 }
 
 /* Alert severity */
@@ -228,15 +228,15 @@
 }
 
 .accompagnement-gravite[data-gravite='info'] {
-  color: #52745B;
+  color: var(--mt-primary);
 }
 
 .accompagnement-gravite[data-gravite='warning'] {
-  color: #52745B;
+  color: var(--mt-primary);
 }
 
 .accompagnement-gravite[data-gravite='critical'] {
-  color: #344B3C;
+  color: var(--mt-ink);
 }
 
 /* Responsive */
@@ -274,10 +274,10 @@
   gap: 0.7rem;
   margin: -1.25rem -1.25rem 1.15rem;
   padding: 1rem 1.25rem;
-  border-bottom: 1px solid #DCE8D9;
+  border-bottom: 1px solid var(--mt-line);
   border-radius: 18px 18px 0 0;
-  background: #DCE8D9;
-  color: #344B3C;
+  background: var(--mt-line);
+  color: var(--mt-ink);
   font-size: 1.05rem;
   font-weight: 750;
   letter-spacing: -0.02em;
@@ -290,7 +290,7 @@
   height: 1.35rem;
   flex: 0 0 4px;
   border-radius: 5px;
-  background: #52745B;
+  background: var(--mt-primary);
 }
 
 .accompagnement-fiche .tableau-carte {
@@ -320,37 +320,37 @@
 
 /* Confirmée — green */
 .tableau-statut[data-statut='taken'] {
-  border-color: #A9C5AE;
-  background: #DCE8D9;
-  color: #344B3C;
+  border-color: var(--mt-sage);
+  background: var(--mt-line);
+  color: var(--mt-ink);
 }
 
 /* Oubliée — red */
 .tableau-statut[data-statut='missed'] {
-  border-color: #E4B5B5;
-  background: #FBEAEA;
-  color: #A32626;
+  border-color: #E8C4BE;
+  background: var(--mt-danger-soft);
+  color: var(--mt-danger);
 }
 
 /* Confirmée en retard — orange */
 .tableau-statut[data-statut='late'] {
-  border-color: #E8C28D;
-  background: #FFF0D9;
-  color: #854800;
+  border-color: #EBCF9A;
+  background: var(--mt-warning-soft);
+  color: var(--mt-warning);
 }
 
 /* Non prise — neutral */
 .tableau-statut[data-statut='skipped'] {
-  border-color: #DCE8D9;
-  background: #F7F8F1;
-  color: #52745B;
+  border-color: var(--mt-line);
+  background: var(--mt-bg);
+  color: var(--mt-primary);
 }
 
 /* À confirmer — neutral */
 .tableau-statut[data-statut='pending'] {
-  border-color: #DCE8D9;
+  border-color: var(--mt-line);
   background: #FFFFFF;
-  color: #52745B;
+  color: var(--mt-primary);
 }
 
 /* Mobile spacing */
@@ -373,7 +373,7 @@
 }
 
 .accompagnement-actions-alerte button,
-.accompagnement-actions-prise button {
+.accompagnement-actions-prise button:not(.mt-btn) {
   min-height: 44px;
   padding: 8px 14px;
   font: inherit;
@@ -402,5 +402,13 @@
   margin: 0 0 0.75rem;
   padding: 0.6rem 0.8rem;
   border-radius: 8px;
-  background: var(--tableau-bleu-clair, #eaf1ff);
+  background: var(--tableau-bleu-clair, var(--mt-info-soft));
+}
+
+/* Upcoming dose: tells WHEN the buttons will appear */
+.mt-app .accompagnement-attente {
+  width: 100%;
+  margin: 4px 0 0;
+  color: var(--mt-muted);
+  font-size: var(--mt-text-sm);
 }

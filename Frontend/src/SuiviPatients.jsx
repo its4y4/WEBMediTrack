@@ -1,18 +1,12 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useLangue } from './langue.js'
 import { priseConfirmeeEnRetard } from './retardPrise.js'
+import { estRepondable, etatPrise, horlogeServeur, libellesEtat } from './etatPrise.js'
 import './SuiviPatients.css'
 import { urlApi } from './configApi.js'
 import GestionPatientTuteur from './GestionPatientTuteur.jsx'
 
 const urlPatients = `${urlApi}/accompagnement/patients`
-
-const statutsPrise = {
-  pending: 'À confirmer',
-  taken: 'Confirmée',
-  missed: 'Sans réponse',
-  skipped: 'Non prise',
-}
 
 const typesAlerte = {
   missed_dose: 'Prise non confirmée', // no answer: we do not know if it was forgotten
@@ -84,9 +78,10 @@ function afficherDate(dateHeure) {
   return dateHeure.slice(0, 10).split('-').reverse().join('/')
 }
 
-export default function SuiviPatients({ token, role }) {
+export default function SuiviPatients({ token, role, patientInitial = null, alerteCible = null, vueInitiale = null }) {
   const { t } = useLangue()
-  const [patientChoisi, setPatientChoisi] = useState(null)
+  // patientInitial: opened directly from the home page ("Ouvrir le suivi", "Examiner")
+  const [patientChoisi, setPatientChoisi] = useState(patientInitial)
   const { donnees, erreur, chargement } = useDonnees(urlPatients, token)
 
   const listeValide = Array.isArray(donnees)
@@ -122,14 +117,24 @@ export default function SuiviPatients({ token, role }) {
         )}
       </section>
 
-      {patient && <FichePatient key={patient.id} patient={patient} token={token} role={role} />}
+      {patient && (
+        <FichePatient
+          key={patient.id}
+          patient={patient}
+          token={token}
+          role={role}
+          // Opened from the home page: an alert to show, or a management view (tutor, if permitted)
+          alerteCible={patient.id === patientInitial ? alerteCible : null}
+          vueInitiale={patient.id === patientInitial ? vueInitiale : null}
+        />
+      )}
     </div>
   )
 }
 
-function FichePatient({ patient, token, role }) {
+function FichePatient({ patient, token, role, alerteCible = null, vueInitiale = null }) {
   const { t } = useLangue()
-  const [gestion, setGestion] = useState(null) // null | 'traitements' | 'medicaments' (tutor, B7)
+  const [gestion, setGestion] = useState(vueInitiale) // null | 'traitements' | 'medicaments' (tutor, B7)
   const [version, setVersion] = useState(0) // +1 when coming back: reload the follow-up
   const { donnees, erreur, chargement } = useDonnees(`${urlPatients}/${patient.id}?v=${version}`, token)
   const sectionsVisibles = donnees && [
@@ -195,7 +200,7 @@ function FichePatient({ patient, token, role }) {
         <ListePrises titre="Historique des prises" prises={donnees.historique} historique />
       )}
       {Array.isArray(donnees?.alertes) && (
-        <ListeAlertes alertes={donnees.alertes} token={token} peutExaminer={role === 'supervisor'} />
+        <ListeAlertes alertes={donnees.alertes} token={token} peutExaminer={role === 'supervisor'} alerteCible={alerteCible} />
       )}
     </section>
   )
@@ -208,6 +213,14 @@ function ListePrises({ titre, prises, historique = false, token, nomPatient, peu
   const [reponses, setReponses] = useState({})
   const [enCours, setEnCours] = useState(null)
   const [message, setMessage] = useState('')
+  // Same rule as the patient's screens (etatPrise.js): the clock decides when the buttons appear
+  const [maintenant, setMaintenant] = useState(() => Date.now())
+  const horloge = horlogeServeur(maintenant)
+
+  useEffect(() => {
+    const minuterie = window.setInterval(() => setMaintenant(Date.now()), 30_000)
+    return () => window.clearInterval(minuterie)
+  }, [])
 
   // POST /api/doses : allowed for a tutor with "can_confirm_doses" (checked again by Laravel)
   async function repondre(prise, statut) {
@@ -269,9 +282,8 @@ function ListePrises({ titre, prises, historique = false, token, nomPatient, peu
           <ul className="accompagnement-elements">
             {prises.map((prise) => {
               const heure = prise.scheduled_at.slice(11, 16)
-              const statut = priseConfirmeeEnRetard(prise)
-                ? 'Confirmée en retard'
-                : statutsPrise[prise.status ?? 'pending']
+              const etat = priseConfirmeeEnRetard(prise) ? 'late' : etatPrise(prise, horloge)
+              const statut = etat === 'late' ? 'Confirmée en retard' : libellesEtat[etat]
 
               return (
                 <li key={prise.id}>
@@ -283,14 +295,7 @@ function ListePrises({ titre, prises, historique = false, token, nomPatient, peu
                       {t('à')} <bdi dir="ltr">{heure}</bdi>
                     </div>
                   </div>
-                  <span
-                    className="tableau-statut"
-                    data-statut={
-                      priseConfirmeeEnRetard(prise)
-                        ? 'late'
-                        : prise.status ?? 'pending'
-                    }
-                  >
+                  <span className="mt-badge" data-statut={etat}>
                     {t(statut ?? prise.status)}
                   </span>
                 </li>
@@ -339,44 +344,43 @@ function ListePrises({ titre, prises, historique = false, token, nomPatient, peu
               <ul className="accompagnement-doses">
                 {groupe.prises.map((priseServeur) => {
                   const prise = { ...priseServeur, ...reponses[priseServeur.id] }
-                  // Open dose: not answered yet ("pending"), or without answer earlier today ("missed")
-                  const ouverte = prise.status === 'pending' || prise.status === 'missed'
-                  const heureDepassee = new Date(prise.scheduled_at.replace(' ', 'T')) <= new Date()
-                  const statut = priseConfirmeeEnRetard(prise)
-                    ? 'Confirmée en retard'
-                    : statutsPrise[prise.status ?? 'pending']
+                  // Buttons only once the scheduled time has arrived (Laravel refuses earlier answers too)
+                  const repondable = estRepondable(prise, horloge)
+                  const etat = priseConfirmeeEnRetard(prise) ? 'late' : etatPrise(prise, horloge)
+                  const statut = etat === 'late' ? 'Confirmée en retard' : libellesEtat[etat]
 
                   return (
                     <li key={prise.id}>
                       <bdi dir="ltr">{prise.intake_time.slice(0, 5)}</bdi>
-                        <span
-                          className="tableau-statut"
-                          data-statut={priseConfirmeeEnRetard(prise)
-                            ? 'late'
-                            : prise.status ?? 'pending'}
-                        >
+                        <span className="mt-badge" data-statut={etat}>
                           {t(statut ?? prise.status)}
                         </span>
 
-                      {peutConfirmer && ouverte && (
+                      {peutConfirmer && repondable && (
                         <div className="accompagnement-actions-prise">
                           <button
                             type="button"
+                            className="mt-btn mt-btn--primaire"
                             disabled={enCours === prise.id}
                             onClick={() => repondre(prise, 'taken')}
                           >
                             {t('Confirmer la prise')}
                           </button>
-                          {heureDepassee && (
-                            <button
-                              type="button"
-                              disabled={enCours === prise.id}
-                              onClick={() => repondre(prise, 'skipped')}
-                            >
-                              {t('Non prise')}
-                            </button>
-                          )}
+                          <button
+                            type="button"
+                            className="mt-btn mt-btn--secondaire"
+                            disabled={enCours === prise.id}
+                            onClick={() => repondre(prise, 'skipped')}
+                          >
+                            {t('Non prise')}
+                          </button>
                         </div>
+                      )}
+
+                      {peutConfirmer && etat === 'upcoming' && (
+                        <p className="accompagnement-attente">
+                          {t('Vous pourrez confirmer cette prise à partir de {heure}.', { heure: prise.scheduled_at.slice(11, 16) })}
+                        </p>
                       )}
                     </li>
                   )
@@ -391,8 +395,16 @@ function ListePrises({ titre, prises, historique = false, token, nomPatient, peu
 }
 
 
-function ListeAlertes({ alertes, token, peutExaminer }) {
+function ListeAlertes({ alertes, token, peutExaminer, alerteCible = null }) {
   const { t } = useLangue()
+  const cibleRef = useRef(null)
+
+  // Opened with "Examiner": bring the chosen alert into view and give it the focus
+  useEffect(() => {
+    if (alerteCible == null || !cibleRef.current) return
+    cibleRef.current.scrollIntoView({ block: 'center' })
+    cibleRef.current.focus({ preventScroll: true })
+  }, [alerteCible])
   // Status changes made here (the list itself comes from the server)
   const [statutsModifies, setStatutsModifies] = useState({})
   const [enCours, setEnCours] = useState(null)
@@ -437,9 +449,17 @@ function ListeAlertes({ alertes, token, peutExaminer }) {
           {alertes.map((alerte) => {
             const statut = statutsModifies[alerte.id] ?? alerte.status
 
+            const cible = alerte.id === alerteCible
+
             return (
-              <li key={alerte.id}>
+              <li
+                key={alerte.id}
+                ref={cible ? cibleRef : undefined}
+                tabIndex={cible ? -1 : undefined}
+                data-cible={cible || undefined}
+              >
                 <div>
+                  {cible && <span className="accompagnement-cible">{t('Alerte sélectionnée')}</span>}
                   <strong>{t(typesAlerte[alerte.type] ?? alerte.type)}</strong>
                   {alerte.medication_name && <div><bdi>{alerte.medication_name}</bdi></div>}
                   {alerte.created_at && <div className="accompagnement-detail"><bdi>{afficherDate(alerte.created_at)}</bdi></div>}

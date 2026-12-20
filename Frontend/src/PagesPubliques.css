@@ -3,17 +3,17 @@
 ===================================================== */
 
 .meditrack-public {
-  --public-fond: #F7F8F1;
+  --public-fond: var(--mt-bg);
   --public-surface: #FFFFFF;
-  --public-menthe-clair: #DCE8D9;
-  --public-menthe: #A9C5AE;
-  --public-secondaire: #789982;
-  --public-primaire: #52745B;
-  --public-primaire-fonce: #344B3C;
+  --public-menthe-clair: var(--mt-line);
+  --public-menthe: var(--mt-sage);
+  --public-secondaire: var(--mt-muted);
+  --public-primaire: var(--mt-primary);
+  --public-primaire-fonce: var(--mt-ink);
 
-  --public-texte: #344B3C;
-  --public-texte-secondaire: #789982;
-  --public-bordure: #DCE8D9;
+  --public-texte: var(--mt-ink);
+  --public-texte-secondaire: var(--mt-muted);
+  --public-bordure: var(--mt-line);
   --public-marge: clamp(1.25rem, 5.5vw, 6rem);
 
   width: 100%;
@@ -224,7 +224,7 @@
   border-radius: 24px;
 
   background: var(--public-surface);
-  box-shadow: 0 12px 35px rgba(52, 75, 60, 0.07);
+  box-shadow: 0 12px 35px rgba(69, 43, 48, 0.07);
 
   text-align: start;
 }
@@ -270,7 +270,7 @@
   border-color: var(--public-primaire);
   outline: none;
   background: var(--public-surface);
-  box-shadow: 0 0 0 4px rgba(169, 197, 174, 0.28);
+  box-shadow: 0 0 0 4px rgba(198, 200, 155, 0.28);
 }
 
 .public-connexion button {
@@ -434,9 +434,9 @@
   max-width: 590px;
   padding: 38px;
   background: #FFFFFF;
-  border: 1px solid #DCE8D9;
+  border: 1px solid var(--mt-line);
   border-radius: 25px;
-  box-shadow: 0 15px 45px rgba(52, 75, 60, 0.08);
+  box-shadow: 0 15px 45px rgba(69, 43, 48, 0.08);
 }
 
 .inscription-introduction {
@@ -446,8 +446,8 @@
 
 .inscription-petit-titre {
   display: inline-block;
-  color: #52745B;
-  background: #DCE8D9;
+  color: var(--mt-primary);
+  background: var(--mt-line);
   padding: 7px 13px;
   border-radius: 30px;
   font-size: 12px;
@@ -456,12 +456,12 @@
 }
 
 .inscription-introduction h1 {
-  color: #344B3C;
+  color: var(--mt-ink);
   margin: 5px 0 10px;
 }
 
 .inscription-introduction p {
-  color: #789982;
+  color: var(--mt-muted);
   margin: 0;
 }
 
@@ -473,7 +473,7 @@
 }
 
 .choix-role legend {
-  color: #344B3C;
+  color: var(--mt-ink);
   font-weight: 700;
   margin-bottom: 13px;
 }
@@ -490,9 +490,9 @@
   align-items: flex-start;
   gap: 12px;
   padding: 17px 14px;
-  border: 1.5px solid #DCE8D9;
+  border: 1.5px solid var(--mt-line);
   border-radius: 17px;
-  background: #F7F8F1;
+  background: var(--mt-bg);
   cursor: pointer;
   transition: background 0.2s ease, border-color 0.2s ease,
     transform 0.2s ease;
@@ -500,12 +500,12 @@
 
 .choix-role-carte:hover {
   transform: translateY(-2px);
-  border-color: #789982;
+  border-color: var(--mt-muted);
 }
 
 .choix-role-carte.selectionne {
-  background: #DCE8D9;
-  border-color: #52745B;
+  background: var(--mt-line);
+  border-color: var(--mt-primary);
 }
 
 .choix-role-carte input {
@@ -515,7 +515,7 @@
 }
 
 .choix-role-carte:focus-within {
-  outline: 2px solid #52745B;
+  outline: 2px solid var(--mt-primary);
   outline-offset: 3px;
 }
 
@@ -528,7 +528,7 @@
   height: 39px;
   border-radius: 12px;
   background: #FFFFFF;
-  color: #52745B;
+  color: var(--mt-primary);
   font-size: 24px;
 }
 
@@ -540,12 +540,12 @@
 }
 
 .choix-role-texte strong {
-  color: #344B3C;
+  color: var(--mt-ink);
   font-size: 14px;
 }
 
 .choix-role-texte small {
-  color: #52745B;
+  color: var(--mt-primary);
   font-size: 11px;
   line-height: 1.5;
 }
@@ -556,14 +556,14 @@
   right: 13px;
   width: 13px;
   height: 13px;
-  border: 1.5px solid #A9C5AE;
+  border: 1.5px solid var(--mt-sage);
   border-radius: 50%;
 }
 
 .choix-role-carte.selectionne .choix-role-indicateur {
-  background: #52745B;
-  border-color: #52745B;
-  box-shadow: inset 0 0 0 3px #DCE8D9;
+  background: var(--mt-primary);
+  border-color: var(--mt-primary);
+  box-shadow: inset 0 0 0 3px var(--mt-line);
 }
 
 .inscription-champs {
@@ -577,7 +577,7 @@
 
 .inscription-champs label {
   display: block;
-  color: #344B3C;
+  color: var(--mt-ink);
   font-size: 13px;
   font-weight: 600;
   margin-bottom: 7px;
@@ -591,10 +591,10 @@
 .inscription-information {
   margin: 20px 0;
   padding: 12px 14px;
-  background: #F7F8F1;
-  border-left: 3px solid #789982;
+  background: var(--mt-bg);
+  border-left: 3px solid var(--mt-muted);
   border-radius: 8px;
-  color: #52745B;
+  color: var(--mt-primary);
   font-size: 12px;
   line-height: 1.6;
 }
@@ -602,18 +602,18 @@
 .inscription-submit {
   width: 100%;
   min-height: 48px;
-  border: 1px solid #344B3C;
+  border: 1px solid var(--mt-ink);
   border-radius: 13px;
-  background: #344B3C;
-  color: #F7F8F1;
+  background: var(--mt-ink);
+  color: var(--mt-bg);
   font-weight: 700;
   cursor: pointer;
   transition: 0.2s ease;
 }
 
 .inscription-submit:hover:not(:disabled) {
-  background: #F7F8F1;
-  color: #344B3C;
+  background: var(--mt-bg);
+  color: var(--mt-ink);
 }
 
 .inscription-submit:disabled {
@@ -622,7 +622,7 @@
 }
 
 .inscription-messages {
-  color: #52745B;
+  color: var(--mt-primary);
   font-size: 13px;
   text-align: center;
   line-height: 1.6;
@@ -639,13 +639,13 @@
 .inscription-liens button {
   border: 0;
   background: transparent;
-  color: #52745B;
+  color: var(--mt-primary);
   font-size: 13px;
   cursor: pointer;
 }
 
 .inscription-liens button:hover {
-  color: #344B3C;
+  color: var(--mt-ink);
   text-decoration: underline;
 }
 
@@ -685,7 +685,7 @@
 .connexion-champs label {
   display: block;
   margin-bottom: 8px;
-  color: #344B3C;
+  color: var(--mt-ink);
   font-size: 13px;
   font-weight: 600;
 }
@@ -696,11 +696,11 @@
   box-sizing: border-box;
   padding: 12px 15px;
 
-  border: 1px solid #DCE8D9;
+  border: 1px solid var(--mt-line);
   border-radius: 13px;
 
-  background: #F7F8F1;
-  color: #344B3C;
+  background: var(--mt-bg);
+  color: var(--mt-ink);
 
   font: inherit;
   font-size: 14px;
@@ -711,15 +711,15 @@
 }
 
 .connexion-champs input::placeholder {
-  color: #789982;
+  color: var(--mt-muted);
   opacity: 0.65;
 }
 
 .connexion-champs input:focus {
   outline: none;
-  border-color: #52745B;
+  border-color: var(--mt-primary);
   background: #FFFFFF;
-  box-shadow: 0 0 0 4px rgba(169, 197, 174, 0.25);
+  box-shadow: 0 0 0 4px rgba(198, 200, 155, 0.25);
 }
 
 /* Submit button */

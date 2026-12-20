@@ -1,0 +1,686 @@
+@font-face {
+  font-family: 'MediTrack Arabe';
+  src: local('IBM Plex Sans Arabic'), url('/fonts/IBMPlexSansArabic-Regular.ttf') format('truetype');
+  font-weight: 400;
+  font-display: swap;
+  unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFF;
+}
+
+@font-face {
+  font-family: 'MediTrack Arabe';
+  src: local('IBM Plex Sans Arabic SemiBold'), url('/fonts/IBMPlexSansArabic-SemiBold.ttf') format('truetype');
+  font-weight: 600 700;
+  font-display: swap;
+  unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFF;
+}
+
+:root {
+  /* ---------- 1. Palette ---------- */
+  --mt-wine: #74404C;
+  --mt-cream: #F3ECD8;
+  --mt-ink: #452B30;
+  --mt-sage: #C6C89B;
+
+  /* ---------- 2. Roles ---------- */
+  --mt-primary: var(--mt-wine);
+  --mt-primary-hover: #5F3440;
+  --mt-primary-soft: #F1E3E2;
+  --mt-primary-line: #E3C9C9;
+
+  --mt-bg: #FAF6EC;
+  --mt-surface: #FFFDF8;
+  --mt-surface-muted: var(--mt-cream);
+  --mt-line: #E7DCC6;
+  --mt-line-strong: #D8C9AE;
+
+  --mt-text: var(--mt-ink);
+  --mt-muted: #75595E;            /* secondary text: 5.8:1 on --mt-bg */
+  --mt-on-primary: #FFFDF8;
+
+  --mt-sage-soft: #E9E9D4;
+  --mt-sage-deep: #5E6326;        /* text on sage-soft: 5.2:1 */
+
+  /* Status colours, tuned to sit with the palette */
+  --mt-success: #4D6630;
+  --mt-success-soft: #E8ECD6;
+  --mt-warning: #8A5A12;
+  --mt-warning-soft: #F8E9C9;
+  --mt-danger: #A33A3A;
+  --mt-danger-soft: #F7E0DC;
+  --mt-info: #4E5D78;
+  --mt-info-soft: #E6EAF1;
+
+  /* ---------- 3. Typography ---------- */
+  --mt-font-sans: Inter, 'MediTrack Arabe', 'Segoe UI', system-ui, -apple-system, Tahoma, 'Noto Sans Arabic', sans-serif;
+  --mt-font-display: 'Iowan Old Style', 'Palatino Linotype', 'Book Antiqua', Palatino, Georgia, serif;
+
+  /* Sizes are in rem: the root is 17px (see BASE), comfortable for older readers.
+     The smallest text is about 14px. */
+  --mt-text-xs: .84rem;
+  --mt-text-sm: .92rem;
+  --mt-text-base: 1rem;
+  --mt-text-lg: 1.15rem;
+  --mt-text-xl: 1.4rem;
+  --mt-text-2xl: 1.8rem;
+  --mt-text-3xl: clamp(1.85rem, 1.35rem + 1.6vw, 2.6rem);
+
+  /* ---------- 4. Spacing, radius, shadows, motion ---------- */
+  --mt-space-1: .25rem;
+  --mt-space-2: .5rem;
+  --mt-space-3: .75rem;
+  --mt-space-4: 1rem;
+  --mt-space-5: 1.25rem;
+  --mt-space-6: 1.5rem;
+  --mt-space-8: 2rem;
+  --mt-space-10: 2.5rem;
+
+  --mt-radius-sm: 10px;
+  --mt-radius-md: 14px;
+  --mt-radius-lg: 20px;
+  --mt-radius-xl: 28px;
+  --mt-radius-pill: 999px;
+
+  --mt-shadow-sm: 0 1px 2px rgba(69, 43, 48, .06), 0 2px 8px rgba(69, 43, 48, .04);
+  --mt-shadow-md: 0 8px 24px rgba(69, 43, 48, .08);
+  --mt-shadow-lg: 0 18px 48px rgba(69, 43, 48, .14);
+  --mt-focus-ring: 0 0 0 4px rgba(116, 64, 76, .35);
+
+  --mt-ease: cubic-bezier(.22, 1, .36, 1);
+  --mt-transition: 180ms var(--mt-ease);
+
+  --mt-header-h: 76px;
+  --mt-sidebar-w: 280px;
+  --mt-rail-w: 104px;
+  --mt-touch: 48px;            /* minimum height of anything clickable */
+  --mt-content-max: 1280px;
+
+  /* ---------- 5. Old variable names -> new palette ----------
+     The existing CSS files use these names: re-mapping them recolours
+     every screen without touching each file. */
+  --meditrack-fond: var(--mt-bg);
+  --meditrack-surface: var(--mt-surface);
+  --meditrack-texte: var(--mt-text);
+  --meditrack-texte-secondaire: var(--mt-muted);
+  --meditrack-primaire: var(--mt-primary);
+  --meditrack-primaire-fonce: var(--mt-ink);
+  --meditrack-secondaire: var(--mt-muted);
+  --meditrack-bleu: var(--mt-primary);
+  --meditrack-bleu-clair: var(--mt-primary-soft);
+  --meditrack-lavande: var(--mt-primary-line);
+  --meditrack-lavande-fonce: var(--mt-primary);
+  --meditrack-menthe: var(--mt-sage);
+  --meditrack-menthe-clair: var(--mt-sage-soft);
+  --meditrack-menthe-fonce: var(--mt-sage-deep);
+  --meditrack-bordure: var(--mt-line);
+  --meditrack-glass: rgba(255, 253, 248, .78);
+  --meditrack-glass-border: rgba(255, 253, 248, .9);
+  --meditrack-attention: var(--mt-warning-soft);
+  --meditrack-texte-attention: var(--mt-warning);
+  --meditrack-succes: var(--mt-success-soft);
+  --meditrack-texte-succes: var(--mt-success);
+  --meditrack-success: var(--mt-success);
+  --meditrack-warning: var(--mt-warning);
+  --meditrack-danger: var(--mt-danger);
+  --meditrack-texte-danger: var(--mt-danger);
+  --meditrack-info: var(--mt-info-soft);
+  --meditrack-texte-info: var(--mt-info);
+
+  --gradient-primary: linear-gradient(135deg, var(--mt-wine), #8E5563);
+  --gradient-lavender: linear-gradient(135deg, var(--mt-primary-soft), var(--mt-cream));
+  --gradient-mint: linear-gradient(135deg, var(--mt-sage-soft), var(--mt-sage));
+  --gradient-background: var(--mt-bg);
+
+  --shadow-soft: var(--mt-shadow-sm);
+  --shadow-card: var(--mt-shadow-md);
+  --shadow-hover: var(--mt-shadow-lg);
+  --shadow-floating: var(--mt-shadow-lg);
+
+  --radius-sm: var(--mt-radius-sm);
+  --radius-md: var(--mt-radius-md);
+  --radius-lg: var(--mt-radius-lg);
+  --radius-xl: var(--mt-radius-xl);
+  --radius-pill: var(--mt-radius-pill);
+  --radius-card: var(--mt-radius-lg);
+  --radius-button: var(--mt-radius-md);
+  --header-height: var(--mt-header-h);
+}
+
+/* Arabic: the Latin serif has no Arabic letters, so titles use the sans font */
+[dir="rtl"] {
+  --mt-font-display: var(--mt-font-sans);
+}
+
+/* =====================================================================
+   BASE
+   ===================================================================== */
+
+/* 17px instead of 16px: every rem-based size of the app grows a little,
+   old pages included. Users can still zoom further in their browser. */
+html {
+  font-size: 106.25%;
+  scrollbar-gutter: stable;
+}
+
+body {
+  background: var(--mt-bg);
+  color: var(--mt-text);
+  font-family: var(--mt-font-sans);
+  font-size: var(--mt-text-base);
+  line-height: 1.6;
+}
+
+[dir="rtl"] body {
+  line-height: 1.75; /* Arabic letters need a little more height */
+}
+
+[dir="rtl"] :is(h1, h2, h3, h4) {
+  letter-spacing: 0 !important;
+}
+
+:focus-visible {
+  outline: 3px solid var(--mt-primary);
+  outline-offset: 3px;
+}
+
+::selection {
+  background: var(--mt-primary-soft);
+  color: var(--mt-ink);
+}
+
+.mt-visuellement-cache {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.mt-lien-evitement {
+  position: absolute;
+  inset-inline-start: var(--mt-space-4);
+  top: -100px;
+  z-index: 100;
+  padding: var(--mt-space-2) var(--mt-space-4);
+  border-radius: var(--mt-radius-sm);
+  background: var(--mt-ink);
+  color: var(--mt-cream);
+  font-weight: 600;
+}
+
+.mt-lien-evitement:focus {
+  top: var(--mt-space-2);
+}
+
+/* =====================================================================
+   COMPONENTS (reusable classes: mt-*)
+   ===================================================================== */
+
+/* ---------- Buttons ---------- */
+.mt-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--mt-space-2);
+  min-height: var(--mt-touch);   /* comfortable touch target */
+  padding: .65rem 1.2rem;
+  border: 1px solid transparent;
+  border-radius: var(--mt-radius-md);
+  background: var(--mt-surface);
+  color: var(--mt-ink);
+  font: inherit;
+  font-size: var(--mt-text-sm);
+  font-weight: 600;
+  line-height: 1.2;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background var(--mt-transition), border-color var(--mt-transition),
+    color var(--mt-transition), box-shadow var(--mt-transition), transform var(--mt-transition);
+}
+
+.mt-btn:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.mt-btn:disabled {
+  opacity: .55;
+  cursor: not-allowed;
+}
+
+.mt-btn--primaire {
+  background: var(--mt-primary);
+  color: var(--mt-on-primary);
+  box-shadow: 0 6px 16px rgba(116, 64, 76, .22);
+}
+
+.mt-btn--primaire:hover:not(:disabled) {
+  background: var(--mt-primary-hover);
+}
+
+.mt-btn--secondaire {
+  border-color: var(--mt-line-strong);
+  background: var(--mt-surface);
+}
+
+.mt-btn--secondaire:hover:not(:disabled) {
+  border-color: var(--mt-primary-line);
+  background: var(--mt-primary-soft);
+}
+
+.mt-btn--discret {
+  background: transparent;
+  color: var(--mt-primary);
+}
+
+.mt-btn--discret:hover:not(:disabled) {
+  background: var(--mt-primary-soft);
+}
+
+.mt-btn--clair {               /* on dark or wine surfaces */
+  background: var(--mt-cream);
+  color: var(--mt-ink);
+}
+
+.mt-btn--clair:hover:not(:disabled) {
+  background: #FFFDF8;
+}
+
+.mt-btn--contour-clair {
+  border-color: rgba(243, 236, 216, .55);
+  background: transparent;
+  color: var(--mt-cream);
+}
+
+.mt-btn--contour-clair:hover:not(:disabled) {
+  background: rgba(243, 236, 216, .12);
+}
+
+.mt-btn--danger {
+  border-color: #E8C4BE;
+  background: var(--mt-danger-soft);
+  color: var(--mt-danger);
+}
+
+.mt-btn--petit {             /* secondary links only: still 44px high */
+  min-height: 44px;
+  padding: .5rem .9rem;
+  border-radius: var(--mt-radius-sm);
+  font-size: var(--mt-text-sm);
+}
+
+.mt-btn--grand {             /* the main action of a screen, e.g. confirming a dose */
+  min-height: 56px;
+  padding: .8rem 1.5rem;
+  font-size: var(--mt-text-base);
+}
+
+.mt-btn .meditrack-icone {
+  --icone-taille: 20px;
+}
+
+.mt-btn--bloc {
+  width: 100%;
+}
+
+/* ---------- Cards ---------- */
+.mt-carte {
+  padding: var(--mt-space-6);
+  border: 1px solid var(--mt-line);
+  border-radius: var(--mt-radius-lg);
+  background: var(--mt-surface);
+  box-shadow: var(--mt-shadow-sm);
+}
+
+.mt-carte-entete {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--mt-space-3);
+  margin-bottom: var(--mt-space-4);
+}
+
+.mt-carte-titre {
+  margin: 0;
+  color: var(--mt-ink);
+  font-size: var(--mt-text-lg);
+  font-weight: 650;
+  letter-spacing: -.01em;
+}
+
+.mt-carte--vin {
+  border-color: transparent;
+  background:
+    radial-gradient(circle at 100% 0%, rgba(198, 200, 155, .28), transparent 45%),
+    linear-gradient(140deg, var(--mt-wine), #5A3039);
+  color: var(--mt-cream);
+  box-shadow: var(--mt-shadow-lg);
+}
+
+.mt-carte--creme {
+  border-color: transparent;
+  background: var(--mt-cream);
+}
+
+.mt-carte--sauge {
+  border-color: transparent;
+  background: var(--mt-sage-soft);
+}
+
+/* ---------- Badges (statuses) ---------- */
+.mt-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: .35rem;
+  padding: .2rem .65rem;
+  border-radius: var(--mt-radius-pill);
+  background: var(--mt-surface-muted);
+  color: var(--mt-ink);
+  font-size: var(--mt-text-xs);
+  font-weight: 600;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+
+.mt-badge::before {
+  content: '';
+  width: .45rem;
+  height: .45rem;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: .8;
+}
+
+.mt-badge:is([data-ton="succes"], [data-statut="taken"]) {
+  background: var(--mt-success-soft);
+  color: var(--mt-success);
+}
+
+.mt-badge:is([data-ton="attention"], [data-statut="due"], [data-statut="late"]) {
+  background: var(--mt-warning-soft);
+  color: var(--mt-warning);
+}
+
+.mt-badge:is([data-ton="danger"], [data-statut="missed"], [data-statut="skipped"]) {
+  background: var(--mt-danger-soft);
+  color: var(--mt-danger);
+}
+
+.mt-badge:is([data-ton="info"], [data-statut="pending"]) {
+  background: var(--mt-info-soft);
+  color: var(--mt-info);
+}
+
+/* "À venir": calm and clearly "nothing to do yet" (dashed outline) */
+.mt-badge:is([data-ton="neutre"], [data-statut="scheduled"], [data-statut="upcoming"], [data-statut="past"]) {
+  border: 1.5px dashed var(--mt-line-strong);
+  background: var(--mt-surface);
+  color: var(--mt-muted);
+}
+
+.mt-badge[data-statut="upcoming"]::before {
+  opacity: .5;
+}
+
+/* ---------- Form fields ---------- */
+.mt-champ {
+  display: grid;
+  gap: var(--mt-space-1);
+  color: var(--mt-ink);
+  font-size: var(--mt-text-sm);
+  font-weight: 600;
+}
+
+.mt-champ :is(input, select, textarea),
+.mt-saisie {
+  width: 100%;
+  min-height: var(--mt-touch);
+  padding: .6rem .85rem;
+  border: 1.5px solid var(--mt-line-strong);
+  border-radius: var(--mt-radius-md);
+  background: var(--mt-surface);
+  color: var(--mt-ink);
+  font: inherit;
+  font-weight: 400;
+  transition: border-color var(--mt-transition), box-shadow var(--mt-transition);
+}
+
+.mt-champ :is(input, select, textarea):focus,
+.mt-saisie:focus {
+  border-color: var(--mt-primary);
+  outline: none;
+  box-shadow: var(--mt-focus-ring);
+}
+
+.mt-champ :is(input, select, textarea)[aria-invalid="true"] {
+  border-color: var(--mt-danger);
+}
+
+.mt-champ-aide {
+  color: var(--mt-muted);
+  font-size: var(--mt-text-xs);
+  font-weight: 400;
+}
+
+.mt-champ-erreur {
+  color: var(--mt-danger);
+  font-size: var(--mt-text-xs);
+  font-weight: 500;
+}
+
+/* ---------- Tabs / segmented control ---------- */
+.mt-onglets {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: var(--mt-space-1);
+  padding: var(--mt-space-1);
+  border-radius: var(--mt-radius-md);
+  background: var(--mt-surface-muted);
+}
+
+.mt-onglet {
+  min-height: 44px;
+  padding: .45rem 1.1rem;
+  border: 0;
+  border-radius: var(--mt-radius-sm);
+  background: transparent;
+  color: var(--mt-muted);
+  font: inherit;
+  font-size: var(--mt-text-sm);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.mt-onglet:is([aria-selected="true"], [aria-pressed="true"], [aria-current="page"]) {
+  background: var(--mt-surface);
+  color: var(--mt-primary);
+  box-shadow: var(--mt-shadow-sm);
+}
+
+/* ---------- Messages ---------- */
+.mt-alerte {
+  display: flex;
+  gap: var(--mt-space-3);
+  align-items: flex-start;
+  padding: var(--mt-space-3) var(--mt-space-4);
+  border-radius: var(--mt-radius-md);
+  background: var(--mt-info-soft);
+  color: var(--mt-info);
+  font-size: var(--mt-text-sm);
+}
+
+.mt-alerte[data-ton="succes"] { background: var(--mt-success-soft); color: var(--mt-success); }
+.mt-alerte[data-ton="attention"] { background: var(--mt-warning-soft); color: var(--mt-warning); }
+.mt-alerte[data-ton="danger"] { background: var(--mt-danger-soft); color: var(--mt-danger); }
+
+/* ---------- Empty state ---------- */
+.mt-vide {
+  display: grid;
+  justify-items: center;
+  gap: var(--mt-space-2);
+  padding: var(--mt-space-8) var(--mt-space-4);
+  border: 1px dashed var(--mt-line-strong);
+  border-radius: var(--mt-radius-lg);
+  background: color-mix(in srgb, var(--mt-cream) 45%, transparent);
+  color: var(--mt-muted);
+  text-align: center;
+}
+
+.mt-vide .meditrack-icone {
+  --icone-taille: 36px;
+  color: var(--mt-primary);
+}
+
+.mt-vide strong {
+  color: var(--mt-ink);
+  font-size: var(--mt-text-base);
+}
+
+.mt-vide p {
+  max-width: 38ch;
+  margin: 0;
+}
+
+/* ---------- Loading skeleton ---------- */
+.mt-squelette {
+  display: block;
+  height: 1rem;
+  border-radius: var(--mt-radius-sm);
+  background: linear-gradient(90deg, var(--mt-cream) 25%, #FBF6EA 50%, var(--mt-cream) 75%);
+  background-size: 200% 100%;
+  animation: mt-squelette 1.4s ease-in-out infinite;
+}
+
+@keyframes mt-squelette {
+  from { background-position: 200% 0; }
+  to { background-position: -200% 0; }
+}
+
+/* ---------- Key figure (KPI) ---------- */
+.mt-chiffre {
+  display: grid;
+  gap: var(--mt-space-1);
+  padding: var(--mt-space-5);
+  border: 1px solid var(--mt-line);
+  border-radius: var(--mt-radius-lg);
+  background: var(--mt-surface);
+}
+
+.mt-chiffre-libelle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--mt-space-2);
+  margin: 0;
+  color: var(--mt-muted);
+  font-size: var(--mt-text-sm);
+  font-weight: 500;
+}
+
+.mt-chiffre-libelle .meditrack-icone {
+  --icone-taille: 20px;
+  color: var(--mt-primary);
+}
+
+.mt-chiffre-valeur {
+  margin: 0;
+  color: var(--mt-ink);
+  font-family: var(--mt-font-display);
+  font-size: var(--mt-text-2xl);
+  font-weight: 600;
+  line-height: 1.15;
+}
+
+.mt-chiffre-detail {
+  margin: 0;
+  color: var(--mt-muted);
+  font-size: var(--mt-text-xs);
+}
+
+/* ---------- Progress bar ---------- */
+.mt-progression {
+  height: 8px;
+  overflow: hidden;
+  border-radius: var(--mt-radius-pill);
+  background: var(--mt-sage-soft);
+}
+
+.mt-progression > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--mt-primary);
+  transition: width 400ms var(--mt-ease);
+}
+
+/* ---------- Icons (inline SVG, see IdentiteMediTrack.jsx) ---------- */
+.meditrack-icone {
+  --icone-taille: 22px;
+  display: inline-flex;
+  flex: none;
+  width: var(--icone-taille);
+  height: var(--icone-taille);
+  background: none;
+  color: inherit;
+  vertical-align: middle;
+}
+
+.meditrack-icone svg {
+  width: 100%;
+  height: 100%;
+}
+
+/* Arrows and chevrons point the other way in Arabic */
+[dir="rtl"] .meditrack-icone[data-miroir="true"] svg {
+  transform: scaleX(-1);
+}
+
+/* ---------- Logo ---------- */
+.meditrack-logo {
+  display: inline-flex;
+  align-items: center;
+  gap: .55rem;
+  width: auto;
+  height: auto;
+  color: var(--mt-ink);
+  font-family: Inter, system-ui, sans-serif;
+  font-size: 1.3rem;
+  font-weight: 700;
+  letter-spacing: -.02em;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.meditrack-logo svg {
+  width: 34px;
+  height: 34px;
+  flex: none;
+}
+
+.meditrack-logo span span {
+  color: var(--mt-primary);
+}
+
+.public-entete-logo .meditrack-logo {
+  display: inline-flex;
+  width: auto;
+}
+
+@media (max-width: 650px) {
+  .meditrack-logo,
+  .public-entete-logo .meditrack-logo {
+    width: auto;
+    font-size: 1.1rem;
+  }
+
+  .meditrack-logo svg {
+    width: 30px;
+    height: 30px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mt-squelette { animation: none; }
+  *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+  .mt-btn, .mt-progression > span { transition: none; }
+}

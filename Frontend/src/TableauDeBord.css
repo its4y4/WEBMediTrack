@@ -1,10 +1,10 @@
 .tableau-de-bord {
-  --tableau-texte: #344B3C;
-  --tableau-texte-secondaire: #52745B;
-  --tableau-bleu: #344B3C;
-  --tableau-bleu-clair: #DCE8D9;
-  --tableau-fond: #F7F8F1;
-  --tableau-bordure: #DCE8D9;
+  --tableau-texte: var(--mt-ink);
+  --tableau-texte-secondaire: var(--mt-primary);
+  --tableau-bleu: var(--mt-ink);
+  --tableau-bleu-clair: var(--mt-line);
+  --tableau-fond: var(--mt-bg);
+  --tableau-bordure: var(--mt-line);
   display: flex;
   flex: 1;
   flex-direction: column;
@@ -15,30 +15,30 @@
   text-align: start;
 }
 
-.tableau-de-bord :is(h1, h2, h3) {
+:where(.tableau-de-bord) :is(h1, h2, h3) {
   margin: 0 0 0.55rem;
   color: inherit;
   line-height: 1.2;
   font-weight: 700;
 }
 
-.tableau-de-bord h1 {
+:where(.tableau-de-bord) h1 {
   font-size: clamp(1.625rem, 3.1vw, 2rem);
 }
 
-.tableau-de-bord h2 {
+:where(.tableau-de-bord) h2 {
   font-size: 1.375rem;
 }
 
-.tableau-de-bord h3 {
+:where(.tableau-de-bord) h3 {
   font-size: 1rem;
 }
 
-.tableau-de-bord p {
+:where(.tableau-de-bord) p {
   margin: 0 0 0.55rem;
 }
 
-.tableau-de-bord button {
+:where(.tableau-de-bord) button {
   min-height: 44px;
   padding: 0.55rem 1rem;
   border: 1px solid var(--tableau-bleu);
@@ -49,25 +49,25 @@
   cursor: pointer;
 }
 
-.tableau-de-bord button:hover:not(:disabled) {
-  background: #344B3C;
-  color: #F7F8F1;
-  border-color: #344B3C;
+:where(.tableau-de-bord button:not([class*="mt-"]):not(.mt-zone *):hover:not(:disabled)) {
+  background: var(--mt-ink);
+  color: var(--mt-bg);
+  border-color: var(--mt-ink);
 }
 
-.tableau-de-bord button:disabled {
+:where(.tableau-de-bord button:disabled) {
   opacity: 0.65;
   cursor: default;
 }
 
 .tableau-de-bord .tableau-action-principale {
-  border-color: #344B3C;
-  background: #344B3C;
-  color: #F7F8F1;
+  border-color: var(--mt-ink);
+  background: var(--mt-ink);
+  color: var(--mt-bg);
 }
 
 .tableau-de-bord .tableau-action-principale:hover:not(:disabled) {
-  background: #52745B;
+  background: var(--mt-primary);
 }
 
 .tableau-entete {
@@ -403,8 +403,8 @@
 }
 
 .tableau-chronologie .meditrack-icone {
-  color: #52745B;
-  stroke: #52745B;
+  color: var(--mt-primary);
+  stroke: var(--mt-primary);
   fill: none;
 }
 
@@ -492,13 +492,13 @@
 }
 
 .tableau-statut[data-statut='due'] {
-  background: #fff7ed;
+  background: var(--mt-warning-soft);
   color: var(--meditrack-texte-attention);
 }
 
 .tableau-statut[data-statut='missed'] {
-  background: #fef2f2;
-  color: #991b1b;
+  background: var(--mt-danger-soft);
+  color: var(--mt-danger);
 }
 
 .tableau-actions-prise {
@@ -600,8 +600,8 @@
   }
 
   .tableau-prise-en-avant[data-a-regulariser='true'] {
-    border-color: #fed7aa;
-    background: #fff7ed;
+    border-color: #EBCF9A;
+    background: var(--mt-warning-soft);
   }
 }
 
@@ -634,14 +634,14 @@
   outline: none;
   border-radius: 50%;
   background: transparent;
-  color: #344B3C;
+  color: var(--mt-ink);
   cursor: pointer;
   transition: transform 0.2s ease;
 }
 
 .tableau-bouton-profil:hover {
   background: transparent;
-  color: #344B3C;
+  color: var(--mt-ink);
   transform: scale(1.06);
 }
 
@@ -654,12 +654,12 @@
   align-items: center;
   justify-content: center;
   border-radius: 50%;
-  background: #DCE8D9;
-  color: #344B3C;
+  background: var(--mt-line);
+  color: var(--mt-ink);
 }
 
 /* Profile icon */
 .tableau-bouton-profil svg {
-  color: #344B3C;
-  stroke: #344B3C;
+  color: var(--mt-ink);
+  stroke: var(--mt-ink);
 }

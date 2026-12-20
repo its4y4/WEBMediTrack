@@ -2,10 +2,10 @@
   max-inline-size: 100%;
   min-block-size: 44px;
   padding: 0.45rem 0.6rem;
-  border: 1px solid #A9C5AE;
+  border: 1px solid var(--mt-sage);
   border-radius: 8px;
-  background: #DCE8D9;
-  color: #344B3C;
+  background: var(--mt-line);
+  color: var(--mt-ink);
   cursor: pointer;
 }
 
@@ -17,22 +17,22 @@
 
 .meditrack-menu-langues .meditrack-option-langue {
   background: transparent !important;
-  color: #344B3C !important;
+  color: var(--mt-ink) !important;
 }
 
 .meditrack-menu-langues .meditrack-option-langue:hover {
-  background: #F7F8F1 !important;
-  color: #344B3C !important;
+  background: var(--mt-bg) !important;
+  color: var(--mt-ink) !important;
 }
 
 .meditrack-menu-langues .meditrack-option-langue.active {
-  background: #DCE8D9 !important;
-  color: #344B3C !important;
+  background: var(--mt-line) !important;
+  color: var(--mt-ink) !important;
 }
 
 .meditrack-menu-langues .meditrack-option-langue.active:hover {
-  background: #A9C5AE !important;
-  color: #344B3C !important;
+  background: var(--mt-sage) !important;
+  color: var(--mt-ink) !important;
 }
 
 /* French: dropdown aligned to the right of the language icon */

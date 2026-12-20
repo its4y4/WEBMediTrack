@@ -58,7 +58,9 @@ class CareLinkController extends Controller
             ->get()
             ->map(fn (CareRelationship $link) => [
                 ...$this->present($link),
-                'patient' => ['name' => $link->patient->name], // no email: the tutor does not need it
+                // id: lets the tutor's patient card find its own link (already known via /accompagnement/patients)
+                // no email: the tutor does not need it
+                'patient' => ['id' => $link->patient->id, 'name' => $link->patient->name],
             ]);
 
         return response()->json(['data' => ['links' => $links]]);

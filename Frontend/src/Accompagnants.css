@@ -12,14 +12,14 @@
 
 .accompagnants-explication {
   max-width: 42rem;
-  color: var(--tableau-texte-secondaire, #5b6475);
+  color: var(--tableau-texte-secondaire, var(--mt-muted));
 }
 
 .accompagnants-message {
   padding: 0.6rem 0.8rem;
   border-radius: 8px;
-  background: #e8f5ee;
-  color: #1d6b43;
+  background: var(--mt-sage-soft);
+  color: var(--mt-success);
 }
 
 .accompagnants-formulaire {
@@ -31,7 +31,7 @@
 .accompagnants-formulaire input[type='email'] {
   width: 100%;
   padding: 0.55rem 0.7rem;
-  border: 1px solid var(--tableau-bordure, #d6dbe4);
+  border: 1px solid var(--tableau-bordure, var(--mt-line));
   border-radius: 8px;
   font: inherit;
 }
@@ -50,7 +50,7 @@
   gap: 0.4rem;
   min-width: 0;
   padding: 0.9rem;
-  border: 1px solid var(--tableau-bordure, #d6dbe4);
+  border: 1px solid var(--tableau-bordure, var(--mt-line));
   border-radius: 10px;
   background: white;
   overflow-wrap: anywhere;
@@ -76,13 +76,13 @@
 }
 
 .accompagnants-statut.est-pending {
-  background: #fff4dc;
-  color: #8a5a00;
+  background: var(--mt-warning-soft);
+  color: var(--mt-warning);
 }
 
 .accompagnants-statut.est-active {
-  background: #e8f5ee;
-  color: #1d6b43;
+  background: var(--mt-sage-soft);
+  color: var(--mt-success);
 }
 
 .accompagnants-autorisations {
@@ -90,7 +90,7 @@
   gap: 0.35rem;
   margin: 0;
   padding: 0.6rem 0.75rem;
-  border: 1px solid var(--tableau-bordure, #d6dbe4);
+  border: 1px solid var(--tableau-bordure, var(--mt-line));
   border-radius: 8px;
 }
 
@@ -122,14 +122,14 @@
 }
 
 .accompagnants .accompagnants-bouton-fin {
-  border-color: #b42318;
-  color: #b42318;
+  border-color: var(--mt-danger);
+  color: var(--mt-danger);
   background: white;
 }
 
 .accompagnants .accompagnants-bouton-principal {
-  border-color: var(--tableau-bleu, #2563eb);
-  background: var(--tableau-bleu, #2563eb);
+  border-color: var(--tableau-bleu, var(--mt-info));
+  background: var(--tableau-bleu, var(--mt-info));
   color: white;
 }
 

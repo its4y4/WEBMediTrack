@@ -7,6 +7,7 @@ import TableauDeBord from './TableauDeBord.jsx'
 import MesMedicaments from './MesMedicaments.jsx'
 import MesTraitements from './MesTraitements.jsx'
 import HistoriquePrises from './HistoriquePrises.jsx'
+import PlanningPatient from './PlanningPatient.jsx'
 import MesAccompagnants from './MesAccompagnants.jsx'
 import ProfilPatient from './ProfilPatient.jsx'
 import EspaceAccompagnement from './EspaceAccompagnement.jsx'
@@ -18,6 +19,7 @@ import './PagesPubliques.css'
 import { urlApi } from './configApi.js'
 
 const pagesSuivi = {
+  planning: PlanningPatient,
   traitements: MesTraitements,
   historique: HistoriquePrises,
   accompagnants: MesAccompagnants,
@@ -175,6 +177,7 @@ function MediTrack() {
       utilisateur,
       token,
       ouvrirTableauDeBord: () => ouvrirPage('tableauDeBord'),
+      ouvrirPlanning: () => ouvrirPage('planning'),
       ouvrirTraitements: () => ouvrirPage('traitements'),
       ouvrirMedicaments: () => ouvrirPage('medicaments'),
       ouvrirHistorique: () => ouvrirPage('historique'),

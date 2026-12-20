@@ -1,0 +1,585 @@
+/* =====================================================================
+   TUTOR & SUPERVISOR HOME (AccueilAccompagnement.jsx) — classes "acc-"
+   ===================================================================== */
+
+.acc {
+  display: grid;
+  gap: var(--mt-space-5);
+}
+
+.acc-entete {
+  display: grid;
+  gap: var(--mt-space-2);
+}
+
+.mt-app .acc-surtitre {
+  justify-self: start;
+  margin: 0;
+  padding: .3rem .85rem;
+  border-radius: var(--mt-radius-pill);
+  background: var(--mt-sage-soft);
+  color: var(--mt-sage-deep);
+  font-size: var(--mt-text-sm);
+  font-weight: 650;
+}
+
+.acc[data-role="supervisor"] .acc-surtitre {
+  background: var(--mt-ink);
+  color: var(--mt-cream);
+}
+
+.mt-app .acc-titre {
+  margin: 0;
+  color: var(--mt-ink);
+  font-family: var(--mt-font-display);
+  font-size: var(--mt-text-3xl);
+  font-weight: 600;
+  line-height: 1.1;
+}
+
+.mt-app .acc-resume {
+  margin: 0;
+  color: var(--mt-ink);
+  font-size: var(--mt-text-lg);
+  font-weight: 550;
+}
+
+.acc-chargement {
+  display: grid;
+  gap: var(--mt-space-3);
+}
+
+.acc-chargement .mt-squelette {
+  height: 8rem;
+  border-radius: var(--mt-radius-lg);
+}
+
+.mt-app .acc-section-titre {
+  margin: 0 0 var(--mt-space-3);
+  color: var(--mt-ink);
+  font-size: var(--mt-text-xl);
+}
+
+.acc-bloc {
+  display: grid;
+  align-content: start;
+  gap: var(--mt-space-4);
+}
+
+.acc-bloc-entete {
+  display: flex;
+  align-items: center;
+  gap: var(--mt-space-3);
+}
+
+.acc-compteur {
+  display: inline-grid;
+  place-items: center;
+  min-width: 2rem;
+  height: 2rem;
+  padding-inline: .5rem;
+  border-radius: var(--mt-radius-pill);
+  background: var(--mt-danger-soft);
+  color: var(--mt-danger);
+  font-weight: 700;
+}
+
+.acc-compteur[data-vide="true"] {
+  background: var(--mt-success-soft);
+  color: var(--mt-success);
+}
+
+.mt-app .acc-rassurant {
+  display: flex;
+  align-items: center;
+  gap: var(--mt-space-2);
+  margin: 0;
+  padding: var(--mt-space-3) var(--mt-space-4);
+  border-radius: var(--mt-radius-md);
+  background: var(--mt-success-soft);
+  color: var(--mt-success);
+  font-weight: 600;
+}
+
+/* ---------- Status of a patient ---------- */
+.acc-niveau {
+  display: inline-flex;
+  align-items: center;
+  gap: .4rem;
+  padding: .2rem .7rem;
+  border-radius: var(--mt-radius-pill);
+  background: var(--mt-success-soft);
+  color: var(--mt-success);
+  font-size: var(--mt-text-sm);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.acc-niveau::before {
+  content: '';
+  width: .55rem;
+  height: .55rem;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.acc-niveau[data-niveau="urgent"] { background: var(--mt-danger-soft); color: var(--mt-danger); }
+.acc-niveau[data-niveau="attention"] { background: var(--mt-warning-soft); color: var(--mt-warning); }
+.acc-niveau[data-niveau="inconnu"] { background: var(--mt-bg); color: var(--mt-muted); }
+
+/* ---------- Queue (supervisor alerts / tutor "À traiter") ---------- */
+.acc-file {
+  display: grid;
+  gap: var(--mt-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.acc-file li {
+  display: grid;
+  grid-template-columns: 8.5rem minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--mt-space-4);
+  padding: var(--mt-space-3) var(--mt-space-4);
+  border: 1px solid var(--mt-line);
+  border-inline-start: 5px solid var(--mt-info);
+  border-radius: var(--mt-radius-md);
+  background: var(--mt-surface);
+}
+
+.acc-file li[data-gravite="critical"] { border-inline-start-color: var(--mt-danger); background: #FFF8F6; }
+.acc-file li[data-gravite="warning"] { border-inline-start-color: var(--mt-warning); }
+
+.acc-gravite {
+  justify-self: start;
+  padding: .2rem .65rem;
+  border-radius: var(--mt-radius-pill);
+  background: var(--mt-info-soft);
+  color: var(--mt-info);
+  font-size: var(--mt-text-sm);
+  font-weight: 700;
+}
+
+.acc-gravite[data-gravite="critical"] { background: var(--mt-danger); color: var(--mt-on-primary); }
+.acc-gravite[data-gravite="warning"] { background: var(--mt-warning-soft); color: var(--mt-warning); }
+
+.acc-file-texte {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.mt-app .acc-file-texte p {
+  margin: 0;
+  color: var(--mt-ink);
+}
+
+.acc-file-titre strong {
+  color: var(--mt-ink);
+}
+
+.acc-file-titre span {
+  color: var(--mt-muted);
+  font-weight: 600;
+}
+
+.mt-app .acc-file-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--mt-space-2);
+  color: var(--mt-muted);
+  font-size: var(--mt-text-sm);
+}
+
+.acc-file-note {
+  color: var(--mt-muted);
+}
+
+.acc-statut {
+  padding: .05rem .55rem;
+  border: 1px solid var(--mt-line-strong);
+  border-radius: var(--mt-radius-pill);
+  font-size: var(--mt-text-xs);
+  font-weight: 650;
+}
+
+.acc-statut[data-statut="new"] {
+  border-color: var(--mt-primary);
+  color: var(--mt-primary);
+}
+
+/* ---------- SUPERVISOR: queue + overview side by side ---------- */
+.acc-colonnes {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(300px, 1fr);
+  gap: var(--mt-space-5);
+  align-items: start;
+}
+
+.acc-suivi {
+  display: grid;
+  gap: var(--mt-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Each row is ONE button that opens the general file */
+.acc-suivi button {
+  display: grid;
+  gap: var(--mt-space-2);
+  width: 100%;
+  padding: var(--mt-space-3) var(--mt-space-4);
+  border: 1px solid var(--mt-line);
+  border-inline-start: 5px solid var(--mt-success);
+  border-radius: var(--mt-radius-md);
+  background: var(--mt-surface);
+  color: var(--mt-ink);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.acc-suivi button[data-niveau="urgent"] { border-inline-start-color: var(--mt-danger); }
+.acc-suivi button[data-niveau="attention"] { border-inline-start-color: var(--mt-warning); }
+
+.acc-suivi button:hover {
+  border-color: var(--mt-primary-line);
+  background: var(--mt-primary-soft);
+}
+
+.acc-suivi-nom {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--mt-space-2);
+  font-weight: 700;
+}
+
+.acc-suivi-progression {
+  display: grid;
+  gap: 4px;
+  color: var(--mt-muted);
+  font-size: var(--mt-text-sm);
+}
+
+.acc-suivi-chiffres {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--mt-space-1) var(--mt-space-4);
+  color: var(--mt-muted);
+  font-size: var(--mt-text-sm);
+}
+
+.acc-suivi-chiffres strong {
+  color: var(--mt-ink);
+}
+
+.acc-suivi-chiffres [data-alerte="true"] strong {
+  color: var(--mt-danger);
+}
+
+/* ---------- TUTOR: patient cards ---------- */
+.acc-cartes {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: var(--mt-space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.acc-carte {
+  display: grid;
+  align-content: start;
+  gap: var(--mt-space-4);
+  border-top: 6px solid var(--mt-success);
+}
+
+.acc-carte[data-niveau="urgent"] { border-top-color: var(--mt-danger); }
+.acc-carte[data-niveau="attention"] { border-top-color: var(--mt-warning); }
+.acc-carte[data-niveau="inconnu"] { border-top-color: var(--mt-line-strong); }
+
+.acc-carte-haut {
+  display: flex;
+  align-items: center;
+  gap: var(--mt-space-3);
+}
+
+.acc-carte-haut > div {
+  display: grid;
+  justify-items: start;
+  gap: 4px;
+  min-width: 0;
+}
+
+.mt-app .acc-carte-haut h3 {
+  margin: 0;
+  color: var(--mt-ink);
+  font-size: var(--mt-text-lg);
+}
+
+.acc-carte-progression {
+  display: grid;
+  gap: var(--mt-space-1);
+}
+
+.mt-app .acc-carte-progression p {
+  margin: 0;
+  color: var(--mt-muted);
+  font-size: var(--mt-text-sm);
+}
+
+.acc-carte-progression strong {
+  color: var(--mt-ink);
+}
+
+.acc-faits {
+  display: grid;
+  gap: var(--mt-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.acc-faits li {
+  display: flex;
+  align-items: center;
+  gap: var(--mt-space-2);
+  color: var(--mt-ink);
+}
+
+.acc-faits li .meditrack-icone {
+  --icone-taille: 20px;
+  color: var(--mt-muted);
+}
+
+.acc-faits li[data-ton="danger"] { color: var(--mt-danger); font-weight: 650; }
+.acc-faits li[data-ton="danger"] .meditrack-icone { color: var(--mt-danger); }
+.acc-faits li[data-ton="attention"] { color: var(--mt-warning); font-weight: 650; }
+.acc-faits li[data-ton="attention"] .meditrack-icone { color: var(--mt-warning); }
+
+.acc-carte-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--mt-space-2);
+}
+
+.acc-carte-actions .mt-btn--primaire {
+  flex: 1 1 100%;
+}
+
+.acc-carte-actions .mt-btn--petit {
+  flex: 1 1 auto;
+}
+
+/* Permissions: a compact expandable block at the bottom of the card */
+.acc-droits {
+  border-top: 1px solid var(--mt-line);
+  padding-top: var(--mt-space-2);
+}
+
+.acc-droits summary {
+  display: flex;
+  align-items: center;
+  gap: var(--mt-space-2);
+  min-height: 44px;
+  color: var(--mt-ink);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.acc-droits summary .meditrack-icone {
+  --icone-taille: 20px;
+  color: var(--mt-sage-deep);
+}
+
+.acc-droits ul {
+  display: grid;
+  gap: 4px;
+  margin: 0 0 var(--mt-space-2);
+  padding: 0;
+  list-style: none;
+}
+
+.acc-droits li {
+  display: flex;
+  align-items: center;
+  gap: var(--mt-space-2);
+  color: var(--mt-ink);
+}
+
+.acc-droits li .meditrack-icone {
+  --icone-taille: 18px;
+  color: var(--mt-success);
+}
+
+.mt-app .acc-droits p {
+  margin: 0 0 var(--mt-space-2);
+  color: var(--mt-ink);
+}
+
+.mt-app .acc-droits .acc-droits-note {
+  color: var(--mt-muted);
+  font-size: var(--mt-text-sm);
+}
+
+.acc-fin {
+  display: grid;
+  gap: var(--mt-space-2);
+  padding-top: var(--mt-space-2);
+  border-top: 1px dashed var(--mt-line-strong);
+}
+
+/* "Stop accompanying": a quiet text button, never the main action */
+.acc-fin-lien {
+  justify-self: start;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--mt-danger);
+  font: inherit;
+  font-size: var(--mt-text-sm);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.acc-fin-confirmation {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--mt-space-2);
+}
+
+.mt-app .acc-fin-confirmation p {
+  flex: 1 1 100%;
+  margin: 0;
+  color: var(--mt-danger);
+  font-weight: 600;
+}
+
+/* ---------- Invitations (InvitationsAccompagnement.jsx) on the tutor home ---------- */
+.acc .tableau-carte[aria-labelledby="tuteur-invitations"] {
+  border-inline-start: 6px solid var(--mt-warning);
+}
+
+.acc .accompagnants-actions button {
+  min-height: var(--mt-touch);
+  padding-inline: var(--mt-space-5);
+  border-radius: var(--mt-radius-md);
+}
+
+.acc .accompagnants-actions .accompagnants-bouton-principal {
+  border-color: var(--mt-primary);
+  background: var(--mt-primary);
+  color: var(--mt-on-primary);
+}
+
+/* ---------- The alert opened with "Examiner" (SuiviPatients.jsx) ---------- */
+.mt-app .accompagnement-elements li[data-cible="true"] {
+  padding: var(--mt-space-3);
+  border-radius: var(--mt-radius-md);
+  outline: 3px solid var(--mt-primary);
+  outline-offset: 2px;
+  background: var(--mt-primary-soft);
+}
+
+.accompagnement-cible {
+  display: inline-block;
+  margin-bottom: 4px;
+  padding: .1rem .6rem;
+  border-radius: var(--mt-radius-pill);
+  background: var(--mt-primary);
+  color: var(--mt-on-primary);
+  font-size: var(--mt-text-xs);
+  font-weight: 700;
+}
+
+/* ---------- Patient files page (SuiviPatients.jsx) ---------- */
+.mt-app .accompagnement-grille {
+  grid-template-columns: minmax(240px, 300px) minmax(0, 1fr);
+  gap: var(--mt-space-5);
+  align-items: start;
+}
+
+.mt-app .accompagnement-patients {
+  display: grid;
+  gap: var(--mt-space-2);
+}
+
+.mt-app .accompagnement-grille .accompagnement-patients button {
+  width: 100%;
+  min-height: 56px;
+  padding: var(--mt-space-2) var(--mt-space-4);
+  border: 1.5px solid var(--mt-line);
+  border-radius: var(--mt-radius-md);
+  background: var(--mt-surface);
+  color: var(--mt-ink);
+  font: inherit;
+  font-weight: 600;
+  text-align: start;
+}
+
+.mt-app .accompagnement-grille .accompagnement-patients button[aria-pressed="true"] {
+  border-color: var(--mt-primary);
+  background: var(--mt-primary);
+  color: var(--mt-on-primary);
+}
+
+.mt-app .accompagnement-fiche > h2 {
+  margin: 0;
+  color: var(--mt-ink);
+  font-family: var(--mt-font-display);
+  font-size: var(--mt-text-2xl);
+}
+
+.mt-app .accompagnement-gestion button {
+  min-height: var(--mt-touch);
+}
+
+/* ---------- Invitations (InvitationsAccompagnement.jsx) on the tutor home ---------- */
+.acc .tableau-carte[aria-labelledby="tuteur-invitations"] {
+  border-inline-start: 6px solid var(--mt-warning);
+}
+
+.acc .accompagnants-actions button {
+  min-height: var(--mt-touch);
+  padding-inline: var(--mt-space-5);
+  border-radius: var(--mt-radius-md);
+}
+
+.acc .accompagnants-actions .accompagnants-bouton-principal {
+  border-color: var(--mt-primary);
+  background: var(--mt-primary);
+  color: var(--mt-on-primary);
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 1180px) {
+  .acc-colonnes {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 900px) {
+  .acc-file li {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--mt-space-2);
+  }
+
+  .mt-app .accompagnement-grille {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 480px) {
+  .acc-cartes {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

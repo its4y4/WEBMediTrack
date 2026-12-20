@@ -1,0 +1,744 @@
+/* =====================================================================
+   PLANNING (PlanningPatient.jsx) — week calendar + day schedule
+   Every dose state has a colour, a symbol AND a word (never colour alone).
+   ===================================================================== */
+
+.planning {
+  display: grid;
+  gap: var(--mt-space-5);
+}
+
+/* ---------- Title ---------- */
+.planning-entete {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--mt-space-4);
+}
+
+.mt-app .planning-titre {
+  margin: 0;
+  color: var(--mt-ink);
+  font-family: var(--mt-font-display);
+  font-size: var(--mt-text-3xl);
+  font-weight: 600;
+  line-height: 1.1;
+}
+
+.mt-app .planning-sous-titre {
+  max-width: 60ch;
+  margin: var(--mt-space-2) 0 0;
+  color: var(--mt-muted);
+}
+
+.planning-entete .mt-btn .meditrack-icone,
+.planning-fleche-retour .meditrack-icone svg {
+  transform: scaleX(-1);
+}
+
+[dir="rtl"] .planning-entete .mt-btn .meditrack-icone svg,
+[dir="rtl"] .planning-fleche-retour .meditrack-icone svg {
+  transform: none;
+}
+
+[dir="rtl"] .planning-entete .mt-btn .meditrack-icone {
+  transform: none;
+}
+
+/* ---------- Toolbar ---------- */
+.planning-barre {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: var(--mt-space-4);
+  padding: var(--mt-space-4);
+  border: 1px solid var(--mt-line);
+  border-radius: var(--mt-radius-lg);
+  background: var(--mt-surface);
+}
+
+.mt-app .planning-periode {
+  margin: 0;
+  color: var(--mt-ink);
+  font-size: var(--mt-text-lg);
+  font-weight: 650;
+  text-align: center;
+}
+
+.planning-periode::first-letter {
+  text-transform: uppercase;
+}
+
+.planning-navigation {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--mt-space-2);
+}
+
+.planning-navigation .mt-btn--primaire:disabled {
+  border: 1.5px dashed var(--mt-line-strong);
+  background: transparent;
+  color: var(--mt-muted);
+  box-shadow: none;
+  opacity: 1;
+}
+
+/* ---------- States: legend, badges, symbols ---------- */
+.planning-legende {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--mt-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.planning-etat {
+  display: inline-flex;
+  align-items: center;
+  gap: .4rem;
+  padding: .25rem .75rem .25rem .3rem;
+  border: 1.5px solid transparent;
+  border-radius: var(--mt-radius-pill);
+  font-size: var(--mt-text-sm);
+  font-weight: 600;
+}
+
+[dir="rtl"] .planning-etat {
+  padding: .25rem .3rem .25rem .75rem;
+}
+
+.planning-symbole {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 1.4rem;
+  height: 1.4rem;
+  border-radius: 50%;
+  font-size: .8rem;
+  font-weight: 800;
+  line-height: 1;
+}
+
+/* Colours of each state (text, background, border, symbol) */
+[data-etat="taken"] { --etat-texte: var(--mt-success); --etat-fond: var(--mt-success-soft); --etat-bord: #C9D3A9; --etat-symbole: var(--mt-success); }
+[data-etat="due"] { --etat-texte: var(--mt-warning); --etat-fond: var(--mt-warning-soft); --etat-bord: #EBCF9A; --etat-symbole: var(--mt-warning); }
+[data-etat="upcoming"] { --etat-texte: var(--mt-ink); --etat-fond: var(--mt-surface); --etat-bord: var(--mt-line-strong); --etat-symbole: var(--mt-muted); }
+[data-etat="past"] { --etat-texte: var(--mt-muted); --etat-fond: var(--mt-bg); --etat-bord: var(--mt-line); --etat-symbole: var(--mt-muted); }
+[data-etat="skipped"] { --etat-texte: var(--mt-danger); --etat-fond: var(--mt-danger-soft); --etat-bord: #E8C4BE; --etat-symbole: var(--mt-danger); }
+[data-etat="missed"] { --etat-texte: var(--mt-danger); --etat-fond: var(--mt-danger-soft); --etat-bord: var(--mt-danger); --etat-symbole: var(--mt-danger); }
+
+.planning-etat[data-etat] {
+  border-color: var(--etat-bord);
+  background: var(--etat-fond);
+  color: var(--etat-texte);
+}
+
+[data-etat] > .planning-symbole {
+  background: var(--etat-symbole);
+  color: var(--mt-surface);
+}
+
+/* "À venir": dashed border, the time has not arrived yet (nothing to do) */
+.planning-etat[data-etat="upcoming"],
+.planning-evenement[data-etat="upcoming"],
+.planning-carte[data-etat="upcoming"] {
+  border-style: dashed;
+  border-inline-start-style: solid;
+}
+
+.planning-retour .meditrack-icone {
+  --icone-taille: 22px;
+}
+
+.planning-retour {
+  align-items: center;
+  font-size: var(--mt-text-base);
+  font-weight: 550;
+}
+
+/* ---------- Loading ---------- */
+.planning-chargement {
+  display: grid;
+  gap: var(--mt-space-4);
+}
+
+.planning-chargement .mt-squelette {
+  height: 3rem;
+}
+
+/* ---------- WEEK VIEW ---------- */
+.planning-semaine-cadre {
+  padding: 0;
+  overflow-x: auto;
+}
+
+.planning-semaine {
+  display: grid;
+  grid-template-columns: 4.4rem repeat(7, minmax(112px, 1fr));
+  grid-template-rows: auto var(--hauteur-grille);
+  min-width: 860px;
+}
+
+.planning-coin {
+  position: sticky;
+  top: 0;
+  border-bottom: 1px solid var(--mt-line);
+  background: var(--mt-surface);
+}
+
+.planning-jour-entete {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  padding: var(--mt-space-3) var(--mt-space-1);
+  border: 0;
+  border-bottom: 1px solid var(--mt-line);
+  border-inline-start: 1px solid var(--mt-line);
+  background: var(--mt-surface);
+  color: var(--mt-ink);
+  font: inherit;
+  cursor: pointer;
+}
+
+.planning-jour-entete:hover {
+  background: var(--mt-cream);
+}
+
+.planning-jour-nom {
+  color: var(--mt-muted);
+  font-size: var(--mt-text-sm);
+  font-weight: 600;
+  text-transform: capitalize;
+}
+
+.planning-jour-numero {
+  display: grid;
+  place-items: center;
+  width: 2.6rem;
+  height: 2.6rem;
+  border-radius: 50%;
+  font-family: var(--mt-font-display);
+  font-size: var(--mt-text-xl);
+  font-weight: 600;
+}
+
+.planning-jour-entete[data-aujourdhui="true"] .planning-jour-numero {
+  background: var(--mt-primary);
+  color: var(--mt-on-primary);
+}
+
+.planning-jour-entete[data-aujourdhui="true"] .planning-jour-nom {
+  color: var(--mt-primary);
+}
+
+.planning-jour-total {
+  color: var(--mt-muted);
+  font-size: var(--mt-text-xs);
+}
+
+/* Hour labels on the side */
+.planning-heures {
+  display: flex;
+  flex-direction: column;
+  border-inline-end: 1px solid var(--mt-line);
+}
+
+.planning-heures span[data-vide="true"] {
+  opacity: .55;
+}
+
+.planning-heures span {
+  padding: 2px var(--mt-space-2) 0;
+  color: var(--mt-muted);
+  font-size: var(--mt-text-xs);
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+  transform: translateY(-.6em);
+}
+
+.planning-heures span:first-child {
+  transform: none;
+}
+
+/* A day column: one row per hour (thin rows for hours without any dose) */
+.planning-colonne {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  border-inline-start: 1px solid var(--mt-line);
+}
+
+.planning-case {
+  flex: none;
+  border-bottom: 1px solid var(--mt-line);
+}
+
+.planning-case[data-vide="true"] {
+  background: repeating-linear-gradient(135deg, transparent 0 6px, rgba(231, 220, 198, .35) 6px 7px);
+}
+
+.planning-colonne[data-aujourdhui="true"] {
+  background-color: rgba(241, 227, 226, .45);
+}
+
+.planning-colonne[data-passe="true"] {
+  background-color: rgba(243, 236, 216, .35);
+}
+
+/* A dose (or several at the same time) as a calendar event */
+.planning-evenement {
+  position: absolute;
+  inset-inline-start: calc(4px + (100% - 8px) * var(--colonne) / var(--colonnes));
+  width: calc((100% - 8px) / var(--colonnes) - 3px);
+  display: grid;
+  align-content: start;
+  gap: 2px;
+  overflow: hidden;
+  padding: 6px 8px;
+  border: 1.5px solid var(--etat-bord);
+  border-inline-start-width: 5px;
+  border-inline-start-color: var(--etat-symbole);
+  border-radius: var(--mt-radius-sm);
+  background: var(--etat-fond);
+  color: var(--mt-ink);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+  z-index: 1;
+  box-shadow: 0 0 0 2px var(--mt-surface); /* separates the card from the "now" line */
+}
+
+.planning-evenement:hover,
+.planning-evenement:focus-visible {
+  z-index: 3;
+  box-shadow: var(--mt-shadow-md);
+}
+
+.planning-evenement-heure {
+  color: var(--etat-texte);
+  font-size: var(--mt-text-sm);
+  font-weight: 750;
+}
+
+.planning-evenement-ligne {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  font-size: .95rem;
+  font-weight: 650;
+  line-height: 1.3;
+}
+
+.planning-evenement-ligne bdi {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.planning-evenement-ligne .planning-symbole {
+  width: 1.05rem;
+  height: 1.05rem;
+  font-size: .62rem;
+}
+
+/* The "now" line in today's column */
+.planning-maintenant {
+  position: absolute;
+  inset-inline: 0;
+  z-index: 0; /* under the dose cards: never crosses a medicine name */
+  height: 2px;
+  background: var(--mt-primary);
+  pointer-events: none;
+}
+
+.planning-maintenant::before {
+  content: '';
+  position: absolute;
+  inset-inline-start: -6px;
+  top: -5px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--mt-primary);
+}
+
+/* Footer of the week grid: show earlier / later hours */
+.planning-semaine-pied {
+  display: flex;
+  justify-content: center;
+  padding: var(--mt-space-2);
+  border-top: 1px solid var(--mt-line);
+}
+
+/* ---------- WEEK AS A LIST (phones) ---------- */
+.planning-semaine-liste {
+  display: grid;
+  gap: var(--mt-space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.planning-semaine-liste > li {
+  display: grid;
+  gap: var(--mt-space-2);
+  padding: var(--mt-space-3) var(--mt-space-4);
+}
+
+.planning-semaine-liste > li[data-aujourdhui="true"] {
+  border-color: var(--mt-primary);
+  box-shadow: 0 0 0 1px var(--mt-primary);
+}
+
+.planning-liste-jour {
+  display: flex;
+  align-items: center;
+  gap: var(--mt-space-2);
+  min-height: var(--mt-touch);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--mt-ink);
+  font: inherit;
+  font-weight: 700;
+  text-align: start;
+  cursor: pointer;
+}
+
+.planning-liste-jour > span:first-child {
+  flex: 1;
+}
+
+.planning-liste-jour > span:first-child::first-letter {
+  text-transform: uppercase;
+}
+
+.planning-liste-aujourdhui {
+  padding: .1rem .6rem;
+  border-radius: var(--mt-radius-pill);
+  background: var(--mt-primary);
+  color: var(--mt-on-primary);
+  font-size: var(--mt-text-xs);
+}
+
+.planning-semaine-liste ul {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.planning-liste-prise {
+  display: grid;
+  grid-template-columns: 3.2rem minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 4px var(--mt-space-2);
+  padding-block: var(--mt-space-2);
+  border-top: 1px solid var(--mt-line);
+}
+
+.planning-liste-prise time {
+  font-weight: 700;
+}
+
+.planning-liste-prise bdi {
+  font-weight: 600;
+}
+
+.planning-liste-prise .planning-etat {
+  font-size: var(--mt-text-xs);
+}
+
+.planning-jours-passes {
+  padding: var(--mt-space-3) var(--mt-space-4);
+}
+
+.planning-jours-passes summary {
+  min-height: var(--mt-touch);
+  display: flex;
+  align-items: center;
+  color: var(--mt-primary);
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.planning-jours-passes .planning-semaine-liste {
+  margin-top: var(--mt-space-2);
+}
+
+/* ---------- DAY VIEW ---------- */
+.planning-jour {
+  display: grid;
+  gap: var(--mt-space-4);
+}
+
+/* Strip with the 7 days of the week */
+.planning-ruban {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: var(--mt-space-2);
+}
+
+.planning-ruban-jour {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  min-height: 84px;
+  padding: var(--mt-space-2) var(--mt-space-1);
+  border: 1.5px solid var(--mt-line);
+  border-radius: var(--mt-radius-md);
+  background: var(--mt-surface);
+  color: var(--mt-ink);
+  font: inherit;
+  cursor: pointer;
+}
+
+.planning-ruban-jour span {
+  color: var(--mt-muted);
+  font-size: var(--mt-text-sm);
+  text-transform: capitalize;
+}
+
+.planning-ruban-jour strong {
+  font-family: var(--mt-font-display);
+  font-size: var(--mt-text-xl);
+  line-height: 1.1;
+}
+
+.planning-ruban-jour small {
+  color: var(--mt-muted);
+  font-size: var(--mt-text-xs);
+}
+
+.planning-ruban-jour[data-aujourdhui="true"] {
+  border-color: var(--mt-primary-line);
+}
+
+.planning-ruban-jour[data-aujourdhui="true"] span {
+  color: var(--mt-primary);
+  font-weight: 650;
+}
+
+.planning-ruban-jour[aria-pressed="true"] {
+  border-color: var(--mt-primary);
+  background: var(--mt-primary);
+}
+
+.planning-ruban-jour[aria-pressed="true"] :is(span, strong, small) {
+  color: var(--mt-on-primary);
+}
+
+/* Time-based schedule of one day */
+.planning-agenda {
+  margin: 0;
+  padding: var(--mt-space-2) var(--mt-space-5);
+  list-style: none;
+}
+
+.planning-agenda-heure {
+  display: grid;
+  grid-template-columns: 4.2rem minmax(0, 1fr);
+  gap: var(--mt-space-4);
+  min-height: 88px;
+  padding-block: var(--mt-space-3);
+  border-bottom: 1px solid var(--mt-line);
+}
+
+.planning-agenda-heure:last-child {
+  border-bottom: 0;
+}
+
+/* Hours without a dose stay visible (the day keeps its shape) but small */
+.planning-agenda-heure[data-vide="true"] {
+  min-height: 40px;
+  padding-block: var(--mt-space-2);
+}
+
+.mt-app .planning-agenda-rien {
+  margin: 0;
+  color: var(--mt-muted);
+  font-size: var(--mt-text-sm);
+  font-style: italic;
+}
+
+.planning-agenda-libelle {
+  padding-top: var(--mt-space-1);
+  color: var(--mt-muted);
+  font-size: var(--mt-text-sm);
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+
+.planning-agenda-contenu,
+.planning-agenda-bloc {
+  display: grid;
+  gap: var(--mt-space-3);
+}
+
+.planning-ligne-maintenant {
+  display: flex;
+  align-items: center;
+  gap: var(--mt-space-2);
+  margin: 0;
+  color: var(--mt-primary);
+  font-size: var(--mt-text-sm);
+  font-weight: 700;
+}
+
+.planning-ligne-maintenant::after {
+  content: '';
+  flex: 1;
+  height: 2px;
+  background: var(--mt-primary);
+}
+
+/* A dose card in the day view */
+.planning-carte {
+  display: grid;
+  gap: var(--mt-space-2);
+  padding: var(--mt-space-4) var(--mt-space-5);
+  border: 1.5px solid var(--etat-bord);
+  border-inline-start-width: 6px;
+  border-inline-start-color: var(--etat-symbole);
+  border-radius: var(--mt-radius-md);
+  background: var(--mt-surface);
+}
+
+.planning-carte[data-etat="due"] {
+  background: linear-gradient(90deg, var(--mt-warning-soft), var(--mt-surface) 60%);
+}
+
+[dir="rtl"] .planning-carte[data-etat="due"] {
+  background: linear-gradient(270deg, var(--mt-warning-soft), var(--mt-surface) 60%);
+}
+
+.planning-carte-haut {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--mt-space-2);
+}
+
+.planning-carte-heure {
+  color: var(--mt-ink);
+  font-family: var(--mt-font-display);
+  font-size: var(--mt-text-xl);
+  font-weight: 600;
+}
+
+.mt-app .planning-carte-nom {
+  margin: 0;
+  color: var(--mt-ink);
+  font-size: var(--mt-text-lg);
+  font-weight: 650;
+}
+
+.planning-carte-nom span {
+  color: var(--mt-muted);
+  font-weight: 500;
+}
+
+.mt-app .planning-carte-quantite {
+  margin: 0;
+  color: var(--mt-muted);
+}
+
+.mt-app .planning-carte-attente {
+  display: flex;
+  align-items: center;
+  gap: var(--mt-space-2);
+  margin: 0;
+  color: var(--mt-muted);
+  font-size: var(--mt-text-sm);
+}
+
+.planning-carte-attente .meditrack-icone {
+  --icone-taille: 18px;
+}
+
+.planning-carte-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--mt-space-2);
+  margin-top: var(--mt-space-1);
+}
+
+.mt-app .planning-note {
+  margin: 0;
+  color: var(--mt-muted);
+  font-size: var(--mt-text-sm);
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 1180px) {
+  .planning-barre {
+    grid-template-columns: 1fr;
+    justify-items: start;
+  }
+
+  .mt-app .planning-periode {
+    text-align: start;
+  }
+}
+
+@media (max-width: 719.98px) {
+  .planning-navigation {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    width: 100%;
+  }
+
+  .planning-navigation .mt-btn-primaire,
+  .planning-navigation .mt-btn--primaire {
+    grid-column: 1 / -1;
+    grid-row: 1;
+  }
+
+  /* The 7 days always fit on the screen: the count is hidden, the day stays */
+  .planning-ruban {
+    gap: 4px;
+  }
+
+  .planning-ruban-jour {
+    min-height: 64px;
+    padding-inline: 0;
+  }
+
+  .planning-ruban-jour small {
+    display: none;
+  }
+
+  .planning-agenda {
+    padding-inline: var(--mt-space-3);
+  }
+
+  .planning-legende {
+    display: none;
+  }
+
+  .planning-agenda-heure {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--mt-space-1);
+  }
+
+  .planning-agenda-heure:not([data-vide="true"]) > .planning-agenda-libelle {
+    display: none; /* each card already shows its exact time */
+  }
+
+  .planning-agenda-heure[data-vide="true"] {
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: var(--mt-space-3);
+  }
+
+  .planning-carte {
+    padding: var(--mt-space-3) var(--mt-space-4);
+  }
+
+  .planning-carte-actions .mt-btn {
+    flex: 1 1 100%;
+  }
+}

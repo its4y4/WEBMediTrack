@@ -1,20 +1,14 @@
 import { useEffect, useRef, useState } from 'react'
 import { useLangue } from './langue.js'
-import StockMedicaments from './StockMedicaments.jsx'
+import StockAttention from './StockAttention.jsx'
 import IndicateurObservance from './IndicateurObservance.jsx'
-import RappelsPrises from './RappelsPrises.jsx'
 import EspacePatient from './EspacePatient.jsx'
 import { IconeMediTrack } from './IdentiteMediTrack.jsx'
 import { lirePreferencesPatient } from './preferencesPatient.js'
 import { completerHeuresConfirmation, priseConfirmeeEnRetard } from './retardPrise.js'
 import { urlApi } from './configApi.js'
-
-const statuts = {
-  pending: 'À confirmer',
-  taken: 'Confirmée',
-  skipped: 'Non prise',
-  missed: 'Sans réponse', // no answer at all (set by the system, never by a button)
-}
+import { estRepondable, etatPrise, horlogeServeur, libellesEtat } from './etatPrise.js'
+import './TableauPatient.css'
 
 const urlPlanning = `${urlApi}/schedules/today`
 const intervalleActualisation = 30_000
@@ -23,26 +17,27 @@ const intervalleActualisation = 30_000
 // or without answer earlier today ("missed", Laravel accepts an answer the same day)
 const estOuverte = (prise) => prise.status === 'pending' || prise.status === 'missed'
 
-// Its time has passed: it must be "regularised" (confirmed or reported as not taken)
-const aRegulariser = (prise) => Boolean(prise.can_mark_missed) || prise.status === 'missed'
-
-function ActionsPrise({ prise, enCours, enregistrer, t }) {
+function ActionsPrise({ prise, enCours, enregistrer, t, surFonce = false }) {
   return (
-    <div className="tableau-actions-prise">
+    <div className="tdb-actions">
       <button
-        className="tableau-action-principale"
+        className={`mt-btn ${surFonce ? 'mt-btn--clair mt-btn--grand' : 'mt-btn--primaire'}`}
         type="button"
         disabled={enCours}
         onClick={() => enregistrer(prise, 'taken')}
       >
+        <IconeMediTrack nom="confirmee" />
         {t('Confirmer la prise')}
       </button>
 
-      {aRegulariser(prise) && (
-        <button type="button" disabled={enCours} onClick={() => enregistrer(prise, 'skipped')}>
-          {t('J’ai oublié')}
-        </button>
-      )}
+      <button
+        className={`mt-btn ${surFonce ? 'mt-btn--contour-clair mt-btn--grand' : 'mt-btn--secondaire'}`}
+        type="button"
+        disabled={enCours}
+        onClick={() => enregistrer(prise, 'skipped')}
+      >
+        {t('J’ai oublié')}
+      </button>
     </div>
   )
 }
@@ -59,9 +54,9 @@ export default function TableauDeBord({
   const [messageEnregistrement, setMessageEnregistrement] = useState('')
   const [confirmationEnCours, setConfirmationEnCours] = useState(false)
   const [versionStock, setVersionStock] = useState(0)
-  const [alertesStock, setAlertesStock] = useState(null)
   const [versionObservance, setVersionObservance] = useState(0)
-  const [observance, setObservance] = useState(null)
+  // The 7-day rate is shown by IndicateurObservance itself; setObservance must stay a stable function
+  const [, setObservance] = useState(null)
   const [maintenant, setMaintenant] = useState(() => Date.now())
   const [preferences] = useState(() => lirePreferencesPatient(utilisateur.id))
   const suiviPlanning = useRef(null)
@@ -208,6 +203,14 @@ export default function TableauDeBord({
         setMessageEnregistrement(
           'Prise enregistrée. Le stock enregistré était insuffisant : pensez à le mettre à jour dans « Mes médicaments ».'
         )
+      } else {
+        // Clear feedback after every answer (important for less confident users)
+        setMessageEnregistrement({
+          texte: statut === 'taken'
+            ? 'C’est noté : la prise de {nom} est confirmée.'
+            : 'C’est noté : {nom} n’a pas été pris.',
+          nom: prise.medication_name,
+        })
       }
 
       const [priseEnregistree] = await completerHeuresConfirmation(
@@ -236,27 +239,55 @@ export default function TableauDeBord({
 
   const prisesDuJour = prises ?? []
   const prisesConfirmees = prisesDuJour.filter((prise) => prise.status === 'taken')
+  // Same clock as the rest of the app: buttons appear by themselves when the time arrives
+  const horloge = horlogeServeur(maintenant)
+  const aRegulariser = (prise) => estRepondable(prise, horloge)
   const prisesRestantes = prisesDuJour.filter(estOuverte)
   const prisesDues = prisesRestantes.filter(aRegulariser)
   const prochainePrise = prisesRestantes.find((prise) => !aRegulariser(prise))
-  const priseEnAvant = modeSimplifie ? null : prisesDues[0] ?? prochainePrise
-  const message = messageEnregistrement || messageChargement
+  const texteMessage = (valeur) => typeof valeur === 'string' ? t(valeur) : t(valeur.texte, { nom: valeur.nom })
 
-  const nombreAlertes = alertesStock?.length ?? 0
-  const afficherRappels = preferences.afficherRappels && prisesDuJour.length > 0
-  const afficherAlertesStock = preferences.afficherAlertesStock && nombreAlertes > 0
-  const afficherNotifications = afficherRappels || afficherAlertesStock
-  const date = new Intl.DateTimeFormat(locale, {
-    dateStyle: 'full',
-  }).format(new Date(maintenant))
+  const date = new Intl.DateTimeFormat(locale, { dateStyle: 'full' }).format(new Date(maintenant))
   const heure = new Intl.DateTimeFormat(locale, { timeStyle: 'short' }).format(new Date(maintenant))
-  const tauxObservance = observance?.rate == null
-    ? '—'
-    : new Intl.NumberFormat(locale, { style: 'percent', maximumFractionDigits: 1 })
-      .format(observance.rate / 100)
   const prenom = utilisateur.name?.trim().split(/\s+/)[0]
 
-  const montrerNotifications = !modeSimplifie && afficherNotifications
+  const enChargement = prises === null && messageChargement === 'Chargement des prises…'
+  const erreurChargement = prises === null && !enChargement ? messageChargement : ''
+  const journeeVide = prises !== null && prisesDuJour.length === 0
+  const toutRenseigne = prisesDuJour.length > 0 && prisesRestantes.length === 0
+  const prisesAVenir = prisesRestantes.filter((prise) => !aRegulariser(prise))
+  const nonPrises = prisesDuJour.filter((prise) => prise.status === 'skipped' || prise.status === 'missed').length
+  const tonMessage = typeof messageEnregistrement === 'object' && messageEnregistrement ? 'succes' : 'attention'
+
+  // The large card: the first dose waiting for an answer, otherwise the next upcoming one
+  const priseVedette = prisesDues[0] ?? prochainePrise ?? null
+  const vedetteRepondable = priseVedette !== null && aRegulariser(priseVedette)
+  const autresDues = prisesDues.length > 1 ? prisesDues.length - 1 : 0
+
+  // "dans 2 h 05": time left before an upcoming dose
+  function delaiAvant(prise) {
+    const minutes = Math.max(0, Math.round((
+      Date.parse(`${prise.scheduled_at.replace(' ', 'T')}Z`) - maintenant) / 60000))
+    const heures = Math.floor(minutes / 60)
+    return heures > 0
+      ? t('dans {heures} h {minutes}', { heures, minutes: String(minutes % 60).padStart(2, '0') })
+      : t('dans {minutes} min', { minutes })
+  }
+
+  // Ring of the day: confirmed doses out of all doses of the day
+  const rayon = 52
+  const circonference = 2 * Math.PI * rayon
+  const part = prisesDuJour.length > 0 ? prisesConfirmees.length / prisesDuJour.length : 0
+
+  const resume = journeeVide
+    ? t('Aucune prise prévue aujourd’hui.')
+    : toutRenseigne
+      ? t('Toutes vos prises du jour sont renseignées.')
+      : prisesDues.length > 0 && preferences.afficherRappels
+        ? t('{nombre} prise(s) attend(ent) votre réponse.', { nombre: prisesDues.length })
+        : prochainePrise
+          ? t('Prochaine prise à {heure}.', { heure: prochainePrise.scheduled_at.slice(11, 16) })
+          : ''
 
   return (
     <EspacePatient
@@ -265,198 +296,220 @@ export default function TableauDeBord({
       token={token}
       pageActive="tableauDeBord"
     >
-      <main className="tableau-jour" data-mode-simplifie={modeSimplifie}>
-        <div className="tableau-titre">
-          {modeSimplifie ? (
-            <>
-              <h1>{t('Mode simplifié')}</h1>
-              <button type="button" onClick={espace.ouvrirTableauDeBord}>
-                {t('Revenir au tableau de bord complet')}
-              </button>
-            </>
-          ) : (
-            <>
-              <div>
-                <h1>{t('Bonjour,')} <bdi>{prenom}</bdi></h1>
-                <p>{t('Voici les prises enregistrées dans votre traitement pour aujourd’hui.')}</p>
+      <div className="tdb mt-zone" data-mode-simplifie={modeSimplifie}>
+        {/* ---------- Greeting ---------- */}
+        <header className="tdb-entete">
+          <div>
+            <p className="tdb-surtitre">
+              <IconeMediTrack nom="calendrier" />
+              <span>{date}</span>
+              <span aria-hidden="true">·</span>
+              <bdi dir="ltr">{heure}</bdi>
+            </p>
+            <h1 className="tdb-titre">
+              {modeSimplifie ? t('Mode simplifié') : <>{t('Bonjour,')} <bdi>{prenom}</bdi></>}
+            </h1>
+            {!enChargement && resume && <p className="tdb-resume">{resume}</p>}
+          </div>
+          {modeSimplifie && (
+            <button className="mt-btn mt-btn--secondaire" type="button" onClick={espace.ouvrirTableauDeBord}>
+              {t('Revenir au tableau de bord complet')}
+            </button>
+          )}
+        </header>
+
+        {messageEnregistrement && (
+          <p className="mt-alerte tdb-retour" data-ton={tonMessage} role="status">
+            <IconeMediTrack nom={tonMessage === 'succes' ? 'confirmee' : 'alerte'} />
+            <span>{texteMessage(messageEnregistrement)}</span>
+          </p>
+        )}
+
+        {erreurChargement && <p className="mt-alerte" data-ton="danger" role="alert">{t(erreurChargement)}</p>}
+
+        {/* ---------- Row 1: the large card + the day at a glance ---------- */}
+        <div className="tdb-haut">
+          {enChargement ? (
+            <div className="mt-carte mt-carte--vin tdb-vedette" role="status">
+              <span className="mt-visuellement-cache">{t('Chargement des prises…')}</span>
+              <span className="tdb-squelette-clair" aria-hidden="true" />
+              <span className="tdb-squelette-clair tdb-squelette-clair--court" aria-hidden="true" />
+            </div>
+          ) : priseVedette ? (
+            <section
+              className="mt-carte mt-carte--vin tdb-vedette"
+              data-etat={vedetteRepondable ? 'due' : 'upcoming'}
+              aria-labelledby="tdb-vedette-nom"
+            >
+              <div className="tdb-vedette-haut">
+                <p className="tdb-vedette-libelle">
+                  {t(vedetteRepondable ? 'Prise à confirmer' : 'Prochaine prise')}
+                </p>
+                <span className="tdb-vedette-etat" data-etat={vedetteRepondable ? (priseVedette.status === 'missed' ? 'missed' : 'due') : 'upcoming'}>
+                  {vedetteRepondable
+                    ? t(priseVedette.status === 'missed' ? 'Sans réponse' : 'À confirmer')
+                    : <><IconeMediTrack nom="horloge" />{t('À venir')}</>}
+                </span>
               </div>
-              <p className="tableau-date">
-                <strong>{date}</strong>
-                <span><bdi>{heure}</bdi> · <bdi>{utilisateur.name}</bdi></span>
-              </p>
-            </>
+
+              <div className="tdb-vedette-corps">
+                <time className="tdb-vedette-heure" dir="ltr">{priseVedette.scheduled_at.slice(11, 16)}</time>
+                <div>
+                  <h2 id="tdb-vedette-nom" className="tdb-vedette-nom"><bdi>{priseVedette.medication_name}</bdi></h2>
+                  {priseVedette.dosage && <p className="tdb-vedette-dosage"><bdi>{priseVedette.dosage}</bdi></p>}
+                </div>
+              </div>
+
+              {vedetteRepondable ? (
+                <>
+                  <ActionsPrise
+                    prise={priseVedette}
+                    enCours={confirmationEnCours}
+                    enregistrer={enregistrerPrise}
+                    t={t}
+                    surFonce
+                  />
+                  <p className="tdb-vedette-aide">
+                    {t('Appuyez sur « Confirmer la prise » une fois le médicament pris.')}
+                    {autresDues > 0 && <> {t('{nombre} autre(s) prise(s) à confirmer plus bas.', { nombre: autresDues })}</>}
+                  </p>
+                </>
+              ) : (
+                <p className="tdb-vedette-attente">
+                  <strong>{delaiAvant(priseVedette)}</strong>
+                  <span>{t('Vous pourrez confirmer cette prise à partir de {heure}.', { heure: priseVedette.scheduled_at.slice(11, 16) })}</span>
+                </p>
+              )}
+            </section>
+          ) : (
+            <section className="mt-carte mt-carte--vin tdb-vedette" data-etat="termine">
+              <div className="tdb-vedette-fin">
+                <IconeMediTrack nom={journeeVide ? 'calendrier' : 'confirmee'} />
+                <div>
+                  <h2 className="tdb-vedette-nom">
+                    {t(journeeVide ? 'Aucune prise prévue aujourd’hui.' : 'Toutes les prises du jour sont renseignées.')}
+                  </h2>
+                  <p className="tdb-vedette-aide">
+                    {t(journeeVide
+                      ? 'Les prises apparaissent ici dès qu’un traitement est planifié.'
+                      : 'Rien d’autre à confirmer pour aujourd’hui.')}
+                  </p>
+                </div>
+              </div>
+            </section>
+          )}
+
+          {!modeSimplifie && (
+            <section className="mt-carte tdb-jour" aria-labelledby="tdb-jour-titre">
+              <h2 id="tdb-jour-titre" className="mt-carte-titre">{t('Aujourd’hui')}</h2>
+              <div className="tdb-anneau">
+                <svg viewBox="0 0 120 120" aria-hidden="true">
+                  <circle cx="60" cy="60" r={rayon} className="tdb-anneau-fond" />
+                  <circle
+                    cx="60"
+                    cy="60"
+                    r={rayon}
+                    className="tdb-anneau-valeur"
+                    strokeDasharray={circonference}
+                    strokeDashoffset={circonference * (1 - part)}
+                  />
+                </svg>
+                <p className="tdb-anneau-texte">
+                  <strong>{prisesConfirmees.length}<span>/{prisesDuJour.length}</span></strong>
+                  <span>{t('confirmées')}</span>
+                </p>
+              </div>
+              <ul className="tdb-compteurs">
+                <li data-etat="taken"><span>{t('Confirmées')}</span><strong>{prisesConfirmees.length}</strong></li>
+                <li data-etat="due"><span>{t('À confirmer')}</span><strong>{prisesDues.length}</strong></li>
+                <li data-etat="upcoming"><span>{t('À venir')}</span><strong>{prisesAVenir.length}</strong></li>
+                {nonPrises > 0 && <li data-etat="missed"><span>{t('Non prises ou sans réponse')}</span><strong>{nonPrises}</strong></li>}
+              </ul>
+            </section>
           )}
         </div>
 
-        {priseEnAvant && (
-          <section
-            className="tableau-carte tableau-prise-en-avant"
-            data-a-regulariser={aRegulariser(priseEnAvant)}
-            aria-labelledby="titre-prise-en-avant"
-          >
-            <div className="tableau-ligne-prise">
-              <p className="tableau-prochaine">
-                {t(aRegulariser(priseEnAvant) ? 'Prise à régulariser' : 'Prochaine prise prévue')}
-              </p>
-              <span className="tableau-statut" data-statut={aRegulariser(priseEnAvant) ? 'due' : 'pending'}>
-                {t(aRegulariser(priseEnAvant) ? 'À confirmer' : 'À venir')}
-              </span>
-            </div>
-            <div className="tableau-prise-en-avant-detail">
-              <h2 id="titre-prise-en-avant">
-                <bdi>{priseEnAvant.medication_name}</bdi>
-                {priseEnAvant.dosage && <> <bdi>{priseEnAvant.dosage}</bdi></>}
-              </h2>
-              <time dir="ltr">{priseEnAvant.scheduled_at.slice(11, 16)}</time>
-            </div>
-            <ActionsPrise
-              prise={priseEnAvant}
-              enCours={confirmationEnCours}
-              enregistrer={enregistrerPrise}
-              t={t}
-            />
-            {message && <p role="status">{t(message)}</p>}
-          </section>
-        )}
-
-        {!modeSimplifie && (
-          <dl className="tableau-resume" aria-label={t('Résumé de la journée')}>
-            <div>
-              <dt>{t('Prises confirmées aujourd’hui')} <IconeMediTrack nom="confirmee" /></dt>
-              <dd>{prises === null ? '—' : t('{confirmees} sur {total}', {
-                confirmees: prisesConfirmees.length,
-                total: prisesDuJour.length,
-              })}</dd>
-            </div>
-            <div>
-              <dt>{t('Prises à confirmer')} <IconeMediTrack nom="horloge" /></dt>
-              <dd>{prises === null ? '—' : prisesRestantes.length}</dd>
-              {prochainePrise && (
-                <dd className="tableau-resume-detail">
-                  <bdi>{prochainePrise.medication_name}</bdi> · <bdi>{prochainePrise.scheduled_at.slice(11, 16)}</bdi>
-                </dd>
-              )}
-            </div>
-            <div>
-              <dt>{t('Médicaments à stock faible')} <IconeMediTrack nom="stock" /></dt>
-              <dd>{alertesStock === null ? '—' : nombreAlertes}</dd>
-              {nombreAlertes > 0 && <dd className="tableau-resume-detail"><bdi>{alertesStock[0].name}</bdi></dd>}
-            </div>
-            <div>
-              <dt>{t('Observance sur 7 jours')} <IconeMediTrack nom="confirmee" /></dt>
-              <dd>{tauxObservance}</dd>
-              {observance?.total > 0 && (
-                <dd className="tableau-resume-detail">
-                  {t('{confirmees} prise(s) confirmée(s) sur {total} renseignée(s)', {
-                    confirmees: observance.confirmed,
-                    total: observance.total,
-                  })}
-                </dd>
-              )}
-            </div>
-          </dl>
-        )}
-
-        <div className="tableau-grille">
-          <section className="tableau-chronologie" aria-labelledby="titre-prises">
-            <div className="tableau-chronologie-titre">
-              <h2 id="titre-prises">{t('Prises du jour')}</h2>
-              <button type="button" onClick={espace.ouvrirHistorique}>
-                <IconeMediTrack nom="horloge" /> {t('Historique des prises')}
+        {/* ---------- Row 2: the day's schedule + follow-up ---------- */}
+        <div className="tdb-grille">
+          <section className="mt-carte tdb-carte" aria-labelledby="tdb-prises-titre">
+            <div className="tdb-carte-entete">
+              <h2 id="tdb-prises-titre" className="mt-carte-titre">{t('Prises du jour')}</h2>
+              <button className="mt-btn mt-btn--discret mt-btn--petit" type="button" onClick={espace.ouvrirPlanning}>
+                <IconeMediTrack nom="calendrier" />
+                {t('Planning de la semaine')}
               </button>
             </div>
 
-            {message && !priseEnAvant && <p role="status">{t(message)}</p>}
+            {enChargement && <span className="mt-squelette" style={{ height: '10rem' }} aria-hidden="true" />}
 
-            {prisesDuJour.length > 0 && (
-              <ul className="tableau-liste-prises">
-                {prisesDuJour.map((prise) => (
-                  <li key={prise.id} className="tableau-prise">
-                    <div className="tableau-ligne-prise">
-                      <div>
-                        <time className="tableau-heure" dir="ltr">{prise.scheduled_at.slice(11, 16)}</time>
-                        <strong><bdi>{prise.medication_name}</bdi></strong>
-                        {prise.dosage && <> (<bdi>{prise.dosage}</bdi>)</>}
-                      </div>
-                      <span className="tableau-statut" data-statut={prise.status}>
-                        {t(priseConfirmeeEnRetard(prise)
-                          ? 'Confirmée en retard'
-                          : (statuts[prise.status] ?? prise.status))}
-                      </span>
-                    </div>
-
-                    {estOuverte(prise) && prise.id !== priseEnAvant?.id && (
-                      <ActionsPrise
-                        prise={prise}
-                        enCours={confirmationEnCours}
-                        enregistrer={enregistrerPrise}
-                        t={t}
-                      />
-                    )}
-                  </li>
-                ))}
-              </ul>
+            {journeeVide && (
+              <p className="tdb-vide">{t('Aucune prise enregistrée pour aujourd’hui.')}</p>
             )}
 
-            <p className="tableau-aide">
-              {t('Une prise est marquée comme effectuée après votre confirmation.')}
-            </p>
+            {prisesDuJour.length > 0 && (
+              <ol className="tdb-chrono">
+                {prisesDuJour.map((prise) => {
+                  const etat = priseConfirmeeEnRetard(prise) ? 'late' : etatPrise(prise, horloge)
+                  const vedette = prise.id === priseVedette?.id
+                  return (
+                    <li key={prise.id} className="tdb-chrono-ligne" data-etat={etat} data-vedette={vedette}>
+                      <time dir="ltr">{prise.scheduled_at.slice(11, 16)}</time>
+                      <span className="tdb-chrono-point" aria-hidden="true" />
+                      <div className="tdb-chrono-corps">
+                        <div className="tdb-chrono-haut">
+                          <p className="tdb-chrono-nom">
+                            <bdi>{prise.medication_name}</bdi>
+                            {prise.dosage && <span> · <bdi>{prise.dosage}</bdi></span>}
+                          </p>
+                          <span className="mt-badge" data-statut={etat}>
+                            {t(etat === 'late' ? 'Confirmée en retard' : libellesEtat[etat])}
+                          </span>
+                        </div>
+                        {aRegulariser(prise) && !vedette && (
+                          <ActionsPrise
+                            prise={prise}
+                            enCours={confirmationEnCours}
+                            enregistrer={enregistrerPrise}
+                            t={t}
+                          />
+                        )}
+                      </div>
+                    </li>
+                  )
+                })}
+              </ol>
+            )}
+
+            <div className="tdb-carte-pied">
+              <button className="mt-btn mt-btn--discret mt-btn--petit" type="button" onClick={espace.ouvrirHistorique}>
+                <IconeMediTrack nom="historique" />
+                {t('Historique des prises')}
+              </button>
+              <p>{t('Une prise est marquée comme effectuée après votre confirmation.')}</p>
+            </div>
           </section>
 
           {!modeSimplifie && (
-            <div className="tableau-suivi">
-              <div className="tableau-carte">
-                <StockMedicaments
-                  key={`stock-${versionStock}`}
-                  token={token}
-                  idPatient={utilisateur.id}
-                  recevoirAlertesStock={setAlertesStock}
-                  afficherAlerteStock={preferences.afficherAlertesStock}
-                />
-                <button className="tableau-voir-stock" type="button" onClick={espace.ouvrirMedicaments}>
-                  {t('Voir mes médicaments')}
-                </button>
-              </div>
-
-              <div className="tableau-carte">
+            <aside className="tdb-cote" aria-label={t('Votre suivi')}>
+              <section className="mt-carte tdb-carte">
                 <IndicateurObservance
                   key={`observance-${versionObservance}`}
                   token={token}
                   recevoirIndicateur={setObservance}
                 />
-              </div>
+              </section>
 
-              {montrerNotifications && (
-                <section id="tableau-notifications" className="tableau-carte">
-                  <h2>{t('Notifications récentes')}</h2>
-
-                  {afficherRappels && (
-                    <RappelsPrises rappels={prisesDues} />
-                  )}
-
-                  {afficherAlertesStock && (
-                    <div className="tableau-alertes-stock">
-                      <h3>{t('Alertes de stock faible')}</h3>
-
-                      {alertesStock.map((medicament) => (
-                        <p key={medicament.id}>
-                          <strong>{medicament.name}</strong>
-                          {' · '}{t('Stock restant')}{' '}
-                          {Number(medicament.current_stock).toLocaleString(locale)}{' '}
-                          {t(medicament.stock_unit)}
-                          {' · '}{t('Seuil')}{' '}
-                          {Number(medicament.minimum_threshold).toLocaleString(locale)}{' '}
-                          {t(medicament.stock_unit)}
-                        </p>
-                      ))}
-                    </div>
-                  )}
-                </section>
-              )}
-            </div>
+              <StockAttention
+                key={`stock-${versionStock}`}
+                token={token}
+                idPatient={utilisateur.id}
+                afficherAlertes={preferences.afficherAlertesStock}
+                ouvrirMedicaments={espace.ouvrirMedicaments}
+              />
+            </aside>
           )}
         </div>
-      </main>
+      </div>
     </EspacePatient>
   )
 }
