@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Api\AccountController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\DoseController;
 use App\Http\Controllers\Api\MedicationController;
@@ -8,6 +9,7 @@ use App\Http\Controllers\Api\AccompagnementController;
 use App\Http\Controllers\Api\AlertController;
 use App\Http\Controllers\Api\CareLinkController;
 use App\Http\Controllers\Api\NotificationController;
+use App\Http\Controllers\Api\PasswordResetController;
 use App\Http\Controllers\Api\StockController;
 use App\Http\Controllers\Api\PushActionController;
 use App\Http\Controllers\Api\PushSubscriptionController;
@@ -18,6 +20,13 @@ Route::post('/register', [AuthController::class, 'register'])
     ->middleware('throttle:10,1');
 
 Route::post('/login', [AuthController::class, 'login'])
+    ->middleware('throttle:5,1');
+
+// Forgotten password (public): same answer whether the email exists or not
+Route::post('/forgot-password', [PasswordResetController::class, 'forgot'])
+    ->middleware('throttle:5,1');
+
+Route::post('/reset-password', [PasswordResetController::class, 'reset'])
     ->middleware('throttle:5,1');
 
 // Web Push buttons (Step 3): no login token (the service worker has none).
@@ -33,6 +42,11 @@ Route::middleware('auth:sanctum')->group(function () {
     // Authentication
     Route::get('/me', [AuthController::class, 'me']);
     Route::post('/logout', [AuthController::class, 'logout']);
+
+    // "Mon profil" (3 roles): own account only
+    Route::patch('/me', [AccountController::class, 'update']);
+    Route::put('/me/password', [AccountController::class, 'updatePassword'])
+        ->middleware('throttle:6,1');
 
     // Daily schedules
     Route::get('/schedules/today', [ScheduleController::class, 'today']);

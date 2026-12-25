@@ -1,23 +1,16 @@
 import { useEffect, useState } from 'react'
 import BoutonDeconnexion from './BoutonDeconnexion.jsx'
 import EspacePatient from './EspacePatient.jsx'
-import { AvatarMediTrack, IconeMediTrack } from './IdentiteMediTrack.jsx'
-import { SelecteurLangue } from './LangueMediTrack.jsx'
+import { IconeMediTrack } from './IdentiteMediTrack.jsx'
+import ProfilCompte from './ProfilCompte.jsx'
 import { useLangue } from './langue.js'
 import { enregistrerPreferencesPatient, lirePreferencesPatient } from './preferencesPatient.js'
 import './ProfilPatient.css'
 import { urlApi } from './configApi.js'
 
-const roles = {
-  patient: 'Compte patient',
-  tutor: 'Tuteur',
-  supervisor: 'Superviseur',
-}
-
 function PreferencesCompte({ idPatient }) {
-  const { langue, changerLangue, t } = useLangue()
+  const { t } = useLangue()
   const [preferences, setPreferences] = useState(() => lirePreferencesPatient(idPatient))
-  const [langueChoisie, setLangueChoisie] = useState(null)
   const [message, setMessage] = useState('')
 
   function choisirPreference(event) {
@@ -34,60 +27,45 @@ function PreferencesCompte({ idPatient }) {
       return
     }
 
-    if (langueChoisie) changerLangue(langueChoisie)
-    setLangueChoisie(null)
     setMessage('Préférences enregistrées.')
   }
 
   return (
-    <section className="tableau-carte profil-carte" aria-labelledby="profil-preferences-titre">
-      <h2 id="profil-preferences-titre">{t('Préférences du compte')}</h2>
+    <section className="mt-carte compte-carte" aria-labelledby="profil-preferences-titre">
+      <h2 id="profil-preferences-titre" className="mt-carte-titre">{t('Affichage du tableau de bord')}</h2>
+      <p className="compte-explication">{t('Ces réglages sont enregistrés dans ce navigateur.')}</p>
 
-      <form className="profil-champs" onSubmit={enregistrer}>
-        <label className="profil-champ" htmlFor="profil-langue">
-          {t('Langue de l’interface')}
-          <SelecteurLangue
-            id="profil-langue"
-            valeur={langueChoisie ?? langue}
-            surChangement={(valeur) => {
-              setLangueChoisie(valeur)
-              setMessage('')
-            }}
+      <form className="compte-formulaire" onSubmit={enregistrer}>
+        <label className="compte-case">
+          <input
+            type="checkbox"
+            name="afficherRappels"
+            checked={preferences.afficherRappels}
+            onChange={choisirPreference}
           />
+          <span>{t('Afficher les rappels de prise')}</span>
+        </label>
+        <label className="compte-case">
+          <input
+            type="checkbox"
+            name="afficherAlertesStock"
+            checked={preferences.afficherAlertesStock}
+            onChange={choisirPreference}
+          />
+          <span>{t('Afficher les alertes de stock')}</span>
         </label>
 
-        <div className="profil-options">
-          <label>
-            <input
-              type="checkbox"
-              name="afficherRappels"
-              checked={preferences.afficherRappels}
-              onChange={choisirPreference}
-            />
-            {t('Afficher les rappels de prise')}
-          </label>
-          <label>
-            <input
-              type="checkbox"
-              name="afficherAlertesStock"
-              checked={preferences.afficherAlertesStock}
-              onChange={choisirPreference}
-            />
-            {t('Afficher les alertes de stock')}
-          </label>
-        </div>
-
-        <button className="tableau-action-principale" type="submit">
+        <button className="mt-btn mt-btn--secondaire" type="submit">
           {t('Enregistrer les préférences')}
         </button>
-        {message && <p className="profil-note" role="status">{t(message)}</p>}
+        {message && <p className="mt-alerte" data-ton="succes" role="status">{t(message)}</p>}
       </form>
     </section>
   )
 }
 
 export default function ProfilPatient({ token, deconnexionReussie, ouvrirModeSimplifie, ...espace }) {
-  const { locale, t } = useLangue()
+  const { t } = useLangue()
   const [resultat, setResultat] = useState({ message: 'Chargement de votre profil…' })
 
   useEffect(() => {
@@ -140,12 +118,12 @@ export default function ProfilPatient({ token, deconnexionReussie, ouvrirModeSim
   }, [token])
 
   const { profil, message, code, reconnexion } = resultat
-  const role = typeof profil?.role === 'string' ? profil.role.trim().toLowerCase() : ''
-  const libelleRole = Object.hasOwn(roles, role) ? roles[role] : role || 'Non renseigné'
   const idPatient = profil?.id ?? espace.utilisateur?.id
-  const maintenant = new Date()
-  const date = new Intl.DateTimeFormat(locale, { dateStyle: 'full' }).format(maintenant)
-  const heure = new Intl.DateTimeFormat(locale, { timeStyle: 'short' }).format(maintenant)
+
+  function utilisateurModifie(utilisateur) {
+    setResultat({ profil: utilisateur })
+    espace.mettreAJourUtilisateur?.(utilisateur) // header, menus… use the new name at once
+  }
 
   return (
     <EspacePatient
@@ -154,96 +132,52 @@ export default function ProfilPatient({ token, deconnexionReussie, ouvrirModeSim
       deconnexionReussie={deconnexionReussie}
       pageActive="profil"
     >
-      <main className="profil-page">
-        <div className="tableau-titre profil-entete">
-          <div>
-            <h1>{t('Profil')}</h1>
-            <p>{t('Gérez vos informations, vos préférences et la confidentialité de votre compte.')}</p>
-          </div>
-          <p className="tableau-date">
-            <strong>{date}</strong>
-            <span>
-              <bdi>{heure}</bdi>
-              {profil && <> · <bdi>{profil.name}</bdi></>}
-            </span>
+      <div className="profil-page-v2 mt-zone">
+        <header className="profil-entete-v2">
+          <h1>{t('Mon profil')}</h1>
+          <p>{t('Gérez vos informations, votre mot de passe et l’affichage de MediTrack.')}</p>
+        </header>
+
+        {message && (
+          <p className="mt-alerte" data-ton={reconnexion || code ? 'danger' : undefined} role="status">
+            {t(message)} {code && <bdi>(HTTP {code})</bdi>}
           </p>
-        </div>
+        )}
+        {reconnexion && (
+          <button className="mt-btn mt-btn--primaire" type="button" onClick={deconnexionReussie}>{t('Se reconnecter')}</button>
+        )}
 
-        <div className="profil-information">
-          <IconeMediTrack nom="confidentialite" />
-          <span>{t('Vos préférences d’affichage sont enregistrées dans ce navigateur.')}</span>
-        </div>
+        {profil && (
+          <div className="profil-grille-v2">
+            <ProfilCompte token={token} utilisateur={profil} mettreAJourUtilisateur={utilisateurModifie} />
 
-        <div className="profil-grille">
-          <div className="profil-colonne">
-            <section className="tableau-carte profil-carte" aria-labelledby="profil-informations-titre">
-              {profil && (
-                <div className="profil-identite">
-                  <AvatarMediTrack nom={profil.name} />
-                  <div>
-                    <strong><bdi>{profil.name}</bdi></strong>
-                    <p>{t(libelleRole)}</p>
-                  </div>
-                </div>
-              )}
+            <div className="compte">
+              <PreferencesCompte key={idPatient} idPatient={idPatient} />
 
-              <h2 id="profil-informations-titre">{t('Mes informations')}</h2>
-              {message && <p role="status">{t(message)} {code && <bdi>(HTTP {code})</bdi>}</p>}
-
-              {reconnexion && (
-                <button type="button" onClick={deconnexionReussie}>{t('Se reconnecter')}</button>
-              )}
-
-              {profil && (
-                <div className="profil-champs">
-                  <label className="profil-champ">
-                    {t('Nom complet')}
-                    <input type="text" value={profil.name} readOnly dir="auto" />
-                  </label>
-                  <label className="profil-champ">
-                    {t('Adresse e-mail')}
-                    <input type="email" value={profil.email} readOnly dir="ltr" />
-                  </label>
-                  <p className="profil-note">{t('Vos informations personnelles sont en lecture seule.')}</p>
-                  <button className="tableau-action-principale" type="button" disabled>
-                    {t('Enregistrer les informations')}
-                  </button>
-                </div>
-              )}
-            </section>
-
-            {!reconnexion && <PreferencesCompte key={idPatient} idPatient={idPatient} />}
-          </div>
-
-          {!reconnexion && (
-            <div className="profil-colonne profil-colonne-laterale">
-              <section className="tableau-carte profil-carte" aria-labelledby="profil-acces-titre">
-                <IconeMediTrack nom="confidentialite" />
-                <h2 id="profil-acces-titre">{t('Confidentialité et accès')}</h2>
-                <p>{t('Seules les personnes autorisées peuvent accéder à vos informations.')}</p>
-                <p className="profil-note">{t('La gestion des accès aidant doit être activée sur le serveur.')}</p>
-                <button type="button" disabled>{t('Gérer les accès de mon aidant')}</button>
+              <section className="mt-carte compte-carte" aria-labelledby="profil-acces-titre">
+                <h2 id="profil-acces-titre" className="mt-carte-titre">{t('Confidentialité et accès')}</h2>
+                <p className="compte-explication">{t('Seules les personnes autorisées peuvent accéder à vos informations.')}</p>
+                <button className="mt-btn mt-btn--secondaire" type="button" onClick={espace.ouvrirAccompagnants}>
+                  <IconeMediTrack nom="patients" />
+                  {t('Gérer mes accompagnants')}
+                </button>
               </section>
 
-              <section className="tableau-carte profil-carte" aria-labelledby="profil-securite-titre">
-                <h2 id="profil-securite-titre">{t('Sécurité du compte')}</h2>
-                <p className="profil-note">{t('Le changement de mot de passe doit être activé sur le serveur.')}</p>
-                <button type="button" disabled>{t('Modifier le mot de passe')}</button>
+              <section className="mt-carte compte-carte" aria-labelledby="profil-mode-titre">
+                <h2 id="profil-mode-titre" className="mt-carte-titre">{t('Mode simplifié')}</h2>
+                <p className="compte-explication">{t('Un affichage plus lisible, centré sur les prises du jour.')}</p>
+                <button className="mt-btn mt-btn--secondaire" type="button" onClick={ouvrirModeSimplifie}>
+                  {t('Accéder au mode simplifié')}
+                </button>
               </section>
 
-              <section className="tableau-carte profil-carte" aria-labelledby="profil-mode-titre">
-                <h2 id="profil-mode-titre">{t('Mode simplifié')}</h2>
-                <p>{t('Un affichage plus lisible, centré sur les prises du jour.')}</p>
-                <button type="button" onClick={ouvrirModeSimplifie}>{t('Accéder au mode simplifié')}</button>
-              </section>
-
-              <div className="profil-deconnexion">
+              <div className="compte-deconnexion">
                 <BoutonDeconnexion token={token} deconnexionReussie={deconnexionReussie} />
               </div>
             </div>
-          )}
-        </div>
-      </main>
+          </div>
+        )}
+      </div>
     </EspacePatient>
   )
 }

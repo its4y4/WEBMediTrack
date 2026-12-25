@@ -6,6 +6,9 @@
  */
 return [
 
+    // Address of the React app: used in the "forgotten password" email link
+    'frontend_url' => env('FRONTEND_URL', 'http://localhost:5173'),
+
     'reminders' => [
         // D1: no answer this many minutes after the reminder -> follow-up reminder
         'follow_up_after_minutes' => 15,

@@ -122,7 +122,8 @@ export default function MiseEnPageEspace({
             {forme === 'panneau' && description && <span className="mt-nav-description">{t(description)}</span>}
           </span>
         )}
-        {actif && forme !== 'rail' && <span className="mt-nav-ici">{t('Vous êtes ici')}</span>}
+        {/* In the panel the words "Vous êtes ici" are added; in the sidebar the filled item is enough (aria-current) */}
+        {actif && forme === 'panneau' && <span className="mt-nav-ici">{t('Vous êtes ici')}</span>}
       </button>
     )
   }

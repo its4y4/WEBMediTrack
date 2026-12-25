@@ -2,6 +2,7 @@ import { useState } from 'react'
 import MiseEnPageEspace from './MiseEnPageEspace.jsx'
 import SuiviPatients from './SuiviPatients.jsx'
 import AccueilAccompagnement from './AccueilAccompagnement.jsx'
+import ProfilCompte from './ProfilCompte.jsx'
 import { IconeMediTrack } from './IdentiteMediTrack.jsx'
 import { useLangue } from './langue.js'
 import './TableauDeBord.css'
@@ -24,6 +25,7 @@ export default function EspaceAccompagnement({
   role,
   message,
   deconnexionReussie,
+  mettreAJourUtilisateur,
 }) {
   const { t } = useLangue()
   const [page, setPage] = useState('accueil')
@@ -113,14 +115,15 @@ export default function EspaceAccompagnement({
       )}
 
       {role && page === 'profil' && (
-        <section className="tuteur-page-simple">
-          <h1>{t('Mon profil')}</h1>
-          <dl className="mt-carte accompagnement-profil">
-            <div><dt>{t('Nom')}</dt><dd><bdi>{utilisateur?.name ?? '—'}</bdi></dd></div>
-            <div><dt>{t('Email')}</dt><dd><bdi dir="ltr">{utilisateur?.email ?? '—'}</bdi></dd></div>
-            <div><dt>{t('Rôle')}</dt><dd>{t(role === 'supervisor' ? 'Superviseur' : 'Tuteur')}</dd></div>
-          </dl>
-        </section>
+        <div className="profil-page-v2 mt-zone">
+          <header className="profil-entete-v2">
+            <h1>{t('Mon profil')}</h1>
+            <p>{t('Gérez vos informations et votre mot de passe.')}</p>
+          </header>
+          <div className="profil-grille-v2 profil-grille-v2--seule">
+            <ProfilCompte token={token} utilisateur={utilisateur} mettreAJourUtilisateur={mettreAJourUtilisateur} />
+          </div>
+        </div>
       )}
     </MiseEnPageEspace>
   )

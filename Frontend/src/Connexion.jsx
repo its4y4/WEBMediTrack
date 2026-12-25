@@ -1,11 +1,14 @@
 
 import { useState } from 'react'
+import ChampMotDePasse from './ChampMotDePasse.jsx'
 import { useLangue } from './langue.js'
 import { urlApi } from './configApi.js'
 
-export default function Connexion({ retournerAccueil, connexionReussie }) {
+export default function Connexion({ retournerAccueil, connexionReussie, ouvrirMotDePasseOublie, messageInitial = '' }) {
   const { t } = useLangue()
+  // messageInitial: e.g. after a password reset ("Vous pouvez maintenant vous connecter.")
   const [message, setMessage] = useState('')
+  const [information, setInformation] = useState(messageInitial)
   const [enCours, setEnCours] = useState(false)
 
   async function connecter(evenement) {
@@ -15,6 +18,7 @@ export default function Connexion({ retournerAccueil, connexionReussie }) {
     const identifiants = new URLSearchParams(champs)
 
     setMessage('')
+    setInformation('')
     setEnCours(true)
 
     try {
@@ -87,20 +91,13 @@ export default function Connexion({ retournerAccueil, connexionReussie }) {
             />
           </p>
 
-          <p>
-            <label htmlFor="mot-de-passe">
-              {t('Mot de passe')}
-            </label>
+          <ChampMotDePasse id="mot-de-passe" name="password" libelle="Mot de passe" autoComplete="current-password" />
 
-            <input
-              id="mot-de-passe"
-              name="password"
-              type="password"
-              autoComplete="current-password"
-              placeholder="••••••••"
-              required
-            />
-          </p>
+          {ouvrirMotDePasseOublie && (
+            <button type="button" className="auth-lien-oubli" onClick={ouvrirMotDePasseOublie}>
+              {t('Mot de passe oublié ?')}
+            </button>
+          )}
 
           <button
             type="submit"
@@ -112,6 +109,7 @@ export default function Connexion({ retournerAccueil, connexionReussie }) {
 
         </form>
 
+        {information && <p className="mt-alerte" data-ton="succes" role="status">{t(information)}</p>}
         <p className="inscription-messages" role="status" aria-live="polite">
           {t(message)}
         </p>

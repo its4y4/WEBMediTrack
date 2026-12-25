@@ -1,0 +1,175 @@
+/* "Mon profil" (ProfilCompte.jsx + ProfilPatient.jsx + tutor/supervisor profile) */
+.profil-page-v2 {
+  display: grid;
+  gap: var(--mt-space-5);
+}
+
+.mt-app .profil-entete-v2 h1 {
+  margin: 0;
+  color: var(--mt-ink);
+  font-family: var(--mt-font-display);
+  font-size: var(--mt-text-3xl);
+  font-weight: 600;
+  line-height: 1.1;
+}
+
+.mt-app .profil-entete-v2 p {
+  margin: var(--mt-space-2) 0 0;
+  color: var(--mt-muted);
+  font-size: var(--mt-text-lg);
+}
+
+.profil-grille-v2 {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(280px, 1fr);
+  gap: var(--mt-space-5);
+  align-items: start;
+}
+
+.profil-grille-v2--seule {
+  grid-template-columns: minmax(0, 720px);
+}
+
+.compte {
+  display: grid;
+  gap: var(--mt-space-5);
+  min-width: 0;
+}
+
+.compte-carte {
+  display: grid;
+  gap: var(--mt-space-3);
+}
+
+.compte-identite {
+  display: flex;
+  align-items: center;
+  gap: var(--mt-space-3);
+  padding-bottom: var(--mt-space-4);
+  border-bottom: 1px solid var(--mt-line);
+}
+
+.compte-identite .tableau-avatar {
+  width: 56px;
+  height: 56px;
+  font-size: 1.1rem;
+}
+
+.compte-identite > div {
+  display: grid;
+  justify-items: start;
+  gap: 4px;
+}
+
+.compte-identite strong {
+  color: var(--mt-ink);
+  font-size: var(--mt-text-lg);
+}
+
+.compte-role {
+  padding: .1rem .65rem;
+  border-radius: var(--mt-radius-pill);
+  background: var(--mt-sage-soft);
+  color: var(--mt-sage-deep);
+  font-size: var(--mt-text-sm);
+  font-weight: 650;
+}
+
+.mt-app .compte-explication {
+  margin: 0;
+  color: var(--mt-muted);
+}
+
+.compte-formulaire {
+  display: grid;
+  gap: var(--mt-space-4);
+}
+
+.compte-formulaire > .mt-btn {
+  justify-self: start;
+}
+
+.compte-formulaire .mt-champ input[readonly] {
+  background: var(--mt-bg);
+  color: var(--mt-muted);
+}
+
+/* Language: two large choices instead of a small list */
+.compte-langues {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--mt-space-2);
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.compte-langues legend {
+  margin-bottom: var(--mt-space-1);
+  padding: 0;
+  color: var(--mt-ink);
+  font-size: var(--mt-text-sm);
+  font-weight: 600;
+}
+
+.compte-langue {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--mt-space-2);
+  min-height: var(--mt-touch);
+  padding: 0 var(--mt-space-4);
+  border: 1.5px solid var(--mt-line-strong);
+  border-radius: var(--mt-radius-md);
+  background: var(--mt-surface);
+  color: var(--mt-ink);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.compte-langue:has(input:checked) {
+  border-color: var(--mt-primary);
+  background: var(--mt-primary-soft);
+  color: var(--mt-primary);
+}
+
+.compte-langue input,
+.compte-case input {
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  accent-color: var(--mt-primary);
+}
+
+.compte-case {
+  display: flex;
+  align-items: center;
+  gap: var(--mt-space-3);
+  min-height: var(--mt-touch);
+  padding: var(--mt-space-2) var(--mt-space-3);
+  border-radius: var(--mt-radius-md);
+  background: var(--mt-bg);
+  color: var(--mt-ink);
+  cursor: pointer;
+}
+
+.compte-carte .mt-btn--secondaire {
+  justify-self: start;
+}
+
+.compte-deconnexion button {
+  min-height: var(--mt-touch);
+  padding: 0 var(--mt-space-4);
+  border: 1.5px solid #E8C4BE;
+  border-radius: var(--mt-radius-md);
+  background: var(--mt-danger-soft);
+  color: var(--mt-danger);
+  font: inherit;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+@media (max-width: 900px) {
+  .profil-grille-v2 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

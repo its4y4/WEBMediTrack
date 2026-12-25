@@ -2,6 +2,9 @@ import { useEffect, useState } from 'react'
 import Accueil from './Accueil.jsx'
 import Connexion from './Connexion.jsx'
 import Inscription from './Inscription.jsx'
+import MotDePasseOublie from './MotDePasseOublie.jsx'
+import ReinitialiserMotDePasse from './ReinitialiserMotDePasse.jsx'
+import { IconeMediTrack } from './IdentiteMediTrack.jsx'
 import EspacePatient from './EspacePatient.jsx'
 import TableauDeBord from './TableauDeBord.jsx'
 import MesMedicaments from './MesMedicaments.jsx'
@@ -16,6 +19,7 @@ import { FournisseurLangue, SelecteurLangue } from './LangueMediTrack.jsx'
 import { useLangue } from './langue.js'
 import './SuiviPatient.css'
 import './PagesPubliques.css'
+import './Authentification.css'
 import { urlApi } from './configApi.js'
 
 const pagesSuivi = {
@@ -63,7 +67,20 @@ export default function App() {
 
 function MediTrack() {
   const { t } = useLangue()
-  const [page, setPage] = useState('accueil')
+  // Link from the "forgotten password" email: ?reinitialisation=TOKEN&email=…
+  const [reinitialisation] = useState(() => {
+    const parametres = new URLSearchParams(window.location.search)
+    const jeton = parametres.get('reinitialisation')
+    return jeton ? { jeton, email: parametres.get('email') ?? '' } : null
+  })
+  const [page, setPage] = useState(() => (reinitialisation ? 'reinitialiser' : 'accueil'))
+  const [messageConnexion, setMessageConnexion] = useState('')
+
+  // The token must not stay in the address bar (history, screenshots, shared links)
+  useEffect(() => {
+    if (!reinitialisation) return
+    window.history.replaceState(window.history.state, '', window.location.pathname)
+  }, [reinitialisation])
   // After F5: start again from the saved token; the user is re-read from Laravel (/me)
   const [session, setSession] = useState(() => {
     const token = lireJetonSauvegarde()
@@ -150,7 +167,12 @@ function MediTrack() {
     ouvrirPage('connexion')
   }
 
-  if (session) {
+  // "Mon profil" saved: the new name / language are used everywhere right away
+  function mettreAJourUtilisateur(utilisateurModifie) {
+    setLectureProfil({ utilisateur: utilisateurModifie })
+  }
+
+  if (session && page !== 'reinitialiser') {
     const utilisateur = lectureProfil?.utilisateur ?? session.utilisateur
     const role = lireRole(utilisateur)
 
@@ -169,6 +191,7 @@ function MediTrack() {
           role={roleAccompagnement}
           message={message}
           deconnexionReussie={fermerSession}
+          mettreAJourUtilisateur={mettreAJourUtilisateur}
         />
       )
     }
@@ -183,6 +206,7 @@ function MediTrack() {
       ouvrirHistorique: () => ouvrirPage('historique'),
       ouvrirAccompagnants: () => ouvrirPage('accompagnants'),
       ouvrirProfil: () => ouvrirPage('profil'),
+      mettreAJourUtilisateur,
       deconnexionReussie: fermerSession,
     }
 
@@ -218,11 +242,39 @@ function MediTrack() {
     )
   }
 
-  const surInscription = page === 'inscription'
-  const surAccueil = page !== 'connexion' && !surInscription
+  const pagesCompte = ['connexion', 'inscription', 'motDePasseOublie', 'reinitialiser']
+  const surAccueil = !pagesCompte.includes(page)
   const ouvrirConnexion = () => ouvrirPage('connexion')
   const ouvrirInscription = () => ouvrirPage('inscription')
+  const ouvrirMotDePasseOublie = () => ouvrirPage('motDePasseOublie')
   const retournerAccueil = () => ouvrirPage('accueil')
+
+  const formulaires = {
+    inscription: (
+      <Inscription retournerAccueil={retournerAccueil} ouvrirConnexion={ouvrirConnexion} inscriptionReussie={ouvrirSession} />
+    ),
+    motDePasseOublie: <MotDePasseOublie ouvrirConnexion={ouvrirConnexion} />,
+    reinitialiser: (
+      <ReinitialiserMotDePasse
+        jeton={reinitialisation?.jeton}
+        email={reinitialisation?.email}
+        ouvrirConnexion={() => {
+          setMessageConnexion('Votre mot de passe a été modifié. Vous pouvez maintenant vous connecter.')
+          ouvrirConnexion()
+        }}
+        ouvrirMotDePasseOublie={ouvrirMotDePasseOublie}
+      />
+    ),
+    connexion: (
+      <Connexion
+        key={messageConnexion}
+        retournerAccueil={retournerAccueil}
+        connexionReussie={ouvrirSession}
+        ouvrirMotDePasseOublie={ouvrirMotDePasseOublie}
+        messageInitial={messageConnexion}
+      />
+    ),
+  }
 
   return (
     <div className="meditrack-public" id="accueil">
@@ -261,19 +313,18 @@ function MediTrack() {
           ouvrirInscription={ouvrirInscription}
         />
       ) : (
-        <div className="public-connexion">
-          {surInscription ? (
-            <Inscription
-              retournerAccueil={retournerAccueil}
-              ouvrirConnexion={ouvrirConnexion}
-              inscriptionReussie={ouvrirSession}
-            />
-          ) : (
-            <Connexion
-              retournerAccueil={retournerAccueil}
-              connexionReussie={ouvrirSession}
-            />
-          )}
+        <div className="public-connexion auth">
+          {/* Reassuring side panel (hidden on phones): what MediTrack is, in three lines */}
+          <aside className="auth-panneau" aria-hidden="true">
+            <p className="auth-panneau-titre">{t('Vos médicaments, tout simplement.')}</p>
+            <ul>
+              <li><IconeMediTrack nom="horloge" />{t('Vos prises du jour, au bon moment')}</li>
+              <li><IconeMediTrack nom="stock" />{t('Votre stock surveillé pour vous')}</li>
+              <li><IconeMediTrack nom="confidentialite" />{t('Vos données visibles uniquement par les personnes autorisées')}</li>
+            </ul>
+            <p className="auth-panneau-note">{t('MediTrack aide à suivre un traitement. Il ne remplace pas l’avis d’un professionnel de santé.')}</p>
+          </aside>
+          <div className="auth-formulaire">{formulaires[page]}</div>
         </div>
       )}
     </div>
