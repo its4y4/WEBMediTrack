@@ -74,6 +74,8 @@ function MediTrack() {
     return jeton ? { jeton, email: parametres.get('email') ?? '' } : null
   })
   const [page, setPage] = useState(() => (reinitialisation ? 'reinitialiser' : 'accueil'))
+  // Increases on every navigation: re-clicking the current menu entry brings back the page's main view
+  const [visite, setVisite] = useState(0)
   const [messageConnexion, setMessageConnexion] = useState('')
 
   // The token must not stay in the address bar (history, screenshots, shared links)
@@ -152,6 +154,7 @@ function MediTrack() {
     }
 
     setPage(destination)
+    setVisite((nombre) => nombre + 1)
     window.scrollTo(0, 0)
   }
 
@@ -217,6 +220,7 @@ function MediTrack() {
         <EspacePatient {...espace} pageActive={page}>
           <div className="suivi-patient">
             <PageSuivi
+              key={visite}
               token={session.token}
               idPatient={utilisateur.id}
               retournerTableauDeBord={espace.ouvrirTableauDeBord}
@@ -231,7 +235,7 @@ function MediTrack() {
     }
 
     if (page === 'medicaments') {
-      return <MesMedicaments {...espace} />
+      return <MesMedicaments key={visite} {...espace} />
     }
 
     return (

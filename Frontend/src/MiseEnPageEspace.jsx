@@ -111,7 +111,7 @@ export default function MiseEnPageEspace({
         className="mt-nav-element"
         aria-current={actif ? 'page' : undefined}
         aria-label={forme === 'rail' ? t(titre) : undefined}
-        onClick={() => (actif ? fermerMenu({ rendreFocus: forme === 'panneau' }) : naviguer(ouvrir))}
+        onClick={() => naviguer(ouvrir)}
       >
         <span className="mt-nav-icone"><IconeMediTrack nom={icone} /></span>
         {forme === 'rail' ? (

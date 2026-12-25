@@ -50,11 +50,11 @@ export default function AnnulerPlanification({
 
   return (
     <div>
-      <button type="button" onClick={annuler} disabled={enCours}>
+      <button type="button" className="mt-btn mt-btn--danger mt-btn--petit" onClick={annuler} disabled={enCours}>
         {t(enCours ? 'Annulation…' : 'Annuler la planification')}
       </button>
 
-      {message && <p role="alert">{t(message)}</p>}
+      {message && <p className="mt-alerte" data-ton="danger" role="alert">{t(message)}</p>}
     </div>
   )
 }

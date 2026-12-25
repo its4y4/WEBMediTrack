@@ -1,3 +1,20 @@
+/* =====================================================================
+   MEDITRACK DESIGN SYSTEM
+   Loaded LAST in main.jsx: its values win over index.css and
+   theme-meditrack.css. Every colour of the app comes from here.
+
+   Palette (only these 4 colours + shades derived from them):
+     #74404C wine   -> primary actions, active navigation
+     #F3ECD8 cream  -> warm surfaces
+     #452B30 ink    -> text, dark surfaces
+     #C6C89B sage   -> backgrounds and decorations ONLY (never small text:
+                       contrast 1.5:1 on cream)
+   All text/background pairs below reach WCAG AA (4.5:1 or more).
+   ===================================================================== */
+
+/* Optional Arabic font. Put the files in Frontend/public/fonts/
+   (see the delivery notes). If they are missing, the browser uses
+   Segoe UI / Tahoma, which also contain Arabic letters. */
 @font-face {
   font-family: 'MediTrack Arabe';
   src: local('IBM Plex Sans Arabic'), url('/fonts/IBMPlexSansArabic-Regular.ttf') format('truetype');
@@ -683,4 +700,129 @@ body {
   .mt-squelette { animation: none; }
   *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
   .mt-btn, .mt-progression > span { transition: none; }
+}
+
+/* =====================================================================
+   FORM PAGES not yet rewritten (AjouterTraitement, ModifierTraitement,
+   AjouterMedicament, GestionPatientTuteur): same look as the redesign,
+   without changing their markup or logic.
+   ===================================================================== */
+.mt-app .tableau-contenu main.accueil:not(.mt-zone) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--mt-space-3);
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  text-align: start;
+}
+
+.mt-app .tableau-contenu main.accueil:not(.mt-zone) > :is(h1, p, form, ul, div) {
+  flex-basis: 100%;
+}
+
+.mt-app .tableau-contenu main.accueil:not(.mt-zone) > h1 {
+  margin: 0;
+  color: var(--mt-ink);
+  font-family: var(--mt-font-display);
+  font-size: var(--mt-text-3xl);
+  font-weight: 600;
+}
+
+.mt-app .tableau-contenu main.accueil:not(.mt-zone) > p {
+  max-width: 46rem;
+  margin: 0;
+  color: var(--mt-muted);
+}
+
+.mt-app .tableau-contenu main.accueil:not(.mt-zone) > form {
+  max-width: 44rem;
+  padding: var(--mt-space-6);
+  border: 1px solid var(--mt-line);
+  border-block-start: 5px solid var(--mt-primary);
+  border-radius: var(--mt-radius-lg, 18px);
+  background: var(--mt-surface);
+  box-shadow: var(--mt-shadow-sm, none);
+}
+
+.mt-app .tableau-contenu main.accueil:not(.mt-zone) form fieldset {
+  display: block;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+.mt-app .tableau-contenu main.accueil:not(.mt-zone) form legend {
+  margin-block-end: var(--mt-space-4);
+  padding: 0;
+  color: var(--mt-ink);
+  font-size: var(--mt-text-xl);
+  font-weight: 650;
+}
+
+.mt-app .tableau-contenu main.accueil:not(.mt-zone) form p {
+  margin: 0 0 var(--mt-space-4);
+}
+
+.mt-app .tableau-contenu main.accueil:not(.mt-zone) form label {
+  color: var(--mt-ink);
+  font-weight: 600;
+}
+
+.mt-app .tableau-contenu main.accueil:not(.mt-zone) form :is(input:not([type="checkbox"], [type="radio"], [type="hidden"]), select, textarea) {
+  width: 100%;
+  max-width: 26rem;
+  min-height: var(--mt-touch);
+  margin-block-start: var(--mt-space-1);
+  padding: .55rem .8rem;
+  border: 1.5px solid var(--mt-line-strong);
+  border-radius: var(--mt-radius-sm);
+  background: var(--mt-surface);
+  color: var(--mt-ink);
+  font: inherit;
+  font-weight: 400;
+}
+
+.mt-app .tableau-contenu main.accueil:not(.mt-zone) form input[type="number"] {
+  max-width: 9rem;
+}
+
+.mt-app .tableau-contenu main.accueil:not(.mt-zone) form :is(input, select, textarea):focus-visible {
+  border-color: var(--mt-primary);
+  outline: 3px solid var(--mt-focus, rgba(116, 64, 76, .35));
+  outline-offset: 1px;
+}
+
+.mt-app .tableau-contenu main.accueil:not(.mt-zone) button {
+  min-height: var(--mt-touch);
+  margin: 0 var(--mt-space-2) var(--mt-space-2) 0;
+  margin-inline: 0 var(--mt-space-2);
+}
+
+.mt-app .tableau-contenu main.accueil:not(.mt-zone) button[type="submit"] {
+  border-color: var(--mt-primary);
+  background: var(--mt-primary);
+  color: var(--mt-on-primary, #fff);
+}
+
+.mt-app .tableau-contenu main.accueil:not(.mt-zone) button[type="submit"]:hover:not(:disabled) {
+  background: var(--mt-primary-strong, var(--mt-ink));
+}
+
+.mt-app .tableau-contenu main.accueil:not(.mt-zone) [role="alert"] {
+  padding: var(--mt-space-3);
+  border-radius: var(--mt-radius-sm);
+  background: var(--mt-danger-soft);
+  color: var(--mt-danger);
+}
+
+@media (max-width: 560px) {
+  .mt-app .tableau-contenu main.accueil:not(.mt-zone) > form { padding: var(--mt-space-4); }
 }

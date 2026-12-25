@@ -38,7 +38,7 @@
 }
 
 [dir="rtl"] .planning-entete .mt-btn .meditrack-icone svg,
-[dir="rtl"] .planning-fleche-retour .meditrack-icone svg {
+[dir="rtl"] .planning-fleche-retour .meditrack-icone[data-miroir] svg {
   transform: none;
 }
 

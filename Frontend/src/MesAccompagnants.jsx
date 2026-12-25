@@ -38,27 +38,23 @@ export default function MesAccompagnants({ token, retournerTableauDeBord }) {
   }, [recharger])
 
   return (
-    <main className="accueil accompagnants">
-      <h1>{t('Mes accompagnants')}</h1>
+    <main className="accueil accompagnants mt-zone">
+      <header className="accompagnants-tete">
+        <div>
+          <h1>{t('Mes accompagnants')}</h1>
+          <p className="accompagnants-explication">
+            {t('Invitez un proche à vous accompagner. Vous choisissez ce qu’il peut faire, et vous pouvez modifier ou retirer cet accès à tout moment.')}
+          </p>
+        </div>
+        <button type="button" className="mt-btn mt-btn--secondaire" onClick={retournerTableauDeBord}>
+          {t('Retour au tableau de bord')}
+        </button>
+      </header>
 
-      <button type="button" onClick={retournerTableauDeBord}>
-        {t('Retour au tableau de bord')}
-      </button>
+      {message && <p role="status" className="mt-alerte accompagnants-message" data-ton="succes">{t(message)}</p>}
 
-      <p className="accompagnants-explication">
-        {t('Invitez un proche à vous accompagner. Vous choisissez ce qu’il peut faire, et vous pouvez modifier ou retirer cet accès à tout moment.')}
-      </p>
-
-      {message && <p role="status" className="accompagnants-message">{t(message)}</p>}
-
-      <FormulaireInvitation
-        token={token}
-        invitationEnvoyee={(texte) => {
-          setMessage(texte)
-          recharger()
-        }}
-      />
-
+      <div className="accompagnants-disposition">
+      <div className="accompagnants-listes">
       <section aria-labelledby="accompagnants-tuteurs">
         <h2 id="accompagnants-tuteurs">{t('Mes tuteurs')}</h2>
 
@@ -94,15 +90,35 @@ export default function MesAccompagnants({ token, retournerTableauDeBord }) {
         {liste?.supervisors.length > 0 && (
           <ul className="accompagnants-liste">
             {liste.supervisors.map((superviseur, index) => (
-              <li key={index} className="accompagnants-carte">
-                <strong><bdi>{superviseur.name}</bdi></strong>
+              <li key={index} className="mt-carte accompagnants-carte">
+                <div className="accompagnants-entete">
+                  <span className="accompagnants-initiales" aria-hidden="true">{initiales(superviseur.name)}</span>
+                  <div>
+                    <strong><bdi>{superviseur.name}</bdi></strong>
+                    <p>{t('Superviseur')}</p>
+                  </div>
+                </div>
               </li>
             ))}
           </ul>
         )}
       </section>
+      </div>
+
+      <FormulaireInvitation
+        token={token}
+        invitationEnvoyee={(texte) => {
+          setMessage(texte)
+          recharger()
+        }}
+      />
+      </div>
     </main>
   )
+}
+
+function initiales(nom = '') {
+  return nom.split(/\s+/).filter(Boolean).slice(0, 2).map((mot) => mot[0].toUpperCase()).join('')
 }
 
 function CasesAutorisations({ valeurs, changer, desactive, prefixe }) {
@@ -152,9 +168,10 @@ function FormulaireInvitation({ token, invitationEnvoyee }) {
   }
 
   return (
-    <form className="tableau-carte accompagnants-formulaire" onSubmit={envoyer}>
+    <form className="mt-carte accompagnants-formulaire" onSubmit={envoyer}>
       <h2>{t('Inviter un tuteur')}</h2>
 
+      <div className="mt-champ">
       <label htmlFor="accompagnants-email">{t('Adresse e-mail de son compte tuteur MediTrack')}</label>
       <input
         id="accompagnants-email"
@@ -165,6 +182,7 @@ function FormulaireInvitation({ token, invitationEnvoyee }) {
         value={email}
         onChange={(event) => setEmail(event.target.value)}
       />
+      </div>
 
       <CasesAutorisations
         valeurs={autorisations}
@@ -173,9 +191,9 @@ function FormulaireInvitation({ token, invitationEnvoyee }) {
         prefixe="invitation"
       />
 
-      {erreur && <p role="alert">{t(erreur)}</p>}
+      {erreur && <p className="mt-alerte" data-ton="danger" role="alert">{t(erreur)}</p>}
 
-      <button type="submit" disabled={envoi}>
+      <button type="submit" className="mt-btn mt-btn--primaire mt-btn--bloc" disabled={envoi}>
         {t(envoi ? 'Envoi…' : 'Envoyer l’invitation')}
       </button>
     </form>
@@ -222,8 +240,9 @@ function CarteTuteur({ lien, token, lienModifie }) {
   }
 
   return (
-    <li className="accompagnants-carte">
+    <li className="mt-carte accompagnants-carte">
       <div className="accompagnants-entete">
+        <span className="accompagnants-initiales" aria-hidden="true">{initiales(lien.tutor.name)}</span>
         <div>
           <strong><bdi>{lien.tutor.name}</bdi></strong>
           <p><bdi>{lien.tutor.email}</bdi></p>
@@ -238,15 +257,15 @@ function CarteTuteur({ lien, token, lienModifie }) {
         prefixe={`lien-${lien.id}`}
       />
 
-      {erreur && <p role="alert">{t(erreur)}</p>}
+      {erreur && <p className="mt-alerte" data-ton="danger" role="alert">{t(erreur)}</p>}
 
       <div className="accompagnants-actions">
-        <button type="button" onClick={enregistrer} disabled={!modifie || enCours}>
+        <button type="button" className="mt-btn mt-btn--primaire mt-btn--petit" onClick={enregistrer} disabled={!modifie || enCours}>
           {t('Enregistrer les autorisations')}
         </button>
 
         {!confirmerFin && (
-          <button type="button" className="accompagnants-bouton-fin" onClick={() => setConfirmerFin(true)} disabled={enCours}>
+          <button type="button" className="mt-btn mt-btn--discret mt-btn--petit accompagnants-bouton-fin" onClick={() => setConfirmerFin(true)} disabled={enCours}>
             {t(enAttente ? 'Annuler l’invitation' : 'Retirer l’accès')}
           </button>
         )}
@@ -254,10 +273,10 @@ function CarteTuteur({ lien, token, lienModifie }) {
         {confirmerFin && (
           <span className="accompagnants-confirmation" role="group" aria-label={t('Confirmation')}>
             {t('Confirmer ?')}
-            <button type="button" className="accompagnants-bouton-fin" onClick={terminer} disabled={enCours}>
+            <button type="button" className="mt-btn mt-btn--danger mt-btn--petit" onClick={terminer} disabled={enCours}>
               {t('Oui')}
             </button>
-            <button type="button" onClick={() => setConfirmerFin(false)} disabled={enCours}>
+            <button type="button" className="mt-btn mt-btn--secondaire mt-btn--petit" onClick={() => setConfirmerFin(false)} disabled={enCours}>
               {t('Non')}
             </button>
           </span>
