@@ -481,67 +481,7 @@
   color: var(--mt-on-primary);
 }
 
-/* ---------- The alert opened with "Examiner" (SuiviPatients.jsx) ---------- */
-.mt-app .accompagnement-elements li[data-cible="true"] {
-  padding: var(--mt-space-3);
-  border-radius: var(--mt-radius-md);
-  outline: 3px solid var(--mt-primary);
-  outline-offset: 2px;
-  background: var(--mt-primary-soft);
-}
 
-.accompagnement-cible {
-  display: inline-block;
-  margin-bottom: 4px;
-  padding: .1rem .6rem;
-  border-radius: var(--mt-radius-pill);
-  background: var(--mt-primary);
-  color: var(--mt-on-primary);
-  font-size: var(--mt-text-xs);
-  font-weight: 700;
-}
-
-/* ---------- Patient files page (SuiviPatients.jsx) ---------- */
-.mt-app .accompagnement-grille {
-  grid-template-columns: minmax(240px, 300px) minmax(0, 1fr);
-  gap: var(--mt-space-5);
-  align-items: start;
-}
-
-.mt-app .accompagnement-patients {
-  display: grid;
-  gap: var(--mt-space-2);
-}
-
-.mt-app .accompagnement-grille .accompagnement-patients button {
-  width: 100%;
-  min-height: 56px;
-  padding: var(--mt-space-2) var(--mt-space-4);
-  border: 1.5px solid var(--mt-line);
-  border-radius: var(--mt-radius-md);
-  background: var(--mt-surface);
-  color: var(--mt-ink);
-  font: inherit;
-  font-weight: 600;
-  text-align: start;
-}
-
-.mt-app .accompagnement-grille .accompagnement-patients button[aria-pressed="true"] {
-  border-color: var(--mt-primary);
-  background: var(--mt-primary);
-  color: var(--mt-on-primary);
-}
-
-.mt-app .accompagnement-fiche > h2 {
-  margin: 0;
-  color: var(--mt-ink);
-  font-family: var(--mt-font-display);
-  font-size: var(--mt-text-2xl);
-}
-
-.mt-app .accompagnement-gestion button {
-  min-height: var(--mt-touch);
-}
 
 /* ---------- Invitations (InvitationsAccompagnement.jsx) on the tutor home ---------- */
 .acc .tableau-carte[aria-labelledby="tuteur-invitations"] {
@@ -571,10 +511,6 @@
   .acc-file li {
     grid-template-columns: minmax(0, 1fr);
     gap: var(--mt-space-2);
-  }
-
-  .mt-app .accompagnement-grille {
-    grid-template-columns: minmax(0, 1fr);
   }
 }
 

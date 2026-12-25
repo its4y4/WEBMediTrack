@@ -19,7 +19,12 @@ return [
 
     'allowed_methods' => ['*'],
 
-    'allowed_origins' => ['http://localhost:5173','http://127.0.0.1:5173',],
+    // Local Vite addresses + the deployed frontend (FRONTEND_URL in .env)
+    'allowed_origins' => array_values(array_unique(array_filter([
+        'http://localhost:5173',
+        'http://127.0.0.1:5173',
+        env('FRONTEND_URL'),
+    ]))),
 
     'allowed_origins_patterns' => [],
 

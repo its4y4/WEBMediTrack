@@ -14,7 +14,7 @@
 
 .champ-mot-de-passe-ligne input {
   width: 100%;
-  min-height: var(--mt-touch);
+  min-height: calc(var(--mt-touch) + 4px); /* the button inside stays ≥ 44px tall */
   padding: .6rem .85rem;
   padding-inline-end: 6.5rem; /* room for the button */
   border: 1.5px solid var(--mt-line-strong);
@@ -38,7 +38,7 @@
 /* High specificity on purpose: older page rules style every button */
 .champ-mot-de-passe .champ-mot-de-passe-ligne .champ-mot-de-passe-bouton {
   position: absolute;
-  inset-block: 5px;
+  inset-block: 3px;
   inset-inline-end: 5px;
   width: auto;
   min-height: 0;

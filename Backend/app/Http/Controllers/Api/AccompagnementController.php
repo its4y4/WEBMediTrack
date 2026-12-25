@@ -35,6 +35,38 @@ class AccompagnementController extends Controller
             abort(403, 'Accès réservé aux tuteurs et superviseurs.');
         }
 
+        // Small read-only counters for the patient list (2 grouped queries, not one per patient)
+        $ids = $patients->pluck('id');
+
+        $alertesNouvelles = DB::table('alerts')
+            ->whereIn('patient_id', $ids)
+            ->where('status', 'new')
+            ->groupBy('patient_id')
+            ->selectRaw('patient_id, COUNT(*) as total')
+            ->pluck('total', 'patient_id');
+
+        $prisesDuJour = DB::table('dose_records')
+            ->join('treatment_schedules', 'treatment_schedules.id', '=', 'dose_records.treatment_schedule_id')
+            ->join('medications', 'medications.id', '=', 'treatment_schedules.medication_id')
+            ->whereIn('medications.patient_id', $ids)
+            ->whereDate('dose_records.scheduled_at', today()->toDateString())
+            ->groupBy('medications.patient_id')
+            ->selectRaw('medications.patient_id')
+            ->selectRaw('COUNT(*) as total')
+            ->selectRaw("SUM(dose_records.status = 'taken') as taken")
+            ->get()
+            ->keyBy('patient_id');
+
+        $patients = $patients->map(fn ($patient) => [
+            'id' => $patient->id,
+            'name' => $patient->name,
+            'new_alerts' => (int) ($alertesNouvelles[$patient->id] ?? 0),
+            'today' => [
+                'taken' => (int) ($prisesDuJour[$patient->id]->taken ?? 0),
+                'total' => (int) ($prisesDuJour[$patient->id]->total ?? 0),
+            ],
+        ])->values();
+
         return response()->json(['data' => $patients]);
     }
 
@@ -246,12 +278,40 @@ class AccompagnementController extends Controller
                 'medications.name as medication_name',
             ]);
 
+        // Summary for the file header (read-only, same 7-day rule as the patient's own adherence)
+        $semaine = DB::table('dose_records')
+            ->join('treatment_schedules', 'treatment_schedules.id', '=', 'dose_records.treatment_schedule_id')
+            ->join('medications', 'medications.id', '=', 'treatment_schedules.medication_id')
+            ->where('medications.patient_id', $patientId)
+            ->where('dose_records.scheduled_at', '>=', today()->subDays(6))
+            ->where('dose_records.scheduled_at', '<', today()->addDay())
+            ->whereIn('dose_records.status', ['taken', 'missed', 'skipped'])
+            ->groupBy('dose_records.status')
+            ->selectRaw('dose_records.status, COUNT(*) as total')
+            ->pluck('total', 'status');
+
+        // Active medications at or under their low-stock threshold
+        $stockFaible = DB::table('medications')
+            ->where('patient_id', $patientId)
+            ->where('status', 'active')
+            ->whereColumn('current_stock', '<=', 'minimum_threshold')
+            ->orderBy('name')
+            ->get(['id', 'name', 'dosage', 'current_stock', 'minimum_threshold', 'stock_unit']);
+
         return response()->json([
             'data' => [
                 'planning' => $planning,
                 'historique' => $historique,
                 'alertes' => $alertes,
                 'permissions' => $permissions,
+                'resume' => [
+                    'semaine' => [
+                        'taken' => (int) ($semaine['taken'] ?? 0),
+                        'skipped' => (int) ($semaine['skipped'] ?? 0),
+                        'missed' => (int) ($semaine['missed'] ?? 0),
+                    ],
+                    'stock_faible' => $stockFaible,
+                ],
             ],
         ]);
     }
