@@ -39,6 +39,7 @@ const droitsPossibles = [
   { cle: 'can_confirm_doses', libelle: 'Confirmer ses prises' },
   { cle: 'can_manage_medications', libelle: 'Ajouter et modifier ses médicaments' },
   { cle: 'can_manage_treatments', libelle: 'Saisir et modifier ses traitements' },
+  { cle: 'can_manage_stock', libelle: 'Ajouter du stock (nouvelle boîte)' },
 ]
 
 const estOuverte = (alerte) => alerte.status === 'new' || alerte.status === 'reviewed'

@@ -56,7 +56,7 @@ class MedicationPolicy
     }
 
     /**
-     * Add a box or correct the stock: the patient, or a tutor with "can_manage_stock".
+     * Add a box (refill only): the patient, or a tutor with "can_manage_stock".
      */
     public function manageStock(User $user, Medication $medication): Response
     {

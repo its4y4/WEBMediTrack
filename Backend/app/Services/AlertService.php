@@ -16,7 +16,11 @@ class AlertService
      *  - stock at or below the threshold and no open alert -> create one
      *  - stock back above the threshold -> resolve the open alert
      */
-    public function syncLowStock(Medication $medication): void
+    /**
+     * $resolutionNote: written on the alert if this call resolves it
+     * (e.g. "Stock réapprovisionné par Ahmed Benali"), so the supervisor sees why it closed.
+     */
+    public function syncLowStock(Medication $medication, ?string $resolutionNote = null): void
     {
         $openAlert = Alert::where('medication_id', $medication->id)
             ->where('type', Alert::TYPE_LOW_STOCK)
@@ -48,6 +52,9 @@ class AlertService
         }
 
         if ($openAlert !== null) {
+            if ($resolutionNote !== null) {
+                $openAlert->review_comment = $resolutionNote;
+            }
             $this->resolve($openAlert);
         }
     }

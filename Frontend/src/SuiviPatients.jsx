@@ -93,6 +93,14 @@ function libelleJour(jour, aujourdhui, t, locale) {
     .format(new Date(`${jour}T12:00:00Z`))
 }
 
+// Note written by Laravel when a refill closes a low-stock alert: "Stock réapprovisionné par <name>"
+function traduireNote(note, t) {
+  const prefixe = 'Stock réapprovisionné par '
+  return note.startsWith(prefixe)
+    ? t('Stock réapprovisionné par {nom}', { nom: note.slice(prefixe.length) })
+    : t(note)
+}
+
 const ordreGravite = { critical: 0, warning: 1, info: 2 }
 const ordreStatut = { new: 0, reviewed: 1, resolved: 2 }
 
@@ -191,6 +199,7 @@ const libellesPermissions = {
   can_confirm_doses: 'Confirmation des prises',
   can_manage_medications: 'Gestion des médicaments',
   can_manage_treatments: 'Gestion des traitements',
+  can_manage_stock: 'Ajout de stock',
 }
 
 function FichePatient({ patient, token, role, alerteCible = null, vueInitiale = null }) {
@@ -203,6 +212,14 @@ function FichePatient({ patient, token, role, alerteCible = null, vueInitiale = 
   // The buttons only appear with the permission; Laravel checks it again on every call
   const peutGererTraitements = role === 'tutor' && donnees?.permissions?.can_manage_treatments === true
   const peutGererMedicaments = role === 'tutor' && donnees?.permissions?.can_manage_medications === true
+  const peutAjouterStock = role === 'tutor' && donnees?.permissions?.can_manage_stock === true
+  const [messageStock, setMessageStock] = useState('')
+
+  // After a refill: show what was recorded, then reload the file (stock tile + alert status come from Laravel)
+  function stockAjoute(texte) {
+    setMessageStock(texte)
+    setVersion((valeur) => valeur + 1)
+  }
 
   const alertes = Array.isArray(donnees?.alertes) ? donnees.alertes : null
   const nouvellesAlertes = alertes?.filter((alerte) => alerte.status === 'new').length ?? 0
@@ -273,6 +290,10 @@ function FichePatient({ patient, token, role, alerteCible = null, vueInitiale = 
         )}
       </header>
 
+      {messageStock && (
+        <p className="mt-alerte" data-ton="succes" role="status">{messageStock}</p>
+      )}
+
       {chargement && (
         <div className="sp-tuiles" aria-hidden="true">
           {[1, 2, 3, 4].map((n) => <div key={n} className="mt-squelette sp-tuile-squelette" />)}
@@ -287,7 +308,14 @@ function FichePatient({ patient, token, role, alerteCible = null, vueInitiale = 
 
       {donnees && onglets.length > 0 && (
         <>
-          <Resume donnees={donnees} nouvellesAlertes={nouvellesAlertes} ouvrirAlertes={() => setOngletChoisi('alertes')} />
+          <Resume
+            donnees={donnees}
+            nouvellesAlertes={nouvellesAlertes}
+            ouvrirAlertes={() => setOngletChoisi('alertes')}
+            token={token}
+            peutAjouterStock={peutAjouterStock}
+            stockAjoute={stockAjoute}
+          />
 
           <div className="sp-onglets" role="tablist" aria-label={t('Sections du dossier')}>
             {onglets.map((element) => (
@@ -328,7 +356,14 @@ function FichePatient({ patient, token, role, alerteCible = null, vueInitiale = 
               <ListePrises titre="Historique des prises" prises={donnees.historique} historique />
             )}
             {onglet === 'alertes' && alertes && (
-              <ListeAlertes alertes={alertes} token={token} peutExaminer={role === 'supervisor'} alerteCible={alerteCible} />
+              <ListeAlertes
+                alertes={alertes}
+                token={token}
+                peutExaminer={role === 'supervisor'}
+                alerteCible={alerteCible}
+                peutAjouterStock={peutAjouterStock}
+                stockAjoute={stockAjoute}
+              />
             )}
           </div>
         </>
@@ -338,7 +373,7 @@ function FichePatient({ patient, token, role, alerteCible = null, vueInitiale = 
 }
 
 // Four tiles that answer "how is this patient doing?" before any detail
-function Resume({ donnees, nouvellesAlertes, ouvrirAlertes }) {
+function Resume({ donnees, nouvellesAlertes, ouvrirAlertes, token, peutAjouterStock, stockAjoute }) {
   const { t, locale } = useLangue()
   const planning = Array.isArray(donnees.planning) ? donnees.planning : null
   const horloge = horlogeServeur()
@@ -414,10 +449,15 @@ function Resume({ donnees, nouvellesAlertes, ouvrirAlertes }) {
             <ul className="sp-stock">
               {stockFaible.map((medicament) => (
                 <li key={medicament.id}>
-                  <bdi>{medicament.name}</bdi>
-                  <span>
-                    {Number(medicament.current_stock).toLocaleString(locale)} {t(medicament.stock_unit)}
-                  </span>
+                  <div className="sp-stock-ligne">
+                    <bdi>{medicament.name}</bdi>
+                    <span>
+                      {Number(medicament.current_stock).toLocaleString(locale)} {t(medicament.stock_unit)}
+                    </span>
+                  </div>
+                  {peutAjouterStock && (
+                    <AjoutStock token={token} medicament={medicament} stockAjoute={stockAjoute} />
+                  )}
                 </li>
               ))}
             </ul>
@@ -606,7 +646,7 @@ function ListePrises({ titre, prises, historique = false, token, nomPatient, peu
 }
 
 
-function ListeAlertes({ alertes, token, peutExaminer, alerteCible = null }) {
+function ListeAlertes({ alertes, token, peutExaminer, alerteCible = null, peutAjouterStock = false, stockAjoute }) {
   const { t } = useLangue()
   const cibleRef = useRef(null)
 
@@ -689,6 +729,7 @@ function ListeAlertes({ alertes, token, peutExaminer, alerteCible = null }) {
                     <strong>{titre}</strong>
                     {alerte.medication_name && <span><bdi>{alerte.medication_name}</bdi></span>}
                     {detail && <p>{t(detail)}</p>}
+                    {alerte.review_comment && <p className="sp-alerte-note">{traduireNote(alerte.review_comment, t)}</p>}
                     {alerte.created_at && (
                       <small>
                         <bdi dir="ltr">{afficherDate(alerte.created_at)}</bdi> {t('à')} <bdi dir="ltr">{alerte.created_at.slice(11, 16)}</bdi>
@@ -703,6 +744,16 @@ function ListeAlertes({ alertes, token, peutExaminer, alerteCible = null }) {
                       {t(statutsAlerte[statut] ?? statut)}
                     </span>
                   </div>
+
+                  {peutAjouterStock && alerte.type === 'low_stock' && alerte.medication_id && statut !== 'resolved' && (
+                    <div className="sp-alerte-actions">
+                      <AjoutStock
+                        token={token}
+                        medicament={{ id: alerte.medication_id, name: alerte.medication_name }}
+                        stockAjoute={stockAjoute}
+                      />
+                    </div>
+                  )}
 
                   {peutExaminer && statut !== 'resolved' && (
                     <div className="sp-alerte-actions">
@@ -734,5 +785,97 @@ function ListeAlertes({ alertes, token, peutExaminer, alerteCible = null }) {
         </>
       )}
     </section>
+  )
+}
+
+/**
+ * "Ajouter du stock": a tutor records a new box for the patient.
+ * Only shown with "can_manage_stock"; Laravel checks it again (MedicationPolicy::manageStock).
+ * Adding only: the quantity must be positive, the stock can never be lowered from here.
+ */
+function AjoutStock({ token, medicament, stockAjoute }) {
+  const { t } = useLangue()
+  const [ouvert, setOuvert] = useState(false)
+  const [quantite, setQuantite] = useState('')
+  const [enCours, setEnCours] = useState(false)
+  const [erreur, setErreur] = useState('')
+  const idChamp = `sp-stock-${medicament.id}`
+
+  async function enregistrer(event) {
+    event.preventDefault()
+    const nombre = Number(String(quantite).replace(',', '.'))
+
+    if (!(nombre > 0)) {
+      setErreur('Indiquez une quantité supérieure à 0.')
+      return
+    }
+
+    setEnCours(true)
+    setErreur('')
+
+    try {
+      const reponse = await fetch(`${urlApi}/stock/${medicament.id}/refill`, {
+        method: 'POST',
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({ quantity: nombre }),
+      })
+      const resultat = await reponse.json().catch(() => ({}))
+
+      if (!reponse.ok) {
+        setErreur(resultat.errors?.quantity?.[0] ?? resultat.message ?? 'Impossible d’ajouter du stock.')
+        return
+      }
+
+      stockAjoute(t('Stock ajouté pour {nom} : +{quantite}. Le patient en est informé.', {
+        nom: medicament.name,
+        quantite: nombre.toLocaleString(),
+      }))
+    } catch {
+      setErreur('Impossible de joindre Laravel.')
+    } finally {
+      setEnCours(false)
+    }
+  }
+
+  if (!ouvert) {
+    return (
+      <button type="button" className="mt-btn mt-btn--secondaire mt-btn--petit sp-stock-bouton" onClick={() => setOuvert(true)}>
+        <IconeMediTrack nom="ajouter" />
+        {t('Ajouter du stock')}
+      </button>
+    )
+  }
+
+  return (
+    <form className="sp-stock-formulaire" onSubmit={enregistrer} noValidate>
+      <label htmlFor={idChamp}>
+        {t('Quantité ajoutée')} — <bdi>{medicament.name}</bdi>
+      </label>
+      <input
+        id={idChamp}
+        type="number"
+        inputMode="decimal"
+        min="0.01"
+        step="any"
+        value={quantite}
+        onChange={(event) => setQuantite(event.target.value)}
+        aria-invalid={erreur ? true : undefined}
+        aria-describedby={erreur ? `${idChamp}-erreur` : undefined}
+        autoFocus
+      />
+      {erreur && <p id={`${idChamp}-erreur`} className="sp-stock-erreur" role="alert">{t(erreur)}</p>}
+      <div className="sp-stock-boutons">
+        <button type="submit" className="mt-btn mt-btn--primaire mt-btn--petit" disabled={enCours}>
+          {t(enCours ? 'Enregistrement…' : 'Enregistrer')}
+        </button>
+        <button type="button" className="mt-btn mt-btn--discret mt-btn--petit" disabled={enCours} onClick={() => { setOuvert(false); setErreur('') }}>
+          {t('Annuler')}
+        </button>
+      </div>
+    </form>
   )
 }

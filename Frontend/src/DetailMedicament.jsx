@@ -150,6 +150,10 @@ export default function DetailMedicament({ token, apiParPatient, medicamentId, r
                       <div>
                         <strong>{t(types[mouvement.type] ?? mouvement.type)}</strong>
                         <small>{afficherDateHeure(mouvement.moved_at, t)}</small>
+                        {/* Recorded by someone else (e.g. a tutor who bought the box) */}
+                        {mouvement.added_by && (
+                          <small>{t('Ajouté par {nom}', { nom: mouvement.added_by })}</small>
+                        )}
                       </div>
                       <span className="detail-medicament-quantite">
                         <bdi dir="ltr">{quantite > 0 ? '+' : ''}{quantite.toLocaleString(locale)}</bdi>{' '}

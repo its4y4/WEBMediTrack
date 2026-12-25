@@ -8,7 +8,7 @@ use NotificationChannels\WebPush\WebPushChannel;
 use NotificationChannels\WebPush\WebPushMessage;
 
 /**
- * Sent to the PATIENT when a tutor changes one of their treatments or medications (feature B, B7).
+ * Sent to the PATIENT when a tutor changes one of their treatments or medications, or adds stock (feature B, B7).
  * The patient stays informed of every change made for them.
  *
  * The bell (database) shows who did what. The browser push stays GENERIC:
@@ -24,6 +24,7 @@ class PatientDataChangedNotification extends Notification
         'medication.created' => ['Médicament ajouté', '%s a ajouté un médicament : %s.'],
         'medication.updated' => ['Médicament modifié', '%s a modifié le médicament : %s.'],
         'medication.deactivated' => ['Médicament retiré', '%s a retiré le médicament : %s.'],
+        'stock.refill' => ['Stock ajouté', '%s a ajouté du stock : %s.'],
     ];
 
     public function __construct(

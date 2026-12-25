@@ -59,8 +59,12 @@ class StockService
         // Update the caller's copy so it shows the new current_stock
         $medication->refresh();
 
-        // Create or resolve the "low stock" alert according to the new stock
-        $this->alerts->syncLowStock($medication);
+        // Create or resolve the "low stock" alert according to the new stock.
+        // A refill that brings the stock back above the threshold closes the alert with who did it.
+        $note = $type === StockMovement::TYPE_REFILL && $createdBy !== null
+            ? 'Stock réapprovisionné par ' . $createdBy->name
+            : null;
+        $this->alerts->syncLowStock($medication, $note);
 
         return $movement;
     }

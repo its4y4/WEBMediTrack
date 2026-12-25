@@ -141,7 +141,7 @@ class CareLinkController extends Controller
     }
 
     /**
-     * "array:..." refuses any other key (for example can_manage_stock) with a 422.
+     * "array:..." refuses any key outside the 4 visible permissions with a 422.
      */
     private function permissionRules(bool $required): array
     {
@@ -156,7 +156,7 @@ class CareLinkController extends Controller
     }
 
     /**
-     * What the app receives about a link: never can_manage_stock, never ids of other users.
+     * What the app receives about a link: the 4 visible permissions, never ids of other users.
      */
     private function present(CareRelationship $link): array
     {

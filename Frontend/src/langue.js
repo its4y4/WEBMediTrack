@@ -745,5 +745,16 @@ export const textesArabes = {
   'Confirmation des prises': 'تأكيد الجرعات',
   'Gestion des médicaments': 'تدبير الأدوية',
   'Gestion des traitements': 'تدبير العلاجات',
+  'Peut ajouter du stock quand j’achète une nouvelle boîte': 'يمكنه إضافة مخزون عند شراء علبة جديدة',
+  'Ajouter du stock (nouvelle boîte)': 'إضافة مخزون (علبة جديدة)',
+  'Ajout de stock': 'إضافة المخزون',
+  'Indiquez une quantité supérieure à 0.': 'أدخل كمية أكبر من 0.',
+  'Impossible d’ajouter du stock.': 'تعذرت إضافة المخزون.',
+  'Stock ajouté pour {nom} : +{quantite}. Le patient en est informé.': 'تمت إضافة مخزون لـ {nom}: ‎+{quantite}. تم إخبار المريض.',
+  'Ajouter du stock': 'إضافة مخزون',
+  'Quantité ajoutée': 'الكمية المضافة',
+  'Ajouté par {nom}': 'أضافه {nom}',
+  'Stock réapprovisionné par {nom}': 'أعاد {nom} تزويد المخزون',
+  'Stock ajouté': 'تمت إضافة المخزون',
 }
 

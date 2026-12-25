@@ -205,9 +205,42 @@
 
 .sp-tuile-lien { justify-self: start; }
 
-.mt-app .sp-stock { display: grid; gap: .2rem; margin: 0; padding: 0; list-style: none; font-size: var(--mt-text-sm); }
-.sp-stock li { display: flex; justify-content: space-between; gap: var(--mt-space-2); color: var(--mt-ink); }
-.sp-stock li span { color: var(--mt-danger); font-weight: 650; white-space: nowrap; }
+.mt-app .sp-stock { display: grid; gap: var(--mt-space-2); margin: 0; padding: 0; list-style: none; font-size: var(--mt-text-sm); }
+.sp-stock li { display: grid; gap: var(--mt-space-1); }
+.sp-stock-ligne { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 var(--mt-space-2); color: var(--mt-ink); }
+.sp-stock-ligne span { color: var(--mt-danger); font-weight: 650; white-space: nowrap; }
+.sp-stock-bouton { justify-self: start; }
+
+/* Tutor: "Ajouter du stock" form (in the Stock tile and on low-stock alerts) */
+.sp-stock-formulaire {
+  display: grid;
+  gap: var(--mt-space-2);
+  padding: var(--mt-space-3);
+  border-radius: var(--mt-radius-sm);
+  background: var(--mt-bg);
+  font-size: var(--mt-text-base);
+}
+.sp-stock-formulaire label { color: var(--mt-ink); font-weight: 600; }
+.sp-stock-formulaire input {
+  width: 100%;
+  max-width: 10rem;
+  min-height: var(--mt-touch);
+  padding: .5rem .75rem;
+  border: 1.5px solid var(--mt-line-strong);
+  border-radius: var(--mt-radius-sm);
+  background: var(--mt-surface);
+  color: var(--mt-ink);
+  font: inherit;
+}
+.sp-stock-formulaire input:focus-visible { border-color: var(--mt-primary); outline: 3px solid var(--mt-focus, rgba(116, 64, 76, .3)); }
+.sp-stock-formulaire input[aria-invalid="true"] { border-color: var(--mt-danger); }
+.mt-app .sp-stock-erreur { margin: 0; color: var(--mt-danger); font-size: var(--mt-text-sm); }
+.sp-stock-boutons { display: flex; flex-wrap: wrap; gap: var(--mt-space-2); }
+/* Inside the narrow Stock tile: the form takes the tile's width */
+.sp-tuile .sp-stock-formulaire { min-width: 0; padding: var(--mt-space-2); }
+.sp-tuile .sp-stock-formulaire input { max-width: 100%; }
+.sp-tuile .sp-stock-boutons .mt-btn { flex: 1 1 auto; }
+.mt-app .sp-alerte-note { color: var(--mt-success); font-weight: 600; }
 
 /* ---------- Tabs ---------- */
 .sp-onglets {

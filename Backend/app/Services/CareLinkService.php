@@ -12,9 +12,9 @@ use Illuminate\Validation\ValidationException;
  * All changes to a patient-tutor link (feature B), in one place.
  * Each change: transaction + row lock, then a journal line, then a notification.
  *
- * Permissions: only the 3 "visible" ones can be granted.
- * can_manage_stock stays in the database for later, but is ALWAYS forced to false here,
- * so a tutor never has a permission the patient cannot see on screen.
+ * Permissions: the 4 permissions shown to the patient, all off by default.
+ * can_manage_stock only lets a tutor ADD stock (refill): lowering or correcting it stays with the patient.
+ * Nothing outside this list can be granted, so a tutor never has a permission the patient cannot see.
  */
 class CareLinkService
 {
@@ -22,6 +22,7 @@ class CareLinkService
         CareRelationship::PERM_CONFIRM_DOSES,
         CareRelationship::PERM_MANAGE_MEDICATIONS,
         CareRelationship::PERM_MANAGE_TREATMENTS,
+        CareRelationship::PERM_MANAGE_STOCK,
     ];
 
     /**
@@ -219,8 +220,6 @@ class CareLinkService
         foreach (self::VISIBLE_PERMISSIONS as $permission) {
             $values[$permission] = (bool) ($permissions[$permission] ?? false);
         }
-
-        $values[CareRelationship::PERM_MANAGE_STOCK] = false;
 
         return $values;
     }

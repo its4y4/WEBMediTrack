@@ -176,6 +176,7 @@ class AccompagnementController extends Controller
             'can_confirm_doses' => false,
             'can_manage_medications' => false,
             'can_manage_treatments' => false,
+            'can_manage_stock' => false, // add stock only (refill)
         ];
 
         if ($role === 'tutor') {
@@ -183,11 +184,11 @@ class AccompagnementController extends Controller
                 ->where('patient_id', $patientId)
                 ->where('tutor_id', $utilisateur->id)
                 ->where('status', 'active')
-                ->first(['can_confirm_doses', 'can_manage_medications', 'can_manage_treatments']);
+                ->first(['can_confirm_doses', 'can_manage_medications', 'can_manage_treatments', 'can_manage_stock']);
 
             $autorise = $lien !== null;
 
-            // Only the 3 permissions offered in the app (can_manage_stock is never sent)
+            // The 4 permissions offered in the app
             foreach (array_keys($permissions) as $permission) {
                 $permissions[$permission] = (bool) ($lien->{$permission} ?? false);
             }
@@ -275,6 +276,9 @@ class AccompagnementController extends Controller
                 'alerts.status',
                 'alerts.message',
                 'alerts.created_at',
+                'alerts.resolved_at',
+                'alerts.review_comment',
+                'alerts.medication_id',
                 'medications.name as medication_name',
             ]);
 

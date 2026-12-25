@@ -8,6 +8,7 @@ const libellesTuteur = {
   can_confirm_doses: 'Confirmer ses prises',
   can_manage_medications: 'Ajouter et modifier ses médicaments',
   can_manage_treatments: 'Saisir et modifier ses traitements',
+  can_manage_stock: 'Ajouter du stock (nouvelle boîte)',
 }
 
 function ListeAutorisations({ permissions }) {
