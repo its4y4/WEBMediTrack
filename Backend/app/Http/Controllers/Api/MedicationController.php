@@ -11,6 +11,7 @@ use App\Support\FormesMedicament;
 use App\Notifications\PatientDataChangedNotification;
 use App\Services\ActivityLogger;
 use App\Services\AlertService;
+use App\Services\SeuilAutomatique;
 use App\Services\StockService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -44,7 +45,7 @@ class MedicationController extends Controller
     /**
      * POST /api/patients/{patient}/medications : add a medication, with its optional initial stock.
      */
-    public function store(Request $request, User $patient, StockService $stock): JsonResponse
+    public function store(Request $request, User $patient, StockService $stock, SeuilAutomatique $seuils): JsonResponse
     {
         Gate::authorize('create', [Medication::class, $patient]);
 
@@ -55,9 +56,14 @@ class MedicationController extends Controller
             'dosage' => ['nullable', 'string', 'max:50'],
             'stock_unit' => ['required', 'string', Rule::in(FormesMedicament::unitesDeStock())],
             'minimum_threshold' => ['nullable', 'numeric', 'min:0', 'max:999999'],
+            // Automatic threshold: "warn me X days before I run out" (computed from the treatments)
+            'threshold_mode' => ['sometimes', 'string', Rule::in([Medication::THRESHOLD_MANUAL, Medication::THRESHOLD_AUTO])],
+            'alert_days' => ['required_if:threshold_mode,auto', 'nullable', 'integer', 'between:' . SeuilAutomatique::JOURS_MIN . ',' . SeuilAutomatique::JOURS_MAX],
             'notes' => ['nullable', 'string', 'max:2000'],
             'initial_stock' => ['nullable', 'numeric', 'min:0', 'max:999999'],
         ], [
+            'alert_days.required_if' => 'Indiquez combien de jours avant la fin du stock vous voulez être prévenu.',
+            'alert_days.between' => 'Choisissez entre ' . SeuilAutomatique::JOURS_MIN . ' et ' . SeuilAutomatique::JOURS_MAX . ' jours.',
             'form.required' => 'Choisissez le type du médicament.',
             'form.in' => 'Ce type de médicament n’existe pas.',
             'stock_unit.in' => 'Cette unité de stock n’existe pas.',
@@ -68,7 +74,8 @@ class MedicationController extends Controller
         $initialStock = (float) ($data['initial_stock'] ?? 0);
         unset($data['initial_stock']); // not a column of medications
 
-        $data['minimum_threshold'] = $data['minimum_threshold'] ?? 0;
+        $this->normaliserModeSeuil($data);
+        $data['minimum_threshold'] = $data['minimum_threshold'] ?? 0; // auto: 0 until computed below
 
         $author = $request->user(); // the patient, or an authorized tutor
 
@@ -97,6 +104,9 @@ class MedicationController extends Controller
         // A tutor added it: the patient is told (bell with details, generic push)
         PatientDataChangedNotification::sendIfByOther($author, $patient->id, 'medication.created', $medication->name . ' ' . ($medication->dosage ?? ''));
 
+        // Automatic mode: computed now (0 until a treatment is added, then updated by each treatment change)
+        $seuils->recalculer($medication);
+
         return (new MedicationResource($medication->refresh()))
             ->response()
             ->setStatusCode(201);
@@ -115,7 +125,7 @@ class MedicationController extends Controller
     /**
      * PATCH /api/medications/{medication} : edit the information (never the stock).
      */
-    public function update(Request $request, Medication $medication, AlertService $alerts): MedicationResource
+    public function update(Request $request, Medication $medication, AlertService $alerts, SeuilAutomatique $seuils): MedicationResource
     {
         Gate::authorize('update', $medication);
 
@@ -126,8 +136,17 @@ class MedicationController extends Controller
             'dosage' => ['sometimes', 'nullable', 'string', 'max:50'],
             'stock_unit' => ['sometimes', 'required', 'string', 'max:30'],
             'minimum_threshold' => ['sometimes', 'required', 'numeric', 'min:0', 'max:999999'],
+            'threshold_mode' => ['sometimes', 'string', Rule::in([Medication::THRESHOLD_MANUAL, Medication::THRESHOLD_AUTO])],
+            'alert_days' => ['required_if:threshold_mode,auto', 'nullable', 'integer', 'between:' . SeuilAutomatique::JOURS_MIN . ',' . SeuilAutomatique::JOURS_MAX],
             'notes' => ['sometimes', 'nullable', 'string', 'max:2000'],
+        ], [
+            'alert_days.required_if' => 'Indiquez combien de jours avant la fin du stock vous voulez être prévenu.',
+            'alert_days.between' => 'Choisissez entre ' . SeuilAutomatique::JOURS_MIN . ' et ' . SeuilAutomatique::JOURS_MAX . ' jours.',
         ]);
+
+        if (array_key_exists('threshold_mode', $data)) {
+            $this->normaliserModeSeuil($data);
+        }
 
         // The stock unit cannot change once stock has been recorded (30 tablets must not become 30 ml)
         if (isset($data['stock_unit'])
@@ -153,6 +172,9 @@ class MedicationController extends Controller
         $avant = $medication->only(array_keys($data)); // values before the change, for the journal
 
         $medication->update($data);
+
+        // Automatic mode: recompute from the treatments (this also updates the alert)
+        $seuils->recalculer($medication);
 
         // The threshold may have changed: create or resolve the "low stock" alert
         $alerts->syncLowStock($medication);
@@ -217,6 +239,22 @@ class MedicationController extends Controller
                 'stock_unit' => ['Cette unité ne correspond pas au type choisi. Unités possibles : '
                     . implode(', ', FormesMedicament::UNITES_PAR_FORME[$forme]) . '.'],
             ]);
+        }
+    }
+
+    /**
+     * Manual mode: the typed threshold is kept and alert_days is cleared.
+     * Automatic mode: the typed threshold is ignored (SeuilAutomatique computes it).
+     */
+    private function normaliserModeSeuil(array &$data): void
+    {
+        $mode = $data['threshold_mode'] ?? Medication::THRESHOLD_MANUAL;
+        $data['threshold_mode'] = $mode;
+
+        if ($mode === Medication::THRESHOLD_AUTO) {
+            unset($data['minimum_threshold']);
+        } else {
+            $data['alert_days'] = null;
         }
     }
 }

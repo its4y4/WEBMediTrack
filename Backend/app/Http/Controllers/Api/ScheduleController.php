@@ -8,6 +8,7 @@ use App\Models\TreatmentSchedule;
 use App\Models\User;
 use App\Notifications\PatientDataChangedNotification;
 use App\Services\ActivityLogger;
+use App\Services\SeuilAutomatique;
 use App\Services\DoseGenerator;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -80,6 +81,9 @@ class ScheduleController extends Controller
     });
 
     PatientDataChangedNotification::sendIfByOther($acteur, $patient->id, 'treatment.created', $sujet);
+
+    // Automatic low-stock threshold of this medication follows its treatments
+    app(SeuilAutomatique::class)->recalculerParId($donnees['medication_id']);
 
     return response()->json(['id' => $id], 201);
 }
@@ -331,6 +335,7 @@ public function week(Request $request): JsonResponse
 {
     $utilisateur = $request->user(); // the patient, or a tutor with can_manage_treatments
     $patient = $this->patientDuTraitement($id);
+    $medicamentId = DB::table('treatment_schedules')->where('id', $id)->value('medication_id');
 
     $donnees = $request->validate([
         'end_date' => ['present', 'nullable', 'date_format:Y-m-d'],
@@ -392,12 +397,16 @@ public function week(Request $request): JsonResponse
         PatientDataChangedNotification::sendIfByOther($utilisateur, $patient->id, 'treatment.end_date_changed', $sujet);
     }
 
+    // Automatic low-stock threshold follows the treatment change
+    app(SeuilAutomatique::class)->recalculerParId($medicamentId);
+
     return $reponse;
 }
     public function update(Request $request, int $id): JsonResponse
     {
         $utilisateur = $request->user(); // the patient, or a tutor with can_manage_treatments
         $patient = $this->patientDuTraitement($id);
+        $medicamentId = DB::table('treatment_schedules')->where('id', $id)->value('medication_id');
 
         $donnees = $request->validate($this->reglesPrises());
 
@@ -483,6 +492,9 @@ public function week(Request $request): JsonResponse
             PatientDataChangedNotification::sendIfByOther($utilisateur, $patient->id, 'treatment.updated', $sujet);
         }
 
+        // Automatic low-stock threshold follows the treatment change
+        app(SeuilAutomatique::class)->recalculerParId($medicamentId);
+
         return $reponse;
     }
 
@@ -490,6 +502,7 @@ public function week(Request $request): JsonResponse
 {
     $utilisateur = $request->user(); // the patient, or a tutor with can_manage_treatments
     $patient = $this->patientDuTraitement($id);
+    $medicamentId = DB::table('treatment_schedules')->where('id', $id)->value('medication_id');
 
     $sujet = null;
 
@@ -554,6 +567,9 @@ public function week(Request $request): JsonResponse
     if ($sujet !== null) {
         PatientDataChangedNotification::sendIfByOther($utilisateur, $patient->id, 'treatment.cancelled', $sujet);
     }
+
+    // Automatic low-stock threshold follows the treatment change
+    app(SeuilAutomatique::class)->recalculerParId($medicamentId);
 
     return $reponse;
 }

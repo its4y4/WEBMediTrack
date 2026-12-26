@@ -30,6 +30,13 @@ export default function AjouterMedicament({
     : formesMedicament
   const uniteAffichee = modification ? medicament?.stock_unit : (formeChoisie ? unite : '')
 
+  // Low-stock alert: automatic ("X days before running out", computed by Laravel from the
+  // treatments) or manual (a typed quantity). New medications start in automatic, 7 days.
+  const [modeSeuil, setModeSeuil] = useState(() => medicament?.threshold_mode ?? (modification ? 'manual' : 'auto'))
+  const [joursAlerte, setJoursAlerte] = useState(() => String(medicament?.alert_days ?? 7))
+  const choixJours = ['3', '7', '14']
+  const apercu = medicament?.threshold_preview?.[joursAlerte]
+
   function choisirForme(code) {
     setForme(code)
     // New medication: pick the type's default unit (the first one)
@@ -49,6 +56,17 @@ export default function AjouterMedicament({
       setMessage('Choisissez le type du médicament.')
       return
     }
+
+    if (modeSeuil === 'auto') {
+      const jours = Number(joursAlerte)
+      if (!Number.isInteger(jours) || jours < 1 || jours > 60) {
+        setMessage('Choisissez entre 1 et 60 jours.')
+        return
+      }
+      donnees.alert_days = jours
+    }
+    donnees.threshold_mode = modeSeuil
+    delete donnees['mode-seuil'] // the radio buttons' own name: not data
 
     donnees.form = forme
     donnees.dosage = [dosage.valeur.trim(), dosage.valeur.trim() ? dosage.unite : ''].join(' ').trim()
@@ -188,25 +206,91 @@ export default function AjouterMedicament({
             </div>
           )}
 
-          <div className="mt-champ">
-            <label htmlFor="seuil-stock">
-              {t('Seuil de stock faible')}{uniteAffichee && <> ({t(uniteAffichee)})</>}
-            </label>
-            <input
-              id="seuil-stock"
-              name="minimum_threshold"
-              type="number"
-              min="0"
-              max={stockMaximum}
-              step="0.01"
-              defaultValue={medicament?.minimum_threshold ?? '0'}
-              required
-            />
-          </div>
         </div>
-        <p className="formulaire-medicament-aide">
-          {t('Vous serez prévenu quand le stock descend à ce seuil ou en dessous.')}
-        </p>
+
+        {/* Low-stock alert: automatic (recommended) or manual */}
+        <fieldset className="formulaire-medicament-seuil">
+          <legend>{t('Alerte de stock faible')}</legend>
+
+          <label className="formulaire-medicament-mode" data-choisi={modeSeuil === 'auto' || undefined}>
+            <input type="radio" name="mode-seuil" checked={modeSeuil === 'auto'} onChange={() => setModeSeuil('auto')} />
+            <span>
+              <strong>{t('Automatique')} <span className="mt-badge" data-ton="succes">{t('Recommandé')}</span></strong>
+              <small>{t('MediTrack calcule le seuil à partir de vos traitements et le met à jour s’ils changent.')}</small>
+            </span>
+          </label>
+
+          {modeSeuil === 'auto' && (
+            <div className="formulaire-medicament-jours">
+              <span id="jours-etiquette">{t('Me prévenir avant la fin du stock :')}</span>
+              <div className="formulaire-medicament-puces" role="radiogroup" aria-labelledby="jours-etiquette">
+                {choixJours.map((jours) => (
+                  <button
+                    key={jours}
+                    type="button"
+                    role="radio"
+                    aria-checked={joursAlerte === jours}
+                    className="formulaire-medicament-puce"
+                    onClick={() => setJoursAlerte(jours)}
+                  >
+                    {t('{n} jours', { n: jours })}
+                  </button>
+                ))}
+                <label className="formulaire-medicament-autre">
+                  <span>{t('Autre :')}</span>
+                  <input
+                    type="number"
+                    min="1"
+                    max="60"
+                    step="1"
+                    inputMode="numeric"
+                    aria-label={t('Nombre de jours (1 à 60)')}
+                    value={choixJours.includes(joursAlerte) ? '' : joursAlerte}
+                    placeholder="—"
+                    onChange={(event) => setJoursAlerte(event.target.value)}
+                  />
+                  <span>{t('jours')}</span>
+                </label>
+              </div>
+              <p className="formulaire-medicament-apercu" role="status">
+                {apercu != null && apercu > 0
+                  ? t('Avec vos traitements actuels : alerte à {quantite} {unite} ou moins.', { quantite: apercu, unite: t(uniteAffichee) })
+                  : modification
+                    ? t('Le seuil sera calculé à l’enregistrement, à partir des traitements de ce médicament.')
+                    : t('Le seuil sera calculé dès qu’un traitement sera ajouté pour ce médicament.')}
+              </p>
+            </div>
+          )}
+
+          <label className="formulaire-medicament-mode" data-choisi={modeSeuil === 'manual' || undefined}>
+            <input type="radio" name="mode-seuil" checked={modeSeuil === 'manual'} onChange={() => setModeSeuil('manual')} />
+            <span>
+              <strong>{t('Manuel')}</strong>
+              <small>{t('Vous indiquez vous-même la quantité qui déclenche l’alerte.')}</small>
+            </span>
+          </label>
+
+          {modeSeuil === 'manual' && (
+            <div className="mt-champ formulaire-medicament-manuel">
+              <label htmlFor="seuil-stock">
+                {t('Seuil de stock faible')}{uniteAffichee && <> ({t(uniteAffichee)})</>}
+              </label>
+              <input
+                id="seuil-stock"
+                name="minimum_threshold"
+                type="number"
+                min="0"
+                max={stockMaximum}
+                step="0.01"
+                defaultValue={medicament?.minimum_threshold ?? '0'}
+                required
+              />
+              <p className="formulaire-medicament-aide">
+                {t('Vous serez prévenu quand le stock descend à ce seuil ou en dessous.')}
+              </p>
+            </div>
+          )}
+        </fieldset>
 
         {message && <p className="mt-alerte" data-ton="danger" role="alert">{t(message)}</p>}
 

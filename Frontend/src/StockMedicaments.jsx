@@ -236,6 +236,11 @@ export default function StockMedicaments({
                   {medicament.minimum_threshold == null
                     ? t('Non défini')
                     : `${nombres.format(medicament.minimum_threshold)} ${t(medicament.stock_unit)}`}
+                  {medicament.threshold_mode === 'auto' && (
+                    <span className="medicaments-seuil-auto">
+                      {t('Automatique · {n} jours avant la fin', { n: medicament.alert_days })}
+                    </span>
+                  )}
                 </td>
                 <td role="cell">
                   <div className="medicaments-actions">

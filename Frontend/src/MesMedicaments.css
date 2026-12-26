@@ -308,3 +308,12 @@
     max-width: none;
   }
 }
+
+
+/* "Automatique · 7 jours avant la fin" under the threshold */
+.medicaments-seuil-auto {
+  display: block;
+  margin-block-start: .2rem;
+  color: var(--mt-muted);
+  font-size: .8rem;
+}

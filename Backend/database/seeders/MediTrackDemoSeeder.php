@@ -10,6 +10,7 @@ use App\Models\StockMovement;
 use App\Models\SupervisorAssignment;
 use App\Models\TreatmentSchedule;
 use App\Models\User;
+use App\Services\SeuilAutomatique;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Carbon;
 
@@ -111,6 +112,14 @@ class MediTrackDemoSeeder extends Seeder
         $this->generateDoses($metSchedule, $fatima, 3, ['2|20:00:00' => DoseRecord::STATUS_MISSED]);
         $this->generateDoses($amloSchedule, $fatima, 3, ['1|08:00:00' => DoseRecord::STATUS_SKIPPED]);
         $this->generateDoses($levoSchedule, $youssef, 3, ['1|07:00:00' => 'late']);
+
+        // Metformine uses the AUTOMATIC threshold: "warn me 7 days before I run out"
+        // (computed from its treatment; the alerts below then use this threshold)
+        $metformine = $metformine->fresh();
+        $metformine->threshold_mode = Medication::THRESHOLD_AUTO;
+        $metformine->alert_days = 7;
+        $metformine->minimum_threshold = ceil(app(SeuilAutomatique::class)->besoin($metformine, 7));
+        $metformine->save();
 
         // ---------------------------------------------------------- 6. Low-stock alerts
         foreach ([$metformine, $amlodipine, $levothyrox] as $medication) {
