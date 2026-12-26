@@ -65,8 +65,10 @@
   pointer-events: none;
 }
 
-.medicaments-champ-recherche input {
-  padding-inline-start: 2.65rem;
+/* Room for the magnifier icon. More specific than the generic input rule in theme-meditrack.css
+   (which reset the padding and put the icon on top of the text). */
+.medicaments-page .medicaments-champ-recherche input[type="search"] {
+  padding-inline-start: 2.9rem;
   font-weight: 400;
 }
 
@@ -171,6 +173,18 @@
 
 .medicaments-libelle {
   display: none;
+}
+
+/* Medication type (Comprimé, Sirop…) under the name */
+.medicaments-forme {
+  display: inline-block;
+  margin-block-start: .25rem;
+  padding: .1rem .55rem;
+  border-radius: var(--mt-radius-pill);
+  background: var(--mt-cream);
+  color: var(--mt-ink);
+  font-size: .8rem;
+  font-weight: 600;
 }
 
 .medicaments-etat {
@@ -293,4 +307,13 @@
     flex-basis: 100%;
     max-width: none;
   }
+}
+
+
+/* "Automatique · 7 jours avant la fin" under the threshold */
+.medicaments-seuil-auto {
+  display: block;
+  margin-block-start: .2rem;
+  color: var(--mt-muted);
+  font-size: .8rem;
 }

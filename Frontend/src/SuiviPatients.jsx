@@ -6,6 +6,7 @@ import './SuiviPatients.css'
 import { urlApi } from './configApi.js'
 import GestionPatientTuteur from './GestionPatientTuteur.jsx'
 import { IconeMediTrack } from './IdentiteMediTrack.jsx'
+import { useConfirmer } from './Confirmation.jsx'
 
 const urlPatients = `${urlApi}/accompagnement/patients`
 
@@ -470,6 +471,7 @@ function Resume({ donnees, nouvellesAlertes, ouvrirAlertes, token, peutAjouterSt
 
 function ListePrises({ titre, prises, historique = false, token, nomPatient, peutConfirmer = false }) {
   const { t, locale } = useLangue()
+  const confirmer = useConfirmer()
   // Answers given here by the tutor (the list itself comes from the server)
   const [reponses, setReponses] = useState({})
   const [enCours, setEnCours] = useState(null)
@@ -495,7 +497,12 @@ function ListePrises({ titre, prises, historique = false, token, nomPatient, peu
     }
 
     // A tutor answers on someone else's behalf: ask before recording
-    if (!window.confirm(t(question, valeurs))) return
+    const accord = await confirmer({
+      titre: 'Répondre à la place du patient',
+      message: t(question, valeurs),
+      confirmer: statut === 'taken' ? 'Oui, prise effectuée' : 'Oui, non prise',
+    })
+    if (!accord) return
 
     setEnCours(prise.id)
     setMessage('')

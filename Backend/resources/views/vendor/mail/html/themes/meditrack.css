@@ -12,7 +12,7 @@ body *:not(html):not(style):not(br):not(tr):not(code) {
 body {
     -webkit-text-size-adjust: none;
     background-color: #ffffff;
-    color: #5B4549;
+    color: #33504A;
     height: 100%;
     line-height: 1.4;
     margin: 0;
@@ -29,7 +29,7 @@ blockquote {
 }
 
 a {
-    color: #74404C;
+    color: #205B50;
 }
 
 a img {
@@ -39,7 +39,7 @@ a img {
 /* Typography */
 
 h1 {
-    color: #452B30;
+    color: #12332D;
     font-size: 18px;
     font-weight: bold;
     margin-top: 0;
@@ -81,7 +81,7 @@ img {
     -premailer-cellpadding: 0;
     -premailer-cellspacing: 0;
     -premailer-width: 100%;
-    background-color: #F3ECD8;
+    background-color: #F3F8F6;
     margin: 0;
     padding: 0;
     width: 100%;
@@ -104,7 +104,7 @@ img {
 }
 
 .header a {
-    color: #452B30;
+    color: #12332D;
     font-size: 19px;
     font-weight: bold;
     text-decoration: none;
@@ -126,9 +126,9 @@ img {
     -premailer-cellpadding: 0;
     -premailer-cellspacing: 0;
     -premailer-width: 100%;
-    background-color: #F3ECD8;
-    border-bottom: 1px solid #F3ECD8;
-    border-top: 1px solid #F3ECD8;
+    background-color: #F3F8F6;
+    border-bottom: 1px solid #F3F8F6;
+    border-top: 1px solid #F3F8F6;
     margin: 0;
     padding: 0;
     width: 100%;
@@ -139,7 +139,7 @@ img {
     -premailer-cellspacing: 0;
     -premailer-width: 570px;
     background-color: #ffffff;
-    border-color: #E3D9C2;
+    border-color: #D8EAE5;
     border-radius: 4px;
     border-width: 1px;
     box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px -1px rgba(0, 0, 0, 0.1);
@@ -155,7 +155,7 @@ img {
 /* Subcopy */
 
 .subcopy {
-    border-top: 1px solid #E3D9C2;
+    border-top: 1px solid #D8EAE5;
     margin-top: 25px;
     padding-top: 25px;
 }
@@ -177,13 +177,13 @@ img {
 }
 
 .footer p {
-    color: #7A666A;
+    color: #4F6E68;
     font-size: 12px;
     text-align: center;
 }
 
 .footer a {
-    color: #7A666A;
+    color: #4F6E68;
     text-decoration: underline;
 }
 
@@ -198,13 +198,13 @@ img {
 }
 
 .table th {
-    border-bottom: 1px solid #E3D9C2;
+    border-bottom: 1px solid #D8EAE5;
     margin: 0;
     padding-bottom: 8px;
 }
 
 .table td {
-    color: #5B4549;
+    color: #33504A;
     font-size: 15px;
     line-height: 18px;
     margin: 0;
@@ -240,11 +240,11 @@ img {
 
 .button-blue,
 .button-primary {
-    background-color: #74404C;
-    border-bottom: 8px solid #74404C;
-    border-left: 18px solid #74404C;
-    border-right: 18px solid #74404C;
-    border-top: 8px solid #74404C;
+    background-color: #205B50;
+    border-bottom: 8px solid #205B50;
+    border-left: 18px solid #205B50;
+    border-right: 18px solid #205B50;
+    border-top: 8px solid #205B50;
 }
 
 .button-green,
@@ -268,18 +268,18 @@ img {
 /* Panels */
 
 .panel {
-    border-left: #452B30 solid 4px;
+    border-left: #12332D solid 4px;
     margin: 21px 0;
 }
 
 .panel-content {
-    background-color: #F3ECD8;
-    color: #5B4549;
+    background-color: #F3F8F6;
+    color: #33504A;
     padding: 16px;
 }
 
 .panel-content p {
-    color: #5B4549;
+    color: #33504A;
 }
 
 .panel-item {

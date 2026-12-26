@@ -99,7 +99,7 @@ export default function MesMedicaments({ token, ...espace }) {
               <input
                 id="recherche-medicaments"
                 type="search"
-                placeholder={t('Rechercher par nom ou dosage')}
+                placeholder={t('Ex. : Doliprane, 500 mg')} // the label already says what to type
                 value={recherche}
                 onChange={(event) => setRecherche(event.target.value)}
               />

@@ -22,7 +22,11 @@ function PreferencesCompte({ idPatient }) {
   function enregistrer(event) {
     event.preventDefault()
 
-    if (!enregistrerPreferencesPatient(idPatient, preferences)) {
+    if (!enregistrerPreferencesPatient(idPatient, {
+      ...lirePreferencesPatient(idPatient), // keeps modeSimplifie, set elsewhere on this page
+      afficherRappels: preferences.afficherRappels,
+      afficherAlertesStock: preferences.afficherAlertesStock,
+    })) {
       setMessage('Impossible d’enregistrer les préférences dans ce navigateur.')
       return
     }
@@ -64,7 +68,7 @@ function PreferencesCompte({ idPatient }) {
   )
 }
 
-export default function ProfilPatient({ token, deconnexionReussie, ouvrirModeSimplifie, ...espace }) {
+export default function ProfilPatient({ token, deconnexionReussie, ...espace }) {
   const { t } = useLangue()
   const [resultat, setResultat] = useState({ message: 'Chargement de votre profil…' })
 
@@ -166,9 +170,20 @@ export default function ProfilPatient({ token, deconnexionReussie, ouvrirModeSim
               <section className="mt-carte compte-carte" aria-labelledby="profil-mode-titre">
                 <h2 id="profil-mode-titre" className="mt-carte-titre">{t('Mode simplifié')}</h2>
                 <p className="compte-explication">{t('Un affichage plus lisible, centré sur les prises du jour.')}</p>
-                <button className="mt-btn mt-btn--secondaire" type="button" onClick={ouvrirModeSimplifie}>
-                  {t('Accéder au mode simplifié')}
-                </button>
+                {espace.modeSimplifie ? (
+                  <>
+                    <p className="mt-alerte" data-ton="succes" role="status">
+                      {t('Activé : votre accueil reste en mode simplifié, même après une reconnexion.')}
+                    </p>
+                    <button className="mt-btn mt-btn--secondaire" type="button" onClick={() => espace.choisirModeSimplifie(false)}>
+                      {t('Revenir à l’affichage normal')}
+                    </button>
+                  </>
+                ) : (
+                  <button className="mt-btn mt-btn--primaire" type="button" onClick={() => espace.choisirModeSimplifie(true)}>
+                    {t('Activer le mode simplifié')}
+                  </button>
+                )}
               </section>
 
               <div className="compte-deconnexion">

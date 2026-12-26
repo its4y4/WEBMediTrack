@@ -1,4 +1,8 @@
 
+/* ========================================
+   MEDITRACK — TUTOR WORKSPACE
+======================================== */
+
 .tuteur-accueil,
 .tuteur-page-simple {
   display: grid;
@@ -49,13 +53,13 @@
   border: 1px solid var(--mt-line);
   border-radius: 18px;
   background: #FFFFFF;
-  box-shadow: 0 5px 18px rgba(69, 43, 48, 0.05);
+  box-shadow: 0 5px 18px rgba(18, 51, 45, 0.05);
   transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
 
 .tuteur-stat-carte:hover {
   transform: translateY(-3px);
-  box-shadow: 0 9px 22px rgba(69, 43, 48, 0.09);
+  box-shadow: 0 9px 22px rgba(18, 51, 45, 0.09);
 }
 
 .tuteur-stat-entete {
@@ -131,7 +135,7 @@
   border: 1px solid var(--mt-line);
   border-radius: 18px;
   background: #FFFFFF;
-  box-shadow: 0 5px 18px rgba(69, 43, 48, 0.05);
+  box-shadow: 0 5px 18px rgba(18, 51, 45, 0.05);
 }
 
 .tuteur-progression h2,
@@ -429,7 +433,7 @@
   border: 1px solid var(--mt-line);
   border-radius: 12px;
   background: #FFFFFF;
-  box-shadow: 0 8px 24px rgba(69, 43, 48, 0.12);
+  box-shadow: 0 8px 24px rgba(18, 51, 45, 0.12);
 }
 
 .tableau-de-bord .tableau-menu-profil-identite {
@@ -471,8 +475,8 @@
   border-radius: 18px;
   background: #FFFFFF;
   box-shadow:
-    0 3px 6px rgba(69, 43, 48, 0.04),
-    0 10px 22px rgba(69, 43, 48, 0.07);
+    0 3px 6px rgba(18, 51, 45, 0.04),
+    0 10px 22px rgba(18, 51, 45, 0.07);
   transition:
     transform 0.25s ease,
     box-shadow 0.25s ease,
@@ -485,13 +489,13 @@
   transform: translateY(-5px);
   border-color: var(--mt-sage);
   box-shadow:
-    0 5px 10px rgba(69, 43, 48, 0.06),
-    0 16px 28px rgba(69, 43, 48, 0.12);
+    0 5px 10px rgba(18, 51, 45, 0.06),
+    0 16px 28px rgba(18, 51, 45, 0.12);
 }
 
 /* Slight depth on statistic numbers */
 .tuteur-stat-carte > strong {
-  text-shadow: 0 2px 3px rgba(69, 43, 48, 0.10);
+  text-shadow: 0 2px 3px rgba(18, 51, 45, 0.10);
 }
 
 
@@ -518,7 +522,7 @@
   font-size: 1.8rem;
   box-shadow:
     0 4px 0 var(--mt-sage),
-    0 7px 12px rgba(69, 43, 48, 0.08);
+    0 7px 12px rgba(18, 51, 45, 0.08);
 }
 
 .tuteur-barre-progression {
@@ -526,7 +530,7 @@
   overflow: hidden;
   border-radius: 20px;
   background: var(--mt-line);
-  box-shadow: inset 0 2px 4px rgba(69, 43, 48, 0.10);
+  box-shadow: inset 0 2px 4px rgba(18, 51, 45, 0.10);
 }
 
 .tuteur-barre-progression > div {
@@ -538,7 +542,7 @@
     var(--mt-muted),
     var(--mt-primary)
   );
-  box-shadow: 0 2px 5px rgba(69, 43, 48, 0.18);
+  box-shadow: 0 2px 5px rgba(18, 51, 45, 0.18);
   transition: width 0.7s ease;
 }
 
@@ -660,8 +664,7 @@
   background: var(--mt-danger-soft);
   color: var(--mt-danger);
   border: 1px solid #E8C4BE;
-}
-
+}
 /* ---------- Redesign: shared look with the patient space ---------- */
 
 .mt-app .tuteur-bienvenue h1 {

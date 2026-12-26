@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react'
 import { lireMedicaments, urlApi } from './apiMedicaments.js'
 import { useLangue } from './langue.js'
+import { useConfirmer } from './Confirmation.jsx'
+import { libelleForme } from './formesMedicament.js'
 
 export default function StockMedicaments({
   token,
@@ -14,6 +16,7 @@ export default function StockMedicaments({
   afficherAlerteStock = true,
 }) {
   const { locale, t } = useLangue()
+  const confirmer = useConfirmer()
   const [medicaments, setMedicaments] = useState(null)
   const [apiParPatient, setApiParPatient] = useState(null)
   const [message, setMessage] = useState('Chargement du stock…')
@@ -78,9 +81,12 @@ export default function StockMedicaments({
   }, [medicaments, recevoirAlertesStock])
 
   async function retirerMedicament(medicament) {
-    const confirmation = window.confirm(
-      t('Retirer « {medicament} » de ta liste ?').replace('{medicament}', () => medicament.name)
-    )
+    const confirmation = await confirmer({
+      titre: 'Retirer un médicament',
+      message: t('Retirer « {medicament} » de ta liste ?').replace('{medicament}', () => medicament.name),
+      confirmer: 'Oui, retirer',
+      ton: 'danger',
+    })
     if (!confirmation) return
 
     setRetraitEnCours(true)
@@ -207,6 +213,9 @@ export default function StockMedicaments({
                   {medicament.dosage && (
                     <span className="medicaments-dosage">{medicament.dosage}</span>
                   )}
+                  {medicament.form && (
+                    <span className="medicaments-forme">{t(libelleForme(medicament.form))}</span>
+                  )}
                 </th>
                 <td role="cell">
                   <span className="medicaments-libelle" aria-hidden="true">{t('Quantité restante')}</span>
@@ -227,6 +236,11 @@ export default function StockMedicaments({
                   {medicament.minimum_threshold == null
                     ? t('Non défini')
                     : `${nombres.format(medicament.minimum_threshold)} ${t(medicament.stock_unit)}`}
+                  {medicament.threshold_mode === 'auto' && (
+                    <span className="medicaments-seuil-auto">
+                      {t('Automatique · {n} jours avant la fin', { n: medicament.alert_days })}
+                    </span>
+                  )}
                 </td>
                 <td role="cell">
                   <div className="medicaments-actions">

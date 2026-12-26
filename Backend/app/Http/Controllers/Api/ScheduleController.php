@@ -8,6 +8,7 @@ use App\Models\TreatmentSchedule;
 use App\Models\User;
 use App\Notifications\PatientDataChangedNotification;
 use App\Services\ActivityLogger;
+use App\Services\SeuilAutomatique;
 use App\Services\DoseGenerator;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -80,6 +81,9 @@ class ScheduleController extends Controller
     });
 
     PatientDataChangedNotification::sendIfByOther($acteur, $patient->id, 'treatment.created', $sujet);
+
+    // Automatic low-stock threshold of this medication follows its treatments
+    app(SeuilAutomatique::class)->recalculerParId($donnees['medication_id']);
 
     return response()->json(['id' => $id], 201);
 }
@@ -309,10 +313,20 @@ public function week(Request $request): JsonResponse
         ->get(['treatment_schedule_id', 'intake_time'])
         ->groupBy('treatment_schedule_id');
 
+    // Doses already answered (taken or not taken): a treatment WITH answers is history and
+    // cannot be deleted, only stopped. Without answers it can be deleted (wrong entry).
+    $reponsesParTraitement = DB::table('dose_records')
+        ->whereIn('treatment_schedule_id', $traitements->pluck('id'))
+        ->whereIn('status', ['taken', 'skipped'])
+        ->groupBy('treatment_schedule_id')
+        ->selectRaw('treatment_schedule_id, COUNT(*) as total')
+        ->pluck('total', 'treatment_schedule_id');
+
     foreach ($traitements as $traitement) {
         $traitement->intake_times = $horairesParTraitement
             ->get($traitement->id, collect())
             ->pluck('intake_time');
+        $traitement->answered_doses = (int) ($reponsesParTraitement[$traitement->id] ?? 0);
     }
 
     return response()->json(['data' => $traitements]);
@@ -321,6 +335,7 @@ public function week(Request $request): JsonResponse
 {
     $utilisateur = $request->user(); // the patient, or a tutor with can_manage_treatments
     $patient = $this->patientDuTraitement($id);
+    $medicamentId = DB::table('treatment_schedules')->where('id', $id)->value('medication_id');
 
     $donnees = $request->validate([
         'end_date' => ['present', 'nullable', 'date_format:Y-m-d'],
@@ -382,12 +397,16 @@ public function week(Request $request): JsonResponse
         PatientDataChangedNotification::sendIfByOther($utilisateur, $patient->id, 'treatment.end_date_changed', $sujet);
     }
 
+    // Automatic low-stock threshold follows the treatment change
+    app(SeuilAutomatique::class)->recalculerParId($medicamentId);
+
     return $reponse;
 }
     public function update(Request $request, int $id): JsonResponse
     {
         $utilisateur = $request->user(); // the patient, or a tutor with can_manage_treatments
         $patient = $this->patientDuTraitement($id);
+        $medicamentId = DB::table('treatment_schedules')->where('id', $id)->value('medication_id');
 
         $donnees = $request->validate($this->reglesPrises());
 
@@ -473,6 +492,9 @@ public function week(Request $request): JsonResponse
             PatientDataChangedNotification::sendIfByOther($utilisateur, $patient->id, 'treatment.updated', $sujet);
         }
 
+        // Automatic low-stock threshold follows the treatment change
+        app(SeuilAutomatique::class)->recalculerParId($medicamentId);
+
         return $reponse;
     }
 
@@ -480,6 +502,7 @@ public function week(Request $request): JsonResponse
 {
     $utilisateur = $request->user(); // the patient, or a tutor with can_manage_treatments
     $patient = $this->patientDuTraitement($id);
+    $medicamentId = DB::table('treatment_schedules')->where('id', $id)->value('medication_id');
 
     $sujet = null;
 
@@ -496,25 +519,28 @@ public function week(Request $request): JsonResponse
             return response()->json(['message' => 'Planification introuvable.'], 404);
         }
 
-        if (
-            $planification->status !== 'active' ||
-            $planification->start_date <= today()->toDateString()
-        ) {
-            return response()->json([
-                'message' => 'Choisis une planification qui débute après aujourd’hui.',
-            ], 409);
-        }
-
-        $priseExistante = DB::table('dose_records')
+        // A treatment can be deleted (wrong entry) as long as NOBODY answered one of its doses.
+        // Answered doses are the patient's history (and may have moved the stock): then the
+        // treatment can only be stopped (end date), never erased.
+        $prisesRepondues = DB::table('dose_records')
             ->where('treatment_schedule_id', $planification->id)
+            ->whereIn('status', ['taken', 'skipped'])
             ->lockForUpdate()
-            ->first();
+            ->count();
 
-        if ($priseExistante) {
+        if ($prisesRepondues > 0) {
             return response()->json([
-                'message' => 'Des prises sont déjà associées à cette planification.',
+                'message' => 'Des prises de ce traitement ont déjà reçu une réponse : il ne peut plus être supprimé. Vous pouvez l’arrêter en indiquant une date de fin.',
             ], 409);
         }
+
+        // Unanswered doses (pending / missed) go with the treatment (cascade in the database);
+        // their "missed dose" alerts would otherwise point to doses that no longer exist.
+        $idsPrises = DB::table('dose_records')
+            ->where('treatment_schedule_id', $planification->id)
+            ->pluck('id');
+
+        DB::table('alerts')->whereIn('dose_record_id', $idsPrises)->delete();
 
         $sujet = $planification->name . ' ' . ($planification->dosage ?? '');
 
@@ -523,8 +549,12 @@ public function week(Request $request): JsonResponse
             $patient->id,
             'treatment.cancelled',
             null,
-            'Planification future annulée (aucune prise enregistrée)',
-            ['treatment_schedule_id' => $planification->id, 'start_date' => $planification->start_date]
+            'Traitement supprimé (aucune prise répondue)',
+            [
+                'treatment_schedule_id' => $planification->id,
+                'start_date' => $planification->start_date,
+                'unanswered_doses_removed' => $idsPrises->count(),
+            ]
         );
 
         DB::table('treatment_schedules')
@@ -537,6 +567,9 @@ public function week(Request $request): JsonResponse
     if ($sujet !== null) {
         PatientDataChangedNotification::sendIfByOther($utilisateur, $patient->id, 'treatment.cancelled', $sujet);
     }
+
+    // Automatic low-stock threshold follows the treatment change
+    app(SeuilAutomatique::class)->recalculerParId($medicamentId);
 
     return $reponse;
 }

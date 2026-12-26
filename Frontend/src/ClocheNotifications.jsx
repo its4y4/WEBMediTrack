@@ -4,6 +4,7 @@ import { urlApi } from './configApi.js'
 import BoutonNotificationsPush from './BoutonNotificationsPush.jsx'
 import { lireEtatPush } from './notificationsPush.js'
 import './ClocheNotifications.css'
+import { useConfirmer } from './Confirmation.jsx'
 
 /*
  * The notifications (in-app). Two display modes:
@@ -32,7 +33,8 @@ function afficherHeure(dateIso, locale) {
     : { dateStyle: 'short', timeStyle: 'short' }).format(date)
 }
 
-export default function ClocheNotifications({ token, role, affichage = 'cloche', ouvrirPatients }) {
+export default function ClocheNotifications({ token, role, affichage = 'cloche', ouvrirPatients, idUtilisateur }) {
+  const confirmer = useConfirmer()
   const { t, locale } = useLangue()
   const [notifications, setNotifications] = useState(null)
   const [nonLues, setNonLues] = useState(0)
@@ -157,7 +159,12 @@ export default function ClocheNotifications({ token, role, affichage = 'cloche',
       const question = statut === 'taken'
         ? 'Confirmer que cette prise a été effectuée ?'
         : 'Confirmer que cette prise n’a pas été effectuée ?'
-      if (!window.confirm(t(question))) return
+      const accord = await confirmer({
+        titre: 'Répondre à la place du patient',
+        message: t(question),
+        confirmer: statut === 'taken' ? 'Oui, prise effectuée' : 'Oui, non prise',
+      })
+      if (!accord) return
     }
 
     setEnCours(notification.id)
@@ -208,7 +215,7 @@ export default function ClocheNotifications({ token, role, affichage = 'cloche',
         )}
       </div>
 
-      <BoutonNotificationsPush token={token} />
+      <BoutonNotificationsPush token={token} idUtilisateur={idUtilisateur} />
 
       {message && <p className="notifications-message" role="status">{t(message)}</p>}
 

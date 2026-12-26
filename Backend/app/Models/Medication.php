@@ -12,17 +12,22 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 //  - patient_id, created_by : set by the backend, never from a form
 //  - current_stock          : changes ONLY together with a StockMovement
 //  - status                 : changed by the "deactivate" action
-#[Fillable(['name', 'form', 'dosage', 'stock_unit', 'minimum_threshold', 'notes'])]
+#[Fillable(['name', 'form', 'dosage', 'stock_unit', 'minimum_threshold', 'threshold_mode', 'alert_days', 'notes'])]
 class Medication extends Model
 {
     public const STATUS_ACTIVE = 'active';
     public const STATUS_INACTIVE = 'inactive';
+
+    // Low-stock threshold: typed by the patient, or computed from the treatments (SeuilAutomatique)
+    public const THRESHOLD_MANUAL = 'manual';
+    public const THRESHOLD_AUTO = 'auto';
 
     protected function casts(): array
     {
         return [
             'minimum_threshold' => 'decimal:2',
             'current_stock' => 'decimal:2',
+            'alert_days' => 'integer',
         ];
     }
 

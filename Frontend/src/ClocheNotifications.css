@@ -52,7 +52,7 @@
   border: 1px solid var(--meditrack-bordure, var(--mt-line));
   border-radius: 17px;
   background: var(--meditrack-surface, #fff);
-  box-shadow: var(--shadow-floating, 0 18px 45px rgba(69, 43, 48, .16));
+  box-shadow: var(--shadow-floating, 0 18px 45px rgba(18, 51, 45, .16));
 }
 
 [dir='rtl'] .notifications-panneau {

@@ -312,7 +312,7 @@ export default function TableauDeBord({
             {!enChargement && resume && <p className="tdb-resume">{resume}</p>}
           </div>
           {modeSimplifie && (
-            <button className="mt-btn mt-btn--secondaire" type="button" onClick={espace.ouvrirTableauDeBord}>
+            <button className="mt-btn mt-btn--secondaire" type="button" onClick={() => espace.choisirModeSimplifie(false)}>
               {t('Revenir au tableau de bord complet')}
             </button>
           )}

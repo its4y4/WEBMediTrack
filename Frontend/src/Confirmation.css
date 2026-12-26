@@ -1,0 +1,63 @@
+/* In-page confirmation window (Confirmation.jsx) */
+.confirmation {
+  width: min(30rem, calc(100vw - 2rem));
+  padding: 0;
+  border: 0;
+  border-radius: var(--mt-radius-lg, 18px);
+  background: var(--mt-surface);
+  color: var(--mt-ink);
+  box-shadow: 0 24px 60px rgba(15, 45, 40, .28);
+}
+
+.confirmation::backdrop {
+  background: rgba(15, 45, 40, .45);
+  backdrop-filter: blur(2px);
+}
+
+.confirmation[open] { animation: confirmation-entree .16s ease-out; }
+
+@keyframes confirmation-entree {
+  from { opacity: 0; transform: translateY(8px) scale(.98); }
+  to { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .confirmation[open] { animation: none; }
+}
+
+.confirmation-boite {
+  display: grid;
+  gap: var(--mt-space-4);
+  padding: var(--mt-space-6);
+  border-block-start: 6px solid var(--mt-primary);
+  border-radius: inherit;
+}
+
+.confirmation[data-ton="danger"] .confirmation-boite { border-block-start-color: var(--mt-danger); }
+
+.confirmation h2 {
+  margin: 0;
+  color: var(--mt-ink);
+  font-family: var(--mt-font-display);
+  font-size: var(--mt-text-xl);
+  font-weight: 650;
+}
+
+.confirmation p {
+  margin: 0;
+  color: var(--mt-ink);
+  font-size: var(--mt-text-lg);
+  line-height: 1.5;
+}
+
+.confirmation-boutons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--mt-space-2);
+}
+
+@media (max-width: 480px) {
+  .confirmation-boutons { flex-direction: column-reverse; }
+  .confirmation-boutons .mt-btn { width: 100%; }
+}

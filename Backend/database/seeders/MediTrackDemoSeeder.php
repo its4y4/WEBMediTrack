@@ -10,6 +10,7 @@ use App\Models\StockMovement;
 use App\Models\SupervisorAssignment;
 use App\Models\TreatmentSchedule;
 use App\Models\User;
+use App\Services\SeuilAutomatique;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Carbon;
 
@@ -86,17 +87,17 @@ class MediTrackDemoSeeder extends Seeder
 
         // ---------------------------------------------------------- 3. Medications + initial stock
         $metformine = $this->createMedication($fatima, [
-            'name' => 'Metformine', 'form' => 'comprimé', 'dosage' => '500 mg',
+            'name' => 'Metformine', 'form' => 'comprime', 'dosage' => '500 mg',
             'stock_unit' => 'comprimé', 'minimum_threshold' => 10,
         ], 30);
 
         $amlodipine = $this->createMedication($fatima, [
-            'name' => 'Amlodipine', 'form' => 'comprimé', 'dosage' => '5 mg',
+            'name' => 'Amlodipine', 'form' => 'comprime', 'dosage' => '5 mg',
             'stock_unit' => 'comprimé', 'minimum_threshold' => 8,
         ], 10);
 
         $levothyrox = $this->createMedication($youssef, [
-            'name' => 'Lévothyroxine', 'form' => 'comprimé', 'dosage' => '50 µg',
+            'name' => 'Lévothyroxine', 'form' => 'comprime', 'dosage' => '50 µg',
             'stock_unit' => 'comprimé', 'minimum_threshold' => 5,
         ], 25);
 
@@ -111,6 +112,14 @@ class MediTrackDemoSeeder extends Seeder
         $this->generateDoses($metSchedule, $fatima, 3, ['2|20:00:00' => DoseRecord::STATUS_MISSED]);
         $this->generateDoses($amloSchedule, $fatima, 3, ['1|08:00:00' => DoseRecord::STATUS_SKIPPED]);
         $this->generateDoses($levoSchedule, $youssef, 3, ['1|07:00:00' => 'late']);
+
+        // Metformine uses the AUTOMATIC threshold: "warn me 7 days before I run out"
+        // (computed from its treatment; the alerts below then use this threshold)
+        $metformine = $metformine->fresh();
+        $metformine->threshold_mode = Medication::THRESHOLD_AUTO;
+        $metformine->alert_days = 7;
+        $metformine->minimum_threshold = ceil(app(SeuilAutomatique::class)->besoin($metformine, 7));
+        $metformine->save();
 
         // ---------------------------------------------------------- 6. Low-stock alerts
         foreach ([$metformine, $amlodipine, $levothyrox] as $medication) {
