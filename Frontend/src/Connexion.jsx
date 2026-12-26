@@ -1,15 +1,27 @@
 
 import { useState } from 'react'
 import ChampMotDePasse from './ChampMotDePasse.jsx'
+import RenvoiConfirmation from './RenvoiConfirmation.jsx'
 import { useLangue } from './langue.js'
 import { urlApi } from './configApi.js'
 
-export default function Connexion({ retournerAccueil, connexionReussie, ouvrirMotDePasseOublie, messageInitial = '' }) {
+export default function Connexion({
+  retournerAccueil,
+  connexionReussie,
+  ouvrirMotDePasseOublie,
+  messageInitial = '',
+  tonInitial = 'succes',
+  renvoiInitial = false,
+}) {
   const { t } = useLangue()
-  // messageInitial: e.g. after a password reset ("Vous pouvez maintenant vous connecter.")
+  // messageInitial: e.g. after a password reset or a click on the confirmation link
+  // tonInitial: 'succes' or 'attention' (expired link…); renvoiInitial: offer "send the link again"
   const [message, setMessage] = useState('')
   const [information, setInformation] = useState(messageInitial)
   const [enCours, setEnCours] = useState(false)
+  // Email typed by someone whose account is not confirmed yet (Laravel answered "email_non_verifie")
+  const [nonConfirme, setNonConfirme] = useState(null)
+  const [renvoiLibre, setRenvoiLibre] = useState(renvoiInitial)
 
   async function connecter(evenement) {
     evenement.preventDefault()
@@ -19,6 +31,8 @@ export default function Connexion({ retournerAccueil, connexionReussie, ouvrirMo
 
     setMessage('')
     setInformation('')
+    setNonConfirme(null)
+    setRenvoiLibre(false)
     setEnCours(true)
 
     try {
@@ -30,6 +44,18 @@ export default function Connexion({ retournerAccueil, connexionReussie, ouvrirMo
 
       if (reponse.status === 401 || reponse.status === 422) {
         setMessage('Vérifie ton adresse e-mail et ton mot de passe.')
+        return
+      }
+
+      if (reponse.status === 403) {
+        const refus = await reponse.json().catch(() => null)
+        if (refus?.code === 'email_non_verifie') setNonConfirme(champs.get('email'))
+        setMessage(refus?.message ?? 'Accès refusé.')
+        return
+      }
+
+      if (reponse.status === 429) {
+        setMessage('Trop de tentatives. Patientez une minute puis réessayez.')
         return
       }
 
@@ -109,10 +135,13 @@ export default function Connexion({ retournerAccueil, connexionReussie, ouvrirMo
 
         </form>
 
-        {information && <p className="mt-alerte" data-ton="succes" role="status">{t(information)}</p>}
+        {information && <p className="mt-alerte" data-ton={tonInitial} role="status">{t(information)}</p>}
         <p className="inscription-messages" role="status" aria-live="polite">
           {t(message)}
         </p>
+
+        {/* Not confirmed yet, or the emailed link expired: get a new one without leaving the page */}
+        {(nonConfirme || renvoiLibre) && <RenvoiConfirmation key={nonConfirme ?? 'libre'} email={nonConfirme ?? ''} />}
 
         <div className="inscription-liens">
           <button type="button" onClick={retournerAccueil}>

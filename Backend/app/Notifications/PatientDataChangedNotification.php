@@ -44,7 +44,7 @@ class PatientDataChangedNotification extends Notification
         return (new WebPushMessage)
             ->title('MediTrack')
             ->body('Un accompagnant a mis à jour votre suivi. Ouvrez MediTrack pour voir le détail.')
-            ->icon('/favicon.svg')
+            ->icon('/icon-192.png') // PNG: phones do not show SVG icons in notifications
             ->tag('meditrack-suivi-modifie')
             ->renotify(true)
             ->options(['TTL' => 86400]) // one day

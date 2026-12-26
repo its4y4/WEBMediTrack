@@ -55,6 +55,11 @@ class MediTrackDemoSeeder extends Seeder
             'role' => User::ROLE_SUPERVISOR,
         ]);
 
+        // Demo accounts are already confirmed (otherwise they could not log in: AuthController::login)
+        foreach ([$fatima, $youssef, $ahmed, $salma] as $compte) {
+            $compte->markEmailAsVerified();
+        }
+
         // ---------------------------------------------------------- 2. Links
         // Fatima invited Ahmed and he accepted: he can confirm her doses, enter her treatments
         // and add stock when she buys a new box (he cannot lower or correct it)

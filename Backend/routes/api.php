@@ -3,6 +3,7 @@
 use App\Http\Controllers\Api\AccountController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\DoseController;
+use App\Http\Controllers\Api\EmailVerificationController;
 use App\Http\Controllers\Api\MedicationController;
 use App\Http\Controllers\Api\ScheduleController;
 use App\Http\Controllers\Api\AccompagnementController;
@@ -28,6 +29,15 @@ Route::post('/forgot-password', [PasswordResetController::class, 'forgot'])
 
 Route::post('/reset-password', [PasswordResetController::class, 'reset'])
     ->middleware('throttle:5,1');
+
+// Email confirmation: the link in the email (signed, checked in the controller) and "send it again"
+Route::get('/email/verify/{id}/{hash}', [EmailVerificationController::class, 'verify'])
+    ->whereNumber('id')
+    ->middleware('throttle:10,1')
+    ->name('verification.verify');
+
+Route::post('/email/verification-notification', [EmailVerificationController::class, 'resend'])
+    ->middleware('throttle:3,1');
 
 // Web Push buttons (Step 3): no login token (the service worker has none).
 // Protected by a signed link that expires at the end of the dose's day (PushActionLinks).

@@ -47,6 +47,9 @@ class CreateSupervisor extends Command
             'role' => User::ROLE_SUPERVISOR,
         ]);
 
+        // Created by the administrator, who checked the address: no confirmation email needed
+        $user->markEmailAsVerified();
+
         $this->info("Superviseur créé : {$user->name} (id {$user->id}).");
 
         return self::SUCCESS;

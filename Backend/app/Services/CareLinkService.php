@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\CareRelationship;
 use App\Models\User;
 use App\Notifications\CareLinkNotification;
+use App\Notifications\TutorInvitationMail;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
@@ -78,6 +79,9 @@ class CareLinkService
         });
 
         $tutor->notify(new CareLinkNotification($link, CareLinkNotification::EVENT_INVITED));
+
+        // Also by email, so the tutor knows even without opening the app (never blocks the invitation)
+        EnvoiEmail::envoyer($tutor, new TutorInvitationMail($link, $patient->name));
 
         return $link;
     }

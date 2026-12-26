@@ -59,6 +59,13 @@ export default function MiseEnPageEspace({
   const mode = bureau ? 'complet' : tablette ? 'rail' : 'tiroir'
   const panneauOuvert = menuOuvert && mode !== 'complet'
 
+  // Browser tab title: "Mes traitements · MediTrack" (helps with many tabs and screen readers)
+  const titrePage = navigation.find(({ id }) => id === pageActive)?.titre
+    ?? (pageActive === 'profil' ? 'Mon profil' : null)
+  useEffect(() => {
+    document.title = titrePage ? `${t(titrePage)} · MediTrack` : 'MediTrack'
+  }, [titrePage, t])
+
   function fermerMenu({ rendreFocus = true } = {}) {
     setMenuOuvert(false)
     if (rendreFocus) boutonMenuRef.current?.focus()

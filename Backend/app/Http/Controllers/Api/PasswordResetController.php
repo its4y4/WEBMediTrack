@@ -4,7 +4,9 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Notifications\PasswordChangedNotification;
 use App\Services\ActivityLogger;
+use App\Services\EnvoiEmail;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Password;
@@ -66,8 +68,17 @@ class PasswordResetController extends Controller
             throw ValidationException::withMessages(['token' => ['Ce lien de réinitialisation est invalide ou a expiré.']]);
         }
 
-        $statut = Password::reset($data, function (User $user, string $password) {
+        $utilisateur = null;
+
+        $statut = Password::reset($data, function (User $user, string $password) use (&$utilisateur) {
+            $utilisateur = $user;
             $user->password = $password; // hashed automatically (cast "hashed")
+
+            // The emailed link proves the person owns this mailbox: the address is confirmed too
+            // (otherwise someone who never confirmed could stay locked out)
+            if (! $user->hasVerifiedEmail()) {
+                $user->email_verified_at = now();
+            }
             $user->setRememberToken(Str::random(60));
             $user->save();
 
@@ -87,6 +98,8 @@ class PasswordResetController extends Controller
             // Wrong / expired / already used token, or unknown email: one single message
             throw ValidationException::withMessages(['token' => ['Ce lien de réinitialisation est invalide ou a expiré.']]);
         }
+
+        EnvoiEmail::envoyer($utilisateur, new PasswordChangedNotification);
 
         return response()->json(['message' => 'Votre mot de passe a été modifié. Vous pouvez maintenant vous connecter.']);
     }

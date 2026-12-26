@@ -4,7 +4,9 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Notifications\PasswordChangedNotification;
 use App\Services\ActivityLogger;
+use App\Services\EnvoiEmail;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
@@ -95,6 +97,9 @@ class AccountController extends Controller
             $user,
             'Mot de passe modifié'
         );
+
+        // Security email: if it was not them, they know at once
+        EnvoiEmail::envoyer($user, new PasswordChangedNotification);
 
         return response()->json([
             'message' => 'Votre mot de passe a été modifié. Les autres sessions ont été déconnectées.',

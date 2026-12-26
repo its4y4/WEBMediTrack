@@ -41,7 +41,7 @@ class CareLinkNotification extends Notification
         return (new WebPushMessage)
             ->title('MediTrack')
             ->body('Vous avez une nouvelle notification concernant vos accompagnements. Ouvrez MediTrack pour la consulter.')
-            ->icon('/favicon.svg')
+            ->icon('/icon-192.png') // PNG: phones do not show SVG icons in notifications
             ->tag('meditrack-care-link-' . $this->link->id)
             ->renotify(true)
             ->options(['TTL' => 86400]) // one day

@@ -1,10 +1,12 @@
 /*
+ * MediTrack service worker (Web Push, Step 3).
+ *
  * The browser keeps this small file running in the background, even when the
  * MediTrack tab is closed. It does only two things:
  *   1. "push"              : Laravel sent a notification -> show it
  *   2. "notificationclick" : the user clicked a button or the notification itself
  *
- * It has NO login token (no sessionStorage). The answer buttons
+ * It has NO login token (sessionStorage is not available here). The answer buttons
  * use the signed links prepared by Laravel (data.answer_urls), valid for one dose,
  * one answer, one user, until the end of the dose's day.
  */
@@ -77,7 +79,7 @@ async function repondre(donnees, statut, tag) {
   // Same tag: replaces the reminder, no buttons this time
   await self.registration.showNotification(titre, {
     body: texte,
-    icon: '/favicon.svg',
+    icon: '/icon-192.png',
     tag,
     data: { open_path: donnees.open_path ?? '/' },
   })

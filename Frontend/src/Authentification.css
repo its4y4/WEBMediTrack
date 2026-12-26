@@ -148,3 +148,49 @@
     display: none; /* phones: the form comes first */
   }
 }
+
+/* ---------- Sign-up done: "check your mailbox" (Inscription.jsx) ---------- */
+.mt-app .verification-carte,
+.verification-carte {
+  display: grid;
+  justify-items: center;
+  gap: var(--mt-space-4);
+  max-width: 34rem;
+  margin-inline: auto;
+  text-align: center;
+}
+
+.verification-icone {
+  display: grid;
+  place-items: center;
+  width: 4.5rem;
+  height: 4.5rem;
+  border-radius: 50%;
+  background: var(--mt-cream);
+  color: var(--mt-primary);
+  font-size: 2.2rem;
+}
+
+.verification-carte h1 {
+  margin: 0;
+  color: var(--mt-ink);
+  font-family: var(--mt-font-display);
+  font-size: var(--mt-text-2xl);
+}
+
+.verification-carte p { margin: 0; color: var(--mt-ink); }
+.verification-carte .verification-astuce { color: var(--mt-muted); font-size: var(--mt-text-sm); }
+.verification-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--mt-space-2); }
+
+/* ---------- "Send the confirmation link again" (RenvoiConfirmation.jsx) ---------- */
+.renvoi-confirmation {
+  display: grid;
+  justify-items: center;
+  gap: var(--mt-space-3);
+  width: 100%;
+  margin-block-start: var(--mt-space-2);
+}
+
+.renvoi-confirmation .mt-champ { width: 100%; max-width: 24rem; margin: 0; text-align: start; }
+.renvoi-confirmation input { width: 100%; }
+.renvoi-confirmation .mt-alerte { width: 100%; text-align: start; }

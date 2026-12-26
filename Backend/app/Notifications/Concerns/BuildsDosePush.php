@@ -28,7 +28,7 @@ trait BuildsDosePush
         $message = (new WebPushMessage)
             ->title($title)
             ->body($body)
-            ->icon('/favicon.svg')
+            ->icon('/icon-192.png') // PNG: phones do not show SVG icons in notifications
             // Same tag for the same dose: the follow-up REPLACES the first reminder instead of stacking
             ->tag('meditrack-dose-' . $dose->id)
             ->renotify(true)

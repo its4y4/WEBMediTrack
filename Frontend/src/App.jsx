@@ -65,24 +65,39 @@ export default function App() {
   )
 }
 
+// Back from the confirmation link in the email: /?verification=ok|deja|expire|invalide
+const retoursVerification = {
+  ok: { texte: 'Votre adresse e-mail est confirmée. Vous pouvez maintenant vous connecter.', ton: 'succes' },
+  deja: { texte: 'Cette adresse e-mail est déjà confirmée. Vous pouvez vous connecter.', ton: 'succes' },
+  expire: { texte: 'Ce lien de confirmation a expiré. Demandez-en un nouveau ci-dessous.', ton: 'attention', renvoi: true },
+  invalide: { texte: 'Ce lien de confirmation n’est pas valide. Demandez-en un nouveau ci-dessous.', ton: 'attention', renvoi: true },
+}
+
 function MediTrack() {
   const { t } = useLangue()
+  const [retourVerification] = useState(
+    () => retoursVerification[new URLSearchParams(window.location.search).get('verification')] ?? null
+  )
   // Link from the "forgotten password" email: ?reinitialisation=TOKEN&email=…
   const [reinitialisation] = useState(() => {
     const parametres = new URLSearchParams(window.location.search)
     const jeton = parametres.get('reinitialisation')
     return jeton ? { jeton, email: parametres.get('email') ?? '' } : null
   })
-  const [page, setPage] = useState(() => (reinitialisation ? 'reinitialiser' : 'accueil'))
+  const [page, setPage] = useState(() => {
+    if (reinitialisation) return 'reinitialiser'
+    return retourVerification ? 'connexion' : 'accueil'
+  })
   // Increases on every navigation: re-clicking the current menu entry brings back the page's main view
   const [visite, setVisite] = useState(0)
-  const [messageConnexion, setMessageConnexion] = useState('')
+  // Message shown above the login form: { texte, ton: 'succes'|'attention', renvoi: offer a new link }
+  const [messageConnexion, setMessageConnexion] = useState(() => retourVerification ?? { texte: '', ton: 'succes' })
 
-  // The token must not stay in the address bar (history, screenshots, shared links)
+  // Tokens and results must not stay in the address bar (history, screenshots, shared links)
   useEffect(() => {
-    if (!reinitialisation) return
+    if (!reinitialisation && !retourVerification) return
     window.history.replaceState(window.history.state, '', window.location.pathname)
-  }, [reinitialisation])
+  }, [reinitialisation, retourVerification])
   // After F5: start again from the saved token; the user is re-read from Laravel (/me)
   const [session, setSession] = useState(() => {
     const token = lireJetonSauvegarde()
@@ -146,6 +161,19 @@ function MediTrack() {
     lireProfil()
     return () => controleur.abort()
   }, [token, roleConnexion])
+
+  // Tab title on the public pages (the spaces set theirs in MiseEnPageEspace)
+  const titresPublics = {
+    connexion: 'Connexion',
+    inscription: 'Créer un compte',
+    motDePasseOublie: 'Mot de passe oublié',
+    reinitialiser: 'Nouveau mot de passe',
+  }
+  const titrePublic = titresPublics[page]
+  useEffect(() => {
+    if (session) return
+    document.title = titrePublic ? `${t(titrePublic)} · MediTrack` : `MediTrack · ${t('Suivi de vos médicaments')}`
+  }, [session, titrePublic, t])
 
   function ouvrirPage(destination) {
     if (window.location.hash) {
@@ -255,7 +283,7 @@ function MediTrack() {
 
   const formulaires = {
     inscription: (
-      <Inscription retournerAccueil={retournerAccueil} ouvrirConnexion={ouvrirConnexion} inscriptionReussie={ouvrirSession} />
+      <Inscription retournerAccueil={retournerAccueil} ouvrirConnexion={ouvrirConnexion} />
     ),
     motDePasseOublie: <MotDePasseOublie ouvrirConnexion={ouvrirConnexion} />,
     reinitialiser: (
@@ -263,7 +291,7 @@ function MediTrack() {
         jeton={reinitialisation?.jeton}
         email={reinitialisation?.email}
         ouvrirConnexion={() => {
-          setMessageConnexion('Votre mot de passe a été modifié. Vous pouvez maintenant vous connecter.')
+          setMessageConnexion({ texte: 'Votre mot de passe a été modifié. Vous pouvez maintenant vous connecter.', ton: 'succes' })
           ouvrirConnexion()
         }}
         ouvrirMotDePasseOublie={ouvrirMotDePasseOublie}
@@ -271,11 +299,13 @@ function MediTrack() {
     ),
     connexion: (
       <Connexion
-        key={messageConnexion}
+        key={messageConnexion.texte}
         retournerAccueil={retournerAccueil}
         connexionReussie={ouvrirSession}
         ouvrirMotDePasseOublie={ouvrirMotDePasseOublie}
-        messageInitial={messageConnexion}
+        messageInitial={messageConnexion.texte}
+        tonInitial={messageConnexion.ton}
+        renvoiInitial={messageConnexion.renvoi === true}
       />
     ),
   }
