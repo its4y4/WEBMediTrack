@@ -1,0 +1,198 @@
+/* Quick file opened from the home page (DossierRapide.jsx) */
+.dossier-rapide {
+  width: min(40rem, calc(100vw - 2rem));
+  max-height: min(88vh, 900px);
+  padding: 0;
+  border: 0;
+  border-radius: var(--mt-radius-lg, 18px);
+  background: var(--mt-surface);
+  color: var(--mt-ink);
+  box-shadow: 0 24px 60px rgba(15, 45, 40, .28);
+}
+
+.dossier-rapide::backdrop {
+  background: rgba(15, 45, 40, .45);
+  backdrop-filter: blur(2px);
+}
+
+.dossier-rapide[open] { animation: dr-entree .16s ease-out; }
+
+@keyframes dr-entree {
+  from { opacity: 0; transform: translateY(8px) scale(.98); }
+  to { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dossier-rapide[open] { animation: none; }
+}
+
+.dr-boite {
+  display: grid;
+  gap: var(--mt-space-4);
+  padding: var(--mt-space-6);
+}
+
+.dr-entete {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: start;
+  gap: var(--mt-space-3);
+  padding-bottom: var(--mt-space-4);
+  border-bottom: 1px solid var(--mt-line);
+}
+
+.dr-entete > div {
+  display: grid;
+  justify-items: start;
+  gap: 4px;
+}
+
+.mt-app .dr-surtitre {
+  margin: 0;
+  color: var(--mt-primary);
+  font-size: var(--mt-text-xs);
+  font-weight: 700;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+
+.mt-app .dossier-rapide h2 {
+  margin: 0;
+  color: var(--mt-ink);
+  font-family: inherit;
+  font-size: var(--mt-text-xl);
+  font-weight: 750;
+}
+
+.mt-app .dr-fermer {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--mt-bg);
+  color: var(--mt-ink);
+  font-size: 1.4rem;
+  line-height: 1;
+  cursor: pointer;
+  box-shadow: none;
+}
+
+.dr-section {
+  display: grid;
+  gap: var(--mt-space-2);
+  padding-bottom: var(--mt-space-4);
+  border-bottom: 1px solid var(--mt-line);
+}
+
+.mt-app .dr-section h3 {
+  margin: 0;
+  color: var(--mt-ink);
+  font-family: inherit;
+  font-size: var(--mt-text-base);
+  font-weight: 700;
+}
+
+.mt-app .dr-progression-texte,
+.mt-app .dr-vide,
+.mt-app .dr-note {
+  margin: 0;
+}
+
+.mt-app .dr-vide,
+.mt-app .dr-note {
+  color: var(--mt-muted);
+  font-size: var(--mt-text-sm);
+}
+
+.dr-prises,
+.dr-alertes,
+.dr-droits {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.dr-prises li,
+.dr-alertes li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--mt-space-3);
+  padding: var(--mt-space-2) 0;
+  border-bottom: 1px solid var(--mt-line);
+}
+
+.dr-prises li:last-child,
+.dr-alertes li:last-child {
+  border-bottom: 0;
+}
+
+.dr-prises time {
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.dr-dosage,
+.dr-alertes time {
+  color: var(--mt-muted);
+  font-size: var(--mt-text-sm);
+}
+
+.dr-alertes li {
+  padding-inline-start: var(--mt-space-3);
+  border-inline-start: 4px solid var(--mt-info);
+}
+
+.dr-alertes li[data-gravite="critical"] { border-inline-start-color: var(--mt-danger); }
+.dr-alertes li[data-gravite="warning"] { border-inline-start-color: var(--mt-warning); }
+
+.dr-droits {
+  gap: var(--mt-space-1);
+}
+
+.dr-droits li {
+  display: flex;
+  align-items: center;
+  gap: var(--mt-space-2);
+}
+
+.dr-droits .meditrack-icone {
+  color: var(--mt-success);
+}
+
+.dr-actions {
+  position: sticky;
+  bottom: calc(-1 * var(--mt-space-6));
+  margin: 0 calc(-1 * var(--mt-space-6)) calc(-1 * var(--mt-space-6));
+  padding: var(--mt-space-4) var(--mt-space-6) var(--mt-space-6);
+  border-top: 1px solid var(--mt-line);
+  background: var(--mt-surface);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--mt-space-2);
+}
+
+.dr-actions .mt-btn--primaire .meditrack-icone {
+  margin-inline-start: var(--mt-space-2);
+}
+
+@media (max-width: 520px) {
+  .dr-boite {
+    padding: var(--mt-space-4);
+  }
+
+  .dr-actions {
+    bottom: calc(-1 * var(--mt-space-4));
+    margin: 0 calc(-1 * var(--mt-space-4)) calc(-1 * var(--mt-space-4));
+    padding: var(--mt-space-3) var(--mt-space-4) var(--mt-space-4);
+  }
+
+  .dr-actions .mt-btn {
+    width: 100%;
+  }
+}

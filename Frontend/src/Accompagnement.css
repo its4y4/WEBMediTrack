@@ -689,3 +689,370 @@
     font-size: 1.45rem;
   }
 }
+
+/* ---------- Home layout: everything visible at once ---------- */
+.acc-grille {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(300px, 380px);
+  align-items: start;
+  gap: var(--mt-space-5);
+}
+
+.acc-grille > * {
+  min-width: 0;
+}
+
+.acc-pile {
+  display: grid;
+  gap: var(--mt-space-5);
+  min-width: 0;
+}
+
+.acc-banniere {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--mt-space-3);
+  padding: var(--mt-space-3) var(--mt-space-4);
+  border: 1px solid #EBCB8B;
+  border-radius: var(--mt-radius-md);
+  background: #FFF8EA;
+  color: var(--mt-ink);
+}
+
+.acc-banniere > .meditrack-icone { color: var(--mt-warning); }
+
+.mt-app .acc-banniere p {
+  flex: 1 1 14rem;
+  margin: 0;
+  font-weight: 650;
+}
+
+/* Search + filter above the table */
+.acc-outils {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--mt-space-3);
+}
+
+.acc-recherche {
+  position: relative;
+  flex: 1 1 220px;
+}
+
+.acc-recherche > .meditrack-icone {
+  position: absolute;
+  inset-inline-start: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--mt-muted);
+  pointer-events: none;
+}
+
+.mt-app .acc-recherche input {
+  width: 100%;
+  min-height: 44px;
+  padding-inline: 2.6rem var(--mt-space-3);
+  border: 1px solid var(--mt-line-strong);
+  border-radius: var(--mt-radius-md);
+  background: var(--mt-surface);
+  color: var(--mt-ink);
+  font: inherit;
+}
+
+.acc-filtres {
+  display: inline-flex;
+  gap: 4px;
+  padding: 4px;
+  border-radius: var(--mt-radius-pill);
+  background: var(--mt-bg);
+}
+
+.mt-app .acc-filtres button {
+  min-height: 36px;
+  padding: 0 var(--mt-space-3);
+  border: 0;
+  border-radius: var(--mt-radius-pill);
+  background: transparent;
+  color: var(--mt-muted);
+  font: inherit;
+  font-size: var(--mt-text-sm);
+  font-weight: 650;
+  cursor: pointer;
+  box-shadow: none;
+}
+
+.mt-app .acc-filtres button[aria-pressed="true"] {
+  background: var(--mt-surface);
+  color: var(--mt-primary);
+  box-shadow: var(--mt-shadow-sm);
+}
+
+/* The table of people */
+.acc-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.acc-table th {
+  padding: var(--mt-space-2) var(--mt-space-3);
+  border-bottom: 1px solid var(--mt-line);
+  color: var(--mt-muted);
+  font-size: var(--mt-text-xs);
+  font-weight: 700;
+  letter-spacing: .04em;
+  text-align: start;
+  text-transform: uppercase;
+}
+
+.acc-table td {
+  padding: var(--mt-space-3);
+  border-bottom: 1px solid var(--mt-line);
+  vertical-align: middle;
+  font-size: var(--mt-text-sm);
+}
+
+.acc-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.acc-table tbody tr:hover td {
+  background: #F8FBFA;
+}
+
+.acc-personne {
+  display: flex;
+  align-items: center;
+  gap: var(--mt-space-3);
+  min-width: 0;
+}
+
+.mt-app .acc-personne .tableau-avatar {
+  width: 38px;
+  height: 38px;
+  font-size: .8rem;
+}
+
+.acc-personne strong {
+  font-size: var(--mt-text-base);
+}
+
+.acc-table-progression {
+  display: grid;
+  gap: 4px;
+  min-width: 90px;
+  font-weight: 700;
+}
+
+.acc-table-vide {
+  color: var(--mt-muted);
+}
+
+.acc-table-action {
+  text-align: end;
+}
+
+.acc-table .acc-niveau {
+  white-space: nowrap;
+}
+
+/* Compact alert list in the narrow right column: label on top, text + "Voir" below */
+.acc-file--compacte li {
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--mt-space-1) var(--mt-space-3);
+  padding: var(--mt-space-2) var(--mt-space-3);
+}
+
+.acc-file--compacte .acc-gravite {
+  grid-column: 1 / -1;
+  font-size: var(--mt-text-xs);
+}
+
+
+
+.mt-app .acc-file--compacte .acc-file-texte p {
+  margin: 0;
+}
+
+@media (max-width: 1300px) {
+  .acc-grille {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.acc-personne-texte {
+  display: grid;
+  min-width: 0;
+}
+
+.acc-personne-texte small {
+  color: var(--mt-muted);
+  font-size: var(--mt-text-xs);
+}
+
+.acc-table-action .mt-btn {
+  white-space: nowrap;
+}
+
+/* Small screens: each row becomes a small card (label: value) */
+@media (max-width: 720px) {
+  .acc-table thead {
+    display: none;
+  }
+
+  .acc-table,
+  .acc-table tbody,
+  .acc-table tr,
+  .acc-table td {
+    display: block;
+  }
+
+  .acc-table tr {
+    display: grid;
+    gap: var(--mt-space-2);
+    padding: var(--mt-space-3) 0;
+    border-bottom: 1px solid var(--mt-line);
+  }
+
+  .acc-table td {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--mt-space-3);
+    padding: 0;
+    border: 0;
+  }
+
+  .acc-table td[data-libelle]::before {
+    content: attr(data-libelle);
+    color: var(--mt-muted);
+    font-size: var(--mt-text-xs);
+    font-weight: 700;
+    text-transform: uppercase;
+  }
+
+  .acc-table-action {
+    justify-content: stretch;
+  }
+
+  .acc-table-action .mt-btn {
+    width: 100%;
+  }
+
+  .acc-file--compacte li {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .acc-file--compacte .acc-gravite {
+    grid-column: 1 / -1;
+  }
+}
+
+/* One row per person: name + next dose | today | fact | button */
+.acc-lignes {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.acc-ligne {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 7.5rem auto;
+  align-items: center;
+  gap: var(--mt-space-4);
+  padding: var(--mt-space-3) var(--mt-space-1);
+  border-bottom: 1px solid var(--mt-line);
+}
+
+.acc-ligne:last-child {
+  border-bottom: 0;
+}
+
+.acc-ligne:hover {
+  background: #F8FBFA;
+}
+
+.mt-app .acc-ligne .tableau-avatar {
+  width: 40px;
+  height: 40px;
+  font-size: .8rem;
+}
+
+.acc-ligne-jour {
+  display: grid;
+  gap: 4px;
+  font-size: var(--mt-text-sm);
+  font-weight: 700;
+}
+
+.acc-personne-nom {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px var(--mt-space-2);
+}
+
+.acc-personne-nom .acc-niveau {
+  font-size: var(--mt-text-xs);
+  white-space: nowrap;
+}
+
+.acc-ligne-bouton {
+  white-space: nowrap;
+}
+
+/* The day's planning across the whole width: small tiles that flow */
+.acc-planning--grille {
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: var(--mt-space-2);
+}
+
+.mt-app .acc-planning--grille button {
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-rows: auto auto;
+  min-height: 0;
+  padding: var(--mt-space-3);
+  border: 1px solid var(--mt-line);
+  border-radius: var(--mt-radius-md);
+}
+
+.mt-app .acc-planning--grille li:last-child button {
+  border-bottom: 1px solid var(--mt-line);
+}
+
+.acc-planning--grille .acc-planning-etat {
+  grid-column: 2;
+  justify-self: start;
+}
+
+@media (max-width: 900px) {
+  .acc-ligne {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: var(--mt-space-2) var(--mt-space-3);
+  }
+
+  .acc-ligne-jour {
+    grid-column: 1;
+    max-width: 10rem;
+  }
+
+  .acc-ligne-bouton {
+    grid-column: 1 / -1;
+  }
+}
+
+.mt-app .acc-plus {
+  justify-self: start;
+  padding: var(--mt-space-1) 0;
+  border: 0;
+  background: none;
+  color: var(--mt-primary);
+  font: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+  box-shadow: none;
+}

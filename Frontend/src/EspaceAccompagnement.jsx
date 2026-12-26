@@ -1,7 +1,9 @@
-import { useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import MiseEnPageEspace from './MiseEnPageEspace.jsx'
 import SuiviPatients from './SuiviPatients.jsx'
 import AccueilAccompagnement from './AccueilAccompagnement.jsx'
+import InvitationsAccompagnement from './InvitationsAccompagnement.jsx'
+import { appelerCareLinks } from './apiAccompagnants.js'
 import BoutonDeconnexion from './BoutonDeconnexion.jsx'
 import ParametresProfil from './ParametresProfil.jsx'
 import { groupesDuCompte } from './groupesCompte.jsx'
@@ -43,15 +45,33 @@ export default function EspaceAccompagnement({
     setCible((precedente) => ({ id, alerte: options.alerte ?? null, vue: options.vue ?? null, n: precedente.n + 1 }))
     setPage('patients')
   }
-  // Home page: "n" increases to scroll to the invitations (from a notification)
-  const [versInvitations, setVersInvitations] = useState(0)
+  // Tutor: invitations waiting for an answer (badge in the menu + banner on the home page)
+  const [invitationsEnAttente, setInvitationsEnAttente] = useState(0)
+  const compterInvitations = useCallback(async () => {
+    if (role !== 'tutor') return
+    const resultat = await appelerCareLinks(token)
+    if (resultat.ok && Array.isArray(resultat.donnees?.data?.links)) {
+      setInvitationsEnAttente(resultat.donnees.data.links.filter((lien) => lien.status === 'pending').length)
+    }
+  }, [token, role])
 
-  // "Voir" in the bell: invitation -> the invitations on the home page;
-  // alert / dose -> that patient's file (on the alert when there is one)
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    compterInvitations()
+    window.addEventListener('meditrack:invitation-answered', compterInvitations)
+    window.addEventListener('meditrack:push-received', compterInvitations)
+    return () => {
+      window.removeEventListener('meditrack:invitation-answered', compterInvitations)
+      window.removeEventListener('meditrack:push-received', compterInvitations)
+    }
+  }, [compterInvitations])
+
+  // "Voir" in the bell: an invitation -> the Invitations page (the sender is not
+  // followed yet); an alert or a dose -> that person's file (on the alert if any)
   const ouvrirNotification = (notification) => {
-    if (notification.actions?.includes('view_invitation')) {
-      setPage('accueil')
-      setVersInvitations((valeur) => valeur + 1)
+    const invitation = notification.kind === 'care_link_invited' || notification.actions?.includes('view_invitation')
+    if (invitation && role === 'tutor') {
+      setPage('invitations')
       return
     }
     if (notification.patient_id) {
@@ -69,18 +89,28 @@ export default function EspaceAccompagnement({
           id: 'accueil',
           titre: 'Accueil',
           court: 'Accueil',
-          description: role === 'supervisor' ? 'Alertes à examiner et suivi du jour' : 'Vos patients et vos invitations',
+          description: role === 'supervisor' ? 'Alertes à examiner et suivi du jour' : 'Votre suivi du jour',
           icone: 'accueil',
           ouvrir: () => setPage('accueil'),
         },
         {
           id: 'patients',
-          titre: role === 'supervisor' ? 'Dossiers des patients' : 'Suivi des patients',
-          court: role === 'supervisor' ? 'Dossiers' : 'Patients',
+          // A tutor is usually a relative, not a professional: "personnes accompagnées"
+          titre: role === 'supervisor' ? 'Dossiers des patients' : 'Personnes accompagnées',
+          court: role === 'supervisor' ? 'Dossiers' : 'Proches',
           description: role === 'supervisor' ? 'Prises, historique et alertes' : 'Prises du jour et historique',
           icone: 'patients',
           ouvrir: ouvrirPatients,
         },
+        ...(role === 'tutor' ? [{
+          id: 'invitations',
+          titre: 'Invitations',
+          court: 'Invitations',
+          description: 'Accepter ou refuser',
+          icone: 'notifications',
+          badge: invitationsEnAttente,
+          ouvrir: () => setPage('invitations'),
+        }] : []),
         { id: 'profil', court: 'Profil', titre: 'Mon profil', description: 'Vos informations', icone: 'profil', ouvrir: () => setPage('profil') },
       ]
     : []
@@ -118,17 +148,18 @@ export default function EspaceAccompagnement({
           utilisateur={utilisateur}
           role={role}
           ouvrirPatient={ouvrirPatient}
-          versInvitations={versInvitations}
+          invitationsEnAttente={invitationsEnAttente}
+          ouvrirInvitations={() => setPage('invitations')}
         />
       )}
 
       {role && page === 'patients' && (
         <section className="accompagnement-page mt-zone-titres">
           <div className="acc-entete">
-            <h1 className="acc-titre">{t(role === 'supervisor' ? 'Dossiers des patients' : 'Suivi des patients')}</h1>
+            <h1 className="acc-titre">{t(role === 'supervisor' ? 'Dossiers des patients' : 'Personnes accompagnées')}</h1>
             <p className="acc-resume">{t(role === 'supervisor'
               ? 'Consultez le suivi des patients qui vous sont affectés et examinez leurs alertes.'
-              : 'Consultez les patients que vous êtes autorisé à accompagner.')}</p>
+              : 'Consultez le suivi des personnes qui vous ont invité à les accompagner.')}</p>
           </div>
           <SuiviPatients
             key={`${role}-${cible.n}`}
@@ -137,6 +168,24 @@ export default function EspaceAccompagnement({
             patientInitial={cible.id}
             alerteCible={cible.alerte}
             vueInitiale={role === 'tutor' ? cible.vue : null}
+          />
+        </section>
+      )}
+
+      {role === 'tutor' && page === 'invitations' && (
+        <section className="accompagnement-page mt-zone-titres">
+          <div className="acc-entete">
+            <h1 className="acc-titre">{t('Invitations')}</h1>
+            <p className="acc-resume">{t('Les personnes qui vous invitent à les accompagner. Vous voyez ce qu’elles vous autorisent à faire avant de répondre.')}</p>
+          </div>
+          <InvitationsAccompagnement
+            token={token}
+            afficherGestion={false}
+            afficherVide
+            changement={() => {
+              compterInvitations()
+              window.dispatchEvent(new Event('meditrack:invitation-answered'))
+            }}
           />
         </section>
       )}

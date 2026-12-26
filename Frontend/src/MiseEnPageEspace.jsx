@@ -111,7 +111,7 @@ export default function MiseEnPageEspace({
   }, [panneauOuvert])
 
   // One link of the menu, drawn as: 'panneau' (title + description), 'barre' (title), 'rail' (icon + short label)
-  function lien({ id, titre, court, description, icone, ouvrir }, forme) {
+  function lien({ id, titre, court, description, icone, ouvrir, badge = 0 }, forme) {
     const actif = id === pageActive
     return (
       <button
@@ -129,6 +129,9 @@ export default function MiseEnPageEspace({
             <span className="mt-nav-libelle">{t(titre)}</span>
             {forme === 'panneau' && description && <span className="mt-nav-description">{t(description)}</span>}
           </span>
+        )}
+        {badge > 0 && (
+          <span className="mt-nav-badge" aria-label={t('{nombre} en attente', { nombre: badge })}>{badge}</span>
         )}
         {/* In the panel the words "Vous êtes ici" are added; in the sidebar the filled item is enough (aria-current) */}
         {actif && forme === 'panneau' && <span className="mt-nav-ici">{t('Vous êtes ici')}</span>}

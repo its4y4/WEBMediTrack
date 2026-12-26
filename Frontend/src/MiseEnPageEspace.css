@@ -552,3 +552,31 @@
     transition: none;
   }
 }
+
+/* Number waiting on a menu item (e.g. invitations) */
+.mt-nav-badge {
+  display: inline-grid;
+  place-items: center;
+  min-width: 22px;
+  height: 22px;
+  margin-inline-start: auto;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--mt-danger);
+  color: #fff;
+  font-size: .75rem;
+  font-weight: 800;
+}
+
+.mt-nav-element:has(.mt-nav-court) .mt-nav-badge {
+  position: absolute;
+  top: 4px;
+  inset-inline-end: 8px;
+  min-width: 18px;
+  height: 18px;
+  font-size: .7rem;
+}
+
+.mt-nav-element:has(.mt-nav-court) {
+  position: relative;
+}

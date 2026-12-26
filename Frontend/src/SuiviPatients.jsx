@@ -124,7 +124,7 @@ export default function SuiviPatients({ token, role, patientInitial = null, aler
     <div className="sp mt-zone">
       <nav className="sp-liste" aria-labelledby="sp-liste-titre">
         <h2 id="sp-liste-titre">
-          {t(role === 'tutor' ? 'Patients autorisés' : 'Patients affectés')}
+          {t(role === 'tutor' ? 'Personnes accompagnées' : 'Patients affectés')}
           {listeValide && <span className="mt-badge" data-ton="neutre">{donnees.length}</span>}
         </h2>
 
@@ -140,11 +140,18 @@ export default function SuiviPatients({ token, role, patientInitial = null, aler
         )}
         {listeValide && donnees.length === 0 && <p className="sp-vide-texte">{t('Aucun patient à afficher.')}</p>}
 
-        {listeValide && donnees.length > 5 && (
-          <div className="mt-champ sp-recherche">
-            <label htmlFor="sp-recherche">{t('Rechercher un patient')}</label>
-            <input id="sp-recherche" type="search" value={recherche} onChange={(event) => setRecherche(event.target.value)} />
-          </div>
+        {listeValide && donnees.length > 1 && (
+          <label className="acc-recherche sp-recherche">
+            <span className="mt-visuellement-cache">{t('Rechercher par nom')}</span>
+            <IconeMediTrack nom="recherche" />
+            <input
+              id="sp-recherche"
+              type="search"
+              value={recherche}
+              placeholder={t('Rechercher par nom…')}
+              onChange={(event) => setRecherche(event.target.value)}
+            />
+          </label>
         )}
 
         {patient && (
@@ -176,7 +183,7 @@ export default function SuiviPatients({ token, role, patientInitial = null, aler
                 </button>
               </li>
             ))}
-            {visibles.length === 0 && <li className="sp-vide-texte">{t('Aucun patient ne correspond à cette recherche.')}</li>}
+            {visibles.length === 0 && <li className="sp-vide-texte">{t('Aucune personne ne correspond à cette recherche.')}</li>}
           </ul>
         )}
       </nav>
