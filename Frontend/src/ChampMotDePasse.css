@@ -1,0 +1,73 @@
+/* Password field with a written "Afficher / Masquer" button (ChampMotDePasse.jsx) */
+.champ-mot-de-passe {
+  display: grid;
+  gap: var(--mt-space-1);
+  margin: 0;
+  color: var(--mt-ink);
+  font-weight: 600;
+}
+
+.champ-mot-de-passe-ligne {
+  position: relative;
+  display: block;
+}
+
+.champ-mot-de-passe-ligne input {
+  width: 100%;
+  min-height: calc(var(--mt-touch) + 4px); /* the button inside stays ≥ 44px tall */
+  padding: .6rem .85rem;
+  padding-inline-end: 6.5rem; /* room for the button */
+  border: 1.5px solid var(--mt-line-strong);
+  border-radius: var(--mt-radius-md);
+  background: var(--mt-surface);
+  color: var(--mt-ink);
+  font: inherit;
+  font-weight: 400;
+}
+
+.champ-mot-de-passe-ligne input:focus {
+  border-color: var(--mt-primary);
+  outline: none;
+  box-shadow: var(--mt-focus-ring);
+}
+
+.champ-mot-de-passe-ligne input[aria-invalid="true"] {
+  border-color: var(--mt-danger);
+}
+
+/* High specificity on purpose: older page rules style every button */
+.champ-mot-de-passe .champ-mot-de-passe-ligne .champ-mot-de-passe-bouton {
+  position: absolute;
+  inset-block: 3px;
+  inset-inline-end: 5px;
+  width: auto;
+  min-height: 0;
+  margin: 0;
+  padding: 0 .85rem;
+  border: 0;
+  border-radius: var(--mt-radius-sm);
+  background: var(--mt-surface-muted);
+  color: var(--mt-primary);
+  font: inherit;
+  font-size: var(--mt-text-sm);
+  font-weight: 650;
+  box-shadow: none;
+  cursor: pointer;
+}
+
+.champ-mot-de-passe .champ-mot-de-passe-ligne .champ-mot-de-passe-bouton:hover {
+  background: var(--mt-primary-soft);
+  color: var(--mt-primary);
+}
+
+.champ-mot-de-passe .champ-aide {
+  color: var(--mt-muted);
+  font-size: var(--mt-text-sm);
+  font-weight: 400;
+}
+
+.champ-mot-de-passe .champ-erreur {
+  color: var(--mt-danger);
+  font-size: var(--mt-text-sm);
+  font-weight: 550;
+}

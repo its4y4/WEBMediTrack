@@ -13,70 +13,70 @@
   ======================================== */
 
   /* Main colors */
-  --meditrack-fond: #F8F6FC;
+  --meditrack-fond: var(--mt-bg);
   --meditrack-surface: #FFFFFF;
-  --meditrack-texte: #343348;
-  --meditrack-texte-secondaire: #817F96;
+  --meditrack-texte: var(--mt-ink);
+  --meditrack-texte-secondaire: var(--mt-muted);
 
   /* Primary palette */
-  --meditrack-bleu: #8174C8;
-  --meditrack-bleu-clair: #EEEAF9;
-  --meditrack-lavande: #B8A9E8;
-  --meditrack-lavande-fonce: #6F61B5;
+  --meditrack-bleu: var(--mt-primary);
+  --meditrack-bleu-clair: var(--mt-primary-soft);
+  --meditrack-lavande: var(--mt-primary-line);
+  --meditrack-lavande-fonce: var(--mt-primary-hover);
 
   /* Mint palette */
-  --meditrack-menthe: #B9DCCB;
-  --meditrack-menthe-clair: #EAF4ED;
-  --meditrack-menthe-fonce: #63977D;
+  --meditrack-menthe: var(--mt-sage);
+  --meditrack-menthe-clair: var(--mt-sage-soft);
+  --meditrack-menthe-fonce: var(--mt-sage-deep);
 
   /* Borders and surfaces */
-  --meditrack-bordure: #EAE6F2;
+  --meditrack-bordure: var(--mt-line);
   --meditrack-glass: rgba(255, 255, 255, 0.72);
   --meditrack-glass-border: rgba(255, 255, 255, 0.8);
 
   /* Semantic colors */
-  --meditrack-attention: #FFF4E5;
-  --meditrack-texte-attention: #9A6425;
+  --meditrack-attention: var(--mt-warning-soft);
+  --meditrack-texte-attention: var(--mt-warning);
 
-  --meditrack-succes: #EAF5EE;
-  --meditrack-texte-succes: #397A59;
+  --meditrack-succes: var(--mt-success-soft);
+  --meditrack-texte-succes: var(--mt-success);
 
-  --meditrack-danger: #FCEBED;
-  --meditrack-texte-danger: #B64E62;
+  --meditrack-danger: var(--mt-danger-soft);
+  --meditrack-texte-danger: var(--mt-danger);
 
-  --meditrack-info: #EAEFFC;
-  --meditrack-texte-info: #566DAA;
+  --meditrack-info: var(--mt-info-soft);
+  --meditrack-texte-info: var(--mt-info);
 
   /* Gradients */
   --gradient-primary: linear-gradient(
     135deg,
-    #8174C8 0%,
-    #A99BE0 55%,
-    #B9DCCB 100%
+    var(--mt-primary) 0%,
+    var(--mt-primary-line) 55%,
+    var(--mt-sage) 100%
   );
 
   --gradient-lavender: linear-gradient(
     135deg,
-    #EEEAF9 0%,
-    #F8F4FF 100%
+    var(--mt-primary-soft) 0%,
+    var(--mt-primary-soft) 100%
   );
 
   --gradient-mint: linear-gradient(
     135deg,
-    #EAF4ED 0%,
-    #F5FAF6 100%
+    var(--mt-sage-soft) 0%,
+    var(--mt-bg) 100%
   );
 
   --gradient-background:
-    radial-gradient(ellipse at 10% 5%, rgba(184,169,232,.16), transparent 35%),
-    radial-gradient(ellipse at 90% 85%, rgba(185,220,203,.20), transparent 35%),
-    #F8F6FC;
+    radial-gradient(ellipse at 10% 5%, rgba(116, 64, 76,.16), transparent 35%),
+    radial-gradient(ellipse at 90% 85%, rgba(198, 200, 155,.20), transparent 35%),
+    var(--mt-bg);
 
   /* Shadows */
-  --shadow-soft: 0 4px 16px rgba(76, 61, 125, 0.05);
-  --shadow-card: 0 8px 30px rgba(76, 61, 125, 0.07);
-  --shadow-hover: 0 16px 40px rgba(76, 61, 125, 0.13);
-  --shadow-floating: 0 20px 55px rgba(76, 61, 125, 0.15);
+  --shadow-soft: 0 4px 16px rgba(69, 43, 48, 0.05);
+  --shadow-card: 0 8px 30px rgba(69, 43, 48, 0.07);
+  --shadow-hover: 0 16px 40px rgba(69, 43, 48, 0.13);
+  --shadow-floating: 0 20px 55px rgba(69, 43, 48, 0.15);
 
   /* Radius */
   --radius-sm: 10px;
@@ -131,7 +131,7 @@ button {
 }
 
 :focus-visible {
-  outline: 3px solid rgba(129, 116, 200, .45);
+  outline: 3px solid rgba(116, 64, 76, .45);
   outline-offset: 3px;
 }
 
@@ -143,23 +143,10 @@ button {
   height: auto;
 }
 
-/* Existing icon sprite support */
-.meditrack-icone {
-  --icone-taille: 24px;
-  display: inline-block;
-  flex: none;
-  width: var(--icone-taille);
-  height: var(--icone-taille);
-  background-image: url('./assets/icones-meditrack.png');
-  background-repeat: no-repeat;
-  background-size: auto var(--icone-taille);
-  background-position:
-    calc(-1 * var(--icone-position) * var(--icone-taille)) center;
-  vertical-align: middle;
-}
+/* Icons: inline SVG, styled in design-system.css */
 
 /* Selection */
 ::selection {
-  background: #DCD4F5;
-  color: #343348;
+  background: var(--mt-primary-soft);
+  color: var(--mt-ink);
 }

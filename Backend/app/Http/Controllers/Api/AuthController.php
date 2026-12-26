@@ -4,6 +4,8 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Services\EnvoiEmail;
+use Illuminate\Auth\Notifications\VerifyEmail;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
@@ -13,7 +15,8 @@ use Illuminate\Validation\ValidationException;
 class AuthController extends Controller
 {
     /**
-     * POST /api/register : create an account (patient or tutor only) and return a token.
+     * POST /api/register : create an account (patient or tutor only).
+     * No token: the account must first confirm its email with the link we send.
      */
     public function register(Request $request): JsonResponse
     {
@@ -31,11 +34,16 @@ class AuthController extends Controller
 
         $user = User::create($data); // the password is hashed automatically (cast "hashed")
 
-        $token = $user->createToken('meditrack')->plainTextToken;
+        // If the email cannot be sent (SMTP problem), the account still exists:
+        // the person can ask for a new link from the login page.
+        $envoye = EnvoiEmail::envoyer($user, new VerifyEmail);
 
         return response()->json([
-            'user' => $user,
-            'token' => $token,
+            'message' => $envoye
+                ? 'Compte créé. Ouvrez l’e-mail que nous venons d’envoyer pour confirmer votre adresse.'
+                : 'Compte créé, mais l’e-mail de confirmation n’a pas pu être envoyé. Demandez un nouveau lien depuis la page de connexion.',
+            'email' => $user->email,
+            'email_sent' => $envoye,
         ], 201); // 201 = "Created"
     }
 
@@ -61,6 +69,14 @@ class AuthController extends Controller
         // Checked AFTER the password, so we don't reveal that the account exists
         if (! $user->isActive()) {
             return response()->json(['message' => 'Ce compte est désactivé.'], 403); // 403 = "Forbidden"
+        }
+
+        // Email not confirmed yet: no token. "code" lets React show the "send the link again" button.
+        if (! $user->hasVerifiedEmail()) {
+            return response()->json([
+                'message' => 'Confirmez d’abord votre adresse e-mail avec le lien que nous vous avons envoyé.',
+                'code' => 'email_non_verifie',
+            ], 403);
         }
 
         $token = $user->createToken('meditrack')->plainTextToken;

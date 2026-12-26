@@ -1,0 +1,196 @@
+/* Login, registration, forgotten password, reset (App.jsx public part) */
+.meditrack-public .public-connexion.auth {
+  display: grid;
+  grid-template-columns: minmax(280px, 420px) minmax(0, 520px);
+  justify-content: center;
+  align-items: center;
+  gap: var(--mt-space-6);
+  width: min(100%, 1040px);
+  padding-block: clamp(1.5rem, 4vw, 3rem);
+}
+
+/* Burgundy reassurance panel */
+.auth-panneau {
+  display: flex;
+  flex-direction: column;
+  gap: var(--mt-space-5);
+  padding: var(--mt-space-8);
+  border-radius: var(--mt-radius-xl);
+  background:
+    radial-gradient(circle at 100% 0%, rgba(198, 200, 155, .28), transparent 50%),
+    linear-gradient(150deg, var(--mt-wine), #4E2B33);
+  color: var(--mt-cream);
+  box-shadow: var(--mt-shadow-lg);
+}
+
+.meditrack-public .auth-panneau-titre {
+  margin: 0;
+  color: var(--mt-cream);
+  font-family: var(--mt-font-display);
+  font-size: clamp(1.8rem, 1.3rem + 1.5vw, 2.4rem);
+  font-weight: 600;
+  line-height: 1.15;
+}
+
+.auth-panneau ul {
+  display: grid;
+  gap: var(--mt-space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.auth-panneau li {
+  display: flex;
+  align-items: center;
+  gap: var(--mt-space-3);
+  font-size: var(--mt-text-lg);
+  line-height: 1.4;
+}
+
+.auth-panneau li .meditrack-icone {
+  --icone-taille: 26px;
+  flex: none;
+  padding: 8px;
+  box-sizing: content-box;
+  border-radius: var(--mt-radius-md);
+  background: rgba(243, 236, 216, .14);
+  color: var(--mt-sage);
+}
+
+.meditrack-public .auth-panneau-note {
+  margin: auto 0 0;
+  padding-top: var(--mt-space-4);
+  border-top: 1px solid rgba(243, 236, 216, .25);
+  color: rgba(243, 236, 216, .85);
+  font-size: var(--mt-text-sm);
+}
+
+.auth-formulaire {
+  display: grid;
+  align-items: center;
+  min-width: 0;
+}
+
+.auth-formulaire > main {
+  margin: 0;
+  padding: 0;
+}
+
+.auth-formulaire .inscription-carte {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+}
+
+/* Main button of the forms: wine, like every main action of MediTrack */
+.meditrack-public .auth .inscription-submit {
+  min-height: 52px;
+  border-color: var(--mt-primary);
+  background: var(--mt-primary);
+  color: var(--mt-on-primary);
+  box-shadow: 0 6px 16px rgba(116, 64, 76, .22);
+}
+
+.meditrack-public .auth .inscription-submit:hover:not(:disabled) {
+  background: var(--mt-primary-hover);
+  color: var(--mt-on-primary);
+}
+
+.auth-panneau {
+  min-height: 460px;
+}
+
+/* "Mot de passe oublié ?": a clear text link, not a big button */
+.public-connexion .auth-lien-oubli {
+  justify-self: end;
+  width: auto;
+  min-height: 44px;
+  margin: -0.4rem 0 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--mt-primary);
+  font: inherit;
+  font-size: var(--mt-text-sm);
+  font-weight: 650;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  box-shadow: none;
+}
+
+.public-connexion .auth-lien-oubli:hover:not(:disabled) {
+  background: transparent;
+  color: var(--mt-primary-hover);
+}
+
+.auth-confirmation {
+  display: grid;
+  gap: var(--mt-space-4);
+}
+
+.meditrack-public .auth-astuce {
+  margin: 0;
+  color: var(--mt-muted);
+  font-size: var(--mt-text-sm);
+}
+
+.public-connexion .mt-alerte {
+  margin: var(--mt-space-3) 0 0;
+}
+
+@media (max-width: 860px) {
+  .meditrack-public .public-connexion.auth {
+    grid-template-columns: minmax(0, 560px);
+  }
+
+  .auth-panneau {
+    display: none; /* phones: the form comes first */
+  }
+}
+
+/* ---------- Sign-up done: "check your mailbox" (Inscription.jsx) ---------- */
+.mt-app .verification-carte,
+.verification-carte {
+  display: grid;
+  justify-items: center;
+  gap: var(--mt-space-4);
+  max-width: 34rem;
+  margin-inline: auto;
+  text-align: center;
+}
+
+.verification-icone {
+  display: grid;
+  place-items: center;
+  width: 4.5rem;
+  height: 4.5rem;
+  border-radius: 50%;
+  background: var(--mt-cream);
+  color: var(--mt-primary);
+  font-size: 2.2rem;
+}
+
+.verification-carte h1 {
+  margin: 0;
+  color: var(--mt-ink);
+  font-family: var(--mt-font-display);
+  font-size: var(--mt-text-2xl);
+}
+
+.verification-carte p { margin: 0; color: var(--mt-ink); }
+.verification-carte .verification-astuce { color: var(--mt-muted); font-size: var(--mt-text-sm); }
+.verification-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--mt-space-2); }
+
+/* ---------- "Send the confirmation link again" (RenvoiConfirmation.jsx) ---------- */
+.renvoi-confirmation {
+  display: grid;
+  justify-items: center;
+  gap: var(--mt-space-3);
+  width: 100%;
+  margin-block-start: var(--mt-space-2);
+}
+
+.renvoi-confirmation .mt-champ { width: 100%; max-width: 24rem; margin: 0; text-align: start; }
+.renvoi-confirmation input { width: 100%; }
+.renvoi-confirmation .mt-alerte { width: 100%; text-align: start; }

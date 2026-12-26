@@ -1,0 +1,78 @@
+/* Medication detail (DetailMedicament.jsx) */
+.mt-app .detail-medicament {
+  display: grid;
+  gap: var(--mt-space-5);
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  text-align: start;
+}
+
+.detail-medicament-entete { display: grid; justify-items: start; gap: var(--mt-space-2); }
+
+.mt-app .detail-medicament-entete h1 {
+  margin: 0;
+  color: var(--mt-ink);
+  font-family: var(--mt-font-display);
+  font-size: var(--mt-text-3xl);
+  font-weight: 600;
+}
+
+.detail-medicament-entete h1 span { color: var(--mt-muted); font-size: .6em; }
+
+.detail-medicament-fleche .meditrack-icone svg { transform: scaleX(-1); }
+[dir="rtl"] .detail-medicament-fleche .meditrack-icone[data-miroir] svg { transform: none; }
+
+.mt-app .detail-medicament-tuiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+  gap: var(--mt-space-4);
+  margin: 0;
+}
+
+.detail-medicament-tuiles > div { display: grid; align-content: start; gap: var(--mt-space-2); }
+.detail-medicament-tuiles > div[data-ton="danger"] { border-block-start: 5px solid var(--mt-danger); }
+.mt-app .detail-medicament-tuiles dt { color: var(--mt-muted); font-weight: 600; }
+.mt-app .detail-medicament-tuiles dd { margin: 0; color: var(--mt-ink); }
+.detail-medicament-tuiles dd strong { font-size: var(--mt-text-2xl, 1.6rem); }
+.detail-medicament-tuiles .mt-badge { justify-self: start; }
+
+.mt-app .detail-medicament-mouvements h2 {
+  margin: 0 0 var(--mt-space-3);
+  color: var(--mt-ink);
+  font-size: var(--mt-text-xl);
+}
+
+.mt-app .detail-medicament-mouvements ul { margin: 0; padding: 0; list-style: none; }
+
+.detail-medicament-mouvements li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--mt-space-3);
+  min-height: 60px;
+  padding: var(--mt-space-2) var(--mt-space-3);
+  border-top: 1px solid var(--mt-line);
+  border-inline-start: 4px solid var(--mt-danger);
+}
+
+.detail-medicament-mouvements li[data-sens="entree"] { border-inline-start-color: var(--mt-success); }
+.detail-medicament-mouvements li > div { display: grid; }
+.detail-medicament-mouvements li strong { color: var(--mt-ink); }
+.detail-medicament-mouvements li small { color: var(--mt-muted); font-size: var(--mt-text-sm); }
+
+.detail-medicament-quantite { color: var(--mt-ink); font-weight: 700; white-space: nowrap; }
+li[data-sens="entree"] .detail-medicament-quantite { color: var(--mt-success); }
+
+.detail-medicament-pages {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--mt-space-3);
+  margin-block-start: var(--mt-space-4);
+}

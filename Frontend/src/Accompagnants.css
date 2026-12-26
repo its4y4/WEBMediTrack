@@ -12,14 +12,14 @@
 
 .accompagnants-explication {
   max-width: 42rem;
-  color: var(--tableau-texte-secondaire, #5b6475);
+  color: var(--tableau-texte-secondaire, var(--mt-muted));
 }
 
 .accompagnants-message {
   padding: 0.6rem 0.8rem;
   border-radius: 8px;
-  background: #e8f5ee;
-  color: #1d6b43;
+  background: var(--mt-sage-soft);
+  color: var(--mt-success);
 }
 
 .accompagnants-formulaire {
@@ -31,7 +31,7 @@
 .accompagnants-formulaire input[type='email'] {
   width: 100%;
   padding: 0.55rem 0.7rem;
-  border: 1px solid var(--tableau-bordure, #d6dbe4);
+  border: 1px solid var(--tableau-bordure, var(--mt-line));
   border-radius: 8px;
   font: inherit;
 }
@@ -50,7 +50,7 @@
   gap: 0.4rem;
   min-width: 0;
   padding: 0.9rem;
-  border: 1px solid var(--tableau-bordure, #d6dbe4);
+  border: 1px solid var(--tableau-bordure, var(--mt-line));
   border-radius: 10px;
   background: white;
   overflow-wrap: anywhere;
@@ -76,13 +76,13 @@
 }
 
 .accompagnants-statut.est-pending {
-  background: #fff4dc;
-  color: #8a5a00;
+  background: var(--mt-warning-soft);
+  color: var(--mt-warning);
 }
 
 .accompagnants-statut.est-active {
-  background: #e8f5ee;
-  color: #1d6b43;
+  background: var(--mt-sage-soft);
+  color: var(--mt-success);
 }
 
 .accompagnants-autorisations {
@@ -90,7 +90,7 @@
   gap: 0.35rem;
   margin: 0;
   padding: 0.6rem 0.75rem;
-  border: 1px solid var(--tableau-bordure, #d6dbe4);
+  border: 1px solid var(--tableau-bordure, var(--mt-line));
   border-radius: 8px;
 }
 
@@ -122,18 +122,204 @@
 }
 
 .accompagnants .accompagnants-bouton-fin {
-  border-color: #b42318;
-  color: #b42318;
+  border-color: var(--mt-danger);
+  color: var(--mt-danger);
   background: white;
 }
 
 .accompagnants .accompagnants-bouton-principal {
-  border-color: var(--tableau-bleu, #2563eb);
-  background: var(--tableau-bleu, #2563eb);
+  border-color: var(--tableau-bleu, var(--mt-info));
+  background: var(--tableau-bleu, var(--mt-info));
   color: white;
 }
 
 .accompagnants-gestion summary {
   cursor: pointer;
   font-weight: 600;
+}
+
+/* =====================================================================
+   PATIENT PAGE "Mes accompagnants" — redesign (scoped to .mt-zone)
+   ===================================================================== */
+.mt-app .accompagnants.mt-zone {
+  display: grid;
+  gap: var(--mt-space-5);
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  text-align: start;
+}
+
+.accompagnants-tete {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--mt-space-4);
+}
+
+.mt-app .accompagnants-tete h1 {
+  margin: 0;
+  color: var(--mt-ink);
+  font-family: var(--mt-font-display);
+  font-size: var(--mt-text-3xl);
+  font-weight: 600;
+}
+
+.mt-app .accompagnants.mt-zone .accompagnants-explication {
+  max-width: 46rem;
+  margin: var(--mt-space-2) 0 0;
+  color: var(--mt-muted);
+  font-size: var(--mt-text-base);
+}
+
+.accompagnants-disposition {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(18rem, 24rem);
+  align-items: start;
+  gap: var(--mt-space-6);
+}
+
+.accompagnants-listes {
+  display: grid;
+  gap: var(--mt-space-6);
+}
+
+.mt-app .accompagnants.mt-zone h2 {
+  margin: 0 0 var(--mt-space-3);
+  color: var(--mt-ink);
+  font-size: var(--mt-text-xl);
+  font-weight: 650;
+}
+
+.mt-app .accompagnants.mt-zone .accompagnants-formulaire {
+  position: sticky;
+  inset-block-start: calc(var(--mt-header-h, 72px) + var(--mt-space-4));
+  display: grid;
+  gap: var(--mt-space-4);
+  max-width: none;
+  margin: 0;
+  border-block-start: 5px solid var(--mt-primary);
+}
+
+.mt-app .accompagnants.mt-zone .accompagnants-formulaire input[type='email'] {
+  width: 100%;
+}
+
+.mt-app .accompagnants.mt-zone .accompagnants-liste {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
+  gap: var(--mt-space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mt-app .accompagnants.mt-zone .accompagnants-carte {
+  display: grid;
+  gap: var(--mt-space-4);
+  align-content: start;
+  padding: var(--mt-space-5);
+}
+
+.mt-app .accompagnants.mt-zone .accompagnants-entete {
+  display: flex;
+  align-items: center;
+  gap: var(--mt-space-3);
+}
+
+.mt-app .accompagnants.mt-zone .accompagnants-entete {
+  flex-wrap: wrap;
+}
+
+.mt-app .accompagnants.mt-zone .accompagnants-entete > div {
+  flex: 1 1 12rem;
+  min-width: 0;
+}
+
+.mt-app .accompagnants.mt-zone .accompagnants-statut {
+  margin-inline-start: auto;
+}
+
+.mt-app .accompagnants.mt-zone .accompagnants-entete strong {
+  color: var(--mt-ink);
+  font-size: var(--mt-text-lg);
+}
+
+.mt-app .accompagnants.mt-zone .accompagnants-entete p {
+  margin: 0;
+  color: var(--mt-muted);
+  overflow-wrap: anywhere;
+}
+
+.accompagnants-initiales {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  border-radius: 50%;
+  background: var(--mt-sage);
+  color: var(--mt-ink);
+  font-weight: 700;
+}
+
+.mt-app .accompagnants.mt-zone .accompagnants-autorisations {
+  display: grid;
+  gap: var(--mt-space-1);
+  margin: 0;
+  padding: var(--mt-space-3);
+  border: 1px solid var(--mt-line);
+  border-radius: var(--mt-radius-sm);
+  background: var(--mt-bg);
+}
+
+.mt-app .accompagnants.mt-zone .accompagnants-autorisations legend {
+  padding: 0 var(--mt-space-1);
+  color: var(--mt-ink);
+  font-weight: 650;
+}
+
+.mt-app .accompagnants.mt-zone .accompagnants-autorisations label {
+  display: flex;
+  align-items: center;
+  gap: var(--mt-space-3);
+  min-height: var(--mt-touch);
+  color: var(--mt-ink);
+  cursor: pointer;
+}
+
+.mt-app .accompagnants.mt-zone .accompagnants-autorisations input {
+  flex: none;
+  width: 1.35rem;
+  height: 1.35rem;
+  accent-color: var(--mt-primary);
+}
+
+.mt-app .accompagnants.mt-zone .accompagnants-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--mt-space-2);
+}
+
+.mt-app .accompagnants.mt-zone .accompagnants-confirmation {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--mt-space-2);
+  font-weight: 650;
+}
+
+.mt-app .accompagnants.mt-zone .accompagnants-bouton-fin {
+  color: var(--mt-danger);
+}
+
+@media (max-width: 1000px) {
+  .accompagnants-disposition { grid-template-columns: 1fr; }
+  .mt-app .accompagnants.mt-zone .accompagnants-formulaire { position: static; }
 }

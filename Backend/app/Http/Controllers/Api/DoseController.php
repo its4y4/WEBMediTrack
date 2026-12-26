@@ -12,26 +12,64 @@ use Illuminate\Support\Facades\Gate;
 
 class DoseController extends Controller
 {
+    /**
+     * GET /api/doses/history : the patient's answered doses, most recent first.
+     * Optional filters (all can be combined; without them the answer is unchanged):
+     *   status=taken|skipped|missed   from=YYYY-MM-DD   to=YYYY-MM-DD
+     *   medication_id=ID (his own medicines only: the query stays limited to the patient)
+     *   per_page=5..50 (default 10)
+     * "summary" gives the counts per status for the same filters (all pages).
+     */
     public function history(Request $request): JsonResponse
-{
-    $historique = DB::table('dose_records')
-        ->join('treatment_schedules', 'treatment_schedules.id', '=', 'dose_records.treatment_schedule_id')
-        ->join('medications', 'medications.id', '=', 'treatment_schedules.medication_id')
-        ->where('medications.patient_id', $request->user()->id)
-        ->whereIn('dose_records.status', ['taken', 'missed', 'skipped'])
-        ->orderByDesc('dose_records.scheduled_at')
-        ->orderByDesc('dose_records.id')
-        ->paginate(10, [
-            'dose_records.id',
-            'medications.name as medication_name',
-            'medications.dosage',
-            'dose_records.scheduled_at',
-            'dose_records.confirmed_at',
-            'dose_records.status',
+    {
+        $filtres = $request->validate([
+            'status' => ['nullable', 'in:taken,skipped,missed'],
+            'from' => ['nullable', 'date_format:Y-m-d'],
+            'to' => ['nullable', 'date_format:Y-m-d', 'after_or_equal:from'],
+            'medication_id' => ['nullable', 'integer'],
+            'per_page' => ['nullable', 'integer', 'min:5', 'max:50'],
+        ], [
+            'to.after_or_equal' => 'La date de fin doit être après la date de début.',
         ]);
 
-    return response()->json($historique);
-}
+        $requete = DB::table('dose_records')
+            ->join('treatment_schedules', 'treatment_schedules.id', '=', 'dose_records.treatment_schedule_id')
+            ->join('medications', 'medications.id', '=', 'treatment_schedules.medication_id')
+            ->where('medications.patient_id', $request->user()->id)
+            ->whereIn('dose_records.status', ['taken', 'missed', 'skipped'])
+            ->when($filtres['from'] ?? null, fn ($q, $debut) => $q->where('dose_records.scheduled_at', '>=', $debut.' 00:00:00'))
+            ->when($filtres['to'] ?? null, fn ($q, $fin) => $q->where('dose_records.scheduled_at', '<=', $fin.' 23:59:59'))
+            ->when($filtres['medication_id'] ?? null, fn ($q, $id) => $q->where('medications.id', $id));
+
+        // Counts for the same period / medicine, before the status filter
+        $resume = (clone $requete)
+            ->selectRaw('dose_records.status, COUNT(*) as total')
+            ->groupBy('dose_records.status')
+            ->pluck('total', 'status');
+
+        $historique = $requete
+            ->when($filtres['status'] ?? null, fn ($q, $statut) => $q->where('dose_records.status', $statut))
+            ->orderByDesc('dose_records.scheduled_at')
+            ->orderByDesc('dose_records.id')
+            ->paginate($filtres['per_page'] ?? 10, [
+                'dose_records.id',
+                'medications.name as medication_name',
+                'medications.dosage',
+                'dose_records.scheduled_at',
+                'dose_records.confirmed_at',
+                'dose_records.status',
+            ])
+            ->withQueryString();
+
+        return response()->json([
+            ...$historique->toArray(),
+            'summary' => [
+                'taken' => (int) ($resume['taken'] ?? 0),
+                'skipped' => (int) ($resume['skipped'] ?? 0),
+                'missed' => (int) ($resume['missed'] ?? 0),
+            ],
+        ]);
+    }
 public function adherence(Request $request): JsonResponse
 {
     $aujourdhui = today();

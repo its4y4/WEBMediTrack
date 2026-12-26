@@ -1,17 +1,19 @@
 import { urlApi } from './configApi.js'
 
-// The 3 permissions the patient can grant (feature B).
-// can_manage_stock exists in the database but is never offered (Laravel refuses it).
+// The 4 permissions the patient can grant (feature B), all off by default.
+// can_manage_stock = add stock only (a new box); lowering or correcting it stays with the patient.
 export const autorisationsVisibles = [
   { cle: 'can_confirm_doses', libelle: 'Peut confirmer mes prises' },
   { cle: 'can_manage_medications', libelle: 'Peut ajouter et modifier mes médicaments' },
   { cle: 'can_manage_treatments', libelle: 'Peut saisir et modifier mes traitements' },
+  { cle: 'can_manage_stock', libelle: 'Peut ajouter du stock quand j’achète une nouvelle boîte' },
 ]
 
 export const autorisationsVides = {
   can_confirm_doses: false,
   can_manage_medications: false,
   can_manage_treatments: false,
+  can_manage_stock: false,
 }
 
 /**

@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Models\Medication;
 use App\Models\StockMovement;
+use App\Notifications\PatientDataChangedNotification;
 use App\Services\ActivityLogger;
 use App\Services\StockService;
 use Illuminate\Http\JsonResponse;
@@ -76,6 +77,14 @@ class StockController extends Controller
             ['quantity' => $quantite, 'new_stock' => (float) $medication->current_stock]
         );
 
+        // Added by a tutor: the patient is told in the bell (generic browser push, no detail)
+        PatientDataChangedNotification::sendIfByOther(
+            $utilisateur,
+            $medication->patient_id,
+            'stock.refill',
+            sprintf('+%s %s de %s', $quantite + 0, $medication->stock_unit, trim($medication->name . ' ' . ($medication->dosage ?? '')))
+        );
+
         // Same format as before, so the "Mes médicaments" page keeps working
         $fiche = (object) [
             'id' => $medication->id,
@@ -100,11 +109,20 @@ class StockController extends Controller
         $fiche = (object) $medication->only(['id', 'name', 'dosage', 'stock_unit', 'current_stock', 'minimum_threshold']);
         $this->ajouterAutonomie(collect([$fiche]));
 
+        // added_by: the name of whoever recorded it, only when it is NOT the patient (e.g. a tutor)
         $mouvements = DB::table('stock_movements')
-            ->where('medication_id', $medication->id)
-            ->orderByDesc('moved_at')
-            ->orderByDesc('id')
-            ->paginate(10, ['id', 'type', 'quantity_change', 'moved_at']);
+            ->leftJoin('users', 'users.id', '=', 'stock_movements.created_by')
+            ->where('stock_movements.medication_id', $medication->id)
+            ->orderByDesc('stock_movements.moved_at')
+            ->orderByDesc('stock_movements.id')
+            ->select([
+                'stock_movements.id',
+                'stock_movements.type',
+                'stock_movements.quantity_change',
+                'stock_movements.moved_at',
+            ])
+            ->selectRaw('CASE WHEN stock_movements.created_by <> ? THEN users.name END as added_by', [$medication->patient_id])
+            ->paginate(10);
 
         return response()->json([
             'medication' => $fiche,

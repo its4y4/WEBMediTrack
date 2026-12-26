@@ -1,406 +1,430 @@
+/* =====================================================================
+   PATIENT FOLLOW-UP — tutor "Suivi des patients" / supervisor "Dossiers"
+   (SuiviPatients.jsx, classes "sp-")
+   ===================================================================== */
 
-/* ========================================
-   MEDİTRACK — TUTOR WORKSPACE
-======================================== */
-
-.accompagnement-grille {
+.sp {
   display: grid;
-  grid-template-columns: minmax(0, 15rem) minmax(0, 1fr);
+  grid-template-columns: minmax(15rem, 19rem) minmax(0, 1fr);
   align-items: start;
-  gap: 1.25rem;
-  width: 100%;
+  gap: var(--mt-space-6);
 }
 
-/* Main cards */
-
-.accompagnement-grille .tableau-carte,
-.accompagnement-fiche {
-  min-width: 0;
-  padding: 1.25rem;
-  border: 1px solid #DCE8D9;
-  border-radius: 18px;
-  background: #FFFFFF;
-  box-shadow: 0 4px 16px rgba(52, 75, 60, 0.06);
-}
-
-.accompagnement-fiche {
+/* ---------- Patient list ---------- */
+.sp-liste {
+  position: sticky;
+  inset-block-start: calc(var(--mt-header-h, 72px) + var(--mt-space-4));
   display: grid;
-  gap: 1.1rem;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  box-shadow: none;
+  gap: var(--mt-space-3);
 }
 
-.accompagnement-grille h2,
-.accompagnement-grille h3 {
-  margin: 0 0 1rem;
-  color: #344B3C;
-  font-weight: 700;
-  letter-spacing: -0.02em;
+.mt-app .sp-liste h2 {
+  display: flex;
+  align-items: center;
+  gap: var(--mt-space-2);
+  margin: 0;
+  color: var(--mt-ink);
+  font-size: var(--mt-text-lg);
+  font-weight: 650;
 }
 
-.accompagnement-grille h2 {
-  font-size: 1.15rem;
-}
+.sp-liste-squelette { display: grid; gap: var(--mt-space-2); }
+.sp-liste-squelette .mt-squelette { height: 4.2rem; }
+.sp-recherche input { width: 100%; }
 
-.accompagnement-grille h3 {
-  font-size: 1.05rem;
-}
-
-/* Patient list */
-
-.accompagnement-patients {
+.mt-app .sp-patients {
   display: grid;
-  gap: 0.5rem;
+  gap: var(--mt-space-2);
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.accompagnement-patients button {
+.sp-patient {
   display: flex;
   align-items: center;
+  gap: var(--mt-space-3);
   width: 100%;
-  min-height: 48px;
-  padding: 0.75rem 0.9rem;
-  border: 1px solid transparent;
-  border-radius: 12px;
-  background: #F7F8F1;
-  color: #344B3C;
+  min-height: 4.2rem;
+  padding: var(--mt-space-2) var(--mt-space-3);
+  border: 1.5px solid var(--mt-line);
+  border-radius: var(--mt-radius-md);
+  background: var(--mt-surface);
+  color: var(--mt-ink);
+  font: inherit;
   text-align: start;
-  font: inherit;
   cursor: pointer;
-  transition:
-    background 160ms ease,
-    border-color 160ms ease,
-    transform 160ms ease;
+  transition: border-color .15s, background-color .15s;
 }
 
-.accompagnement-patients button:hover {
-  border-color: #A9C5AE;
-  background: #DCE8D9;
+.sp-patient:hover { border-color: var(--mt-line-strong); }
+
+.sp-patient[aria-pressed="true"] {
+  border-color: var(--mt-primary);
+  background: var(--mt-primary);
+  color: var(--mt-on-primary);
 }
 
-.accompagnement-patients button[aria-pressed='true'] {
-  border-color: #52745B;
-  background: #DCE8D9;
-  color: #344B3C;
+.sp-patient-texte { display: grid; flex: 1; min-width: 0; }
+.sp-patient-texte strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sp-patient-texte small { color: var(--mt-muted); font-size: var(--mt-text-sm); }
+.sp-patient[aria-pressed="true"] .sp-patient-texte small { color: inherit; opacity: .85; }
+
+.sp-avatar {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2.6rem;
+  height: 2.6rem;
+  border-radius: 50%;
+  background: var(--mt-sage);
+  color: var(--mt-ink);
   font-weight: 700;
 }
 
-.accompagnement-patients button:focus-visible {
-  outline: 3px solid #789982;
-  outline-offset: 3px;
+.sp-patient[aria-pressed="true"] .sp-avatar { background: var(--mt-cream, #F3ECD8); color: var(--mt-primary); }
+
+.sp-avatar--grand { width: 4rem; height: 4rem; font-size: var(--mt-text-xl); }
+
+.sp-pastille {
+  display: grid;
+  flex: none;
+  place-items: center;
+  min-width: 1.7rem;
+  height: 1.7rem;
+  padding: 0 .4rem;
+  border-radius: var(--mt-radius-pill);
+  background: var(--mt-danger);
+  color: #fff;
+  font-size: var(--mt-text-sm);
+  font-weight: 700;
 }
 
-/* Patient heading */
+.sp-patient[aria-pressed="true"] .sp-pastille { box-shadow: 0 0 0 2px var(--mt-on-primary); }
 
-.accompagnement-fiche > h2 {
-  margin: 0;
-  padding: 1.1rem 1.25rem;
-  border: 1px solid #DCE8D9;
-  border-radius: 16px;
-  background: #DCE8D9;
-  color: #344B3C;
-  font-size: 1.35rem;
+.mt-app .sp-vide-texte { margin: 0; color: var(--mt-muted); }
+
+/* ---------- File ---------- */
+.sp-fiche {
+  display: grid;
+  gap: var(--mt-space-5);
+  min-width: 0;
 }
 
-/* Medication groups */
+.sp-entete {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--mt-space-4);
+  border-block-start: 5px solid var(--mt-primary);
+}
 
-.accompagnement-groupes,
-.accompagnement-doses,
-.accompagnement-elements {
+.sp-entete-texte { display: grid; flex: 1 1 16rem; gap: var(--mt-space-1); min-width: 0; }
+
+.mt-app .sp-fiche-nom {
   margin: 0;
+  color: var(--mt-ink);
+  font-family: var(--mt-font-display);
+  font-size: var(--mt-text-2xl);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.mt-app .sp-entete-texte > p { margin: 0; color: var(--mt-muted); }
+
+.mt-app .sp-droits {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--mt-space-2);
+  margin: var(--mt-space-2) 0 0;
   padding: 0;
   list-style: none;
 }
 
-.accompagnement-groupes > li {
-  padding: 0.9rem 0;
-}
-
-.accompagnement-groupes > li + li,
-.accompagnement-elements > li + li {
-  border-block-start: 1px solid #DCE8D9;
-}
-
-.accompagnement-medicament {
-  display: flex;
-  flex-wrap: wrap;
+.sp-droits li {
+  display: inline-flex;
   align-items: center;
-  gap: 0.4rem 0.7rem;
-  margin-bottom: 0.7rem;
-}
-
-.accompagnement-medicament strong {
-  color: #344B3C;
-  font-size: 0.98rem;
-}
-
-.accompagnement-medicament span {
-  padding: 0.2rem 0.55rem;
-  border-radius: 20px;
-  background: #F7F8F1;
-  color: #52745B;
-  font-size: 0.8rem;
+  gap: .35rem;
+  padding: .25rem .7rem;
+  border-radius: var(--mt-radius-pill);
+  background: var(--mt-sage-soft);
+  color: var(--mt-ink);
+  font-size: var(--mt-text-sm);
   font-weight: 600;
 }
 
-.accompagnement-doses {
-  display: grid;
-  gap: 0.45rem;
-  padding-inline-start: 0.75rem;
-}
+.sp-droits .meditrack-icone { color: var(--mt-success); }
 
-.accompagnement-doses li {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: center;
-  gap: 0.6rem;
-  min-height: 42px;
-  padding: 0.45rem 0.75rem;
-  border-inline-start: 3px solid #A9C5AE;
-  border-radius: 0 10px 10px 0;
-  background: #F7F8F1;
-  color: #344B3C;
-}
-
-/* History and alerts */
-
-.accompagnement-elements li {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.65rem 1rem;
-  padding-block: 0.8rem;
-  color: #344B3C;
-}
-
-.accompagnement-elements li strong {
-  font-weight: 700;
-}
-
-.accompagnement-detail {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.3rem 0.6rem;
-  margin-top: 0.25rem;
-  color: #789982;
-  font-size: 0.85rem;
-}
-
-/* Dose status */
-
-.tableau-statut {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 27px;
-  padding: 0.25rem 0.65rem;
-  border: 1px solid #DCE8D9;
-  border-radius: 20px;
-  background: #FFFFFF;
-  color: #52745B;
-  font-size: 0.78rem;
-  font-weight: 700;
-  white-space: nowrap;
-}
-
-.tableau-statut[data-statut='taken'] {
-  border-color: #A9C5AE;
-  background: #DCE8D9;
-  color: #344B3C;
-}
-
-.tableau-statut[data-statut='missed'] {
-  border-color: #DCE8D9;
-  background: #F7F8F1;
-  color: #344B3C;
-}
-
-/* Alert severity */
-
-.accompagnement-gravite {
-  font-weight: 700;
-}
-
-.accompagnement-gravite[data-gravite='info'] {
-  color: #52745B;
-}
-
-.accompagnement-gravite[data-gravite='warning'] {
-  color: #52745B;
-}
-
-.accompagnement-gravite[data-gravite='critical'] {
-  color: #344B3C;
-}
-
-/* Responsive */
-@media (max-width: 760px) {
-
-  .accompagnement-grille {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .accompagnement-grille .tableau-carte,
-  .accompagnement-fiche > h2 {
-    padding: 1rem;
-  }
-
-  .accompagnement-fiche {
-    gap: 0.85rem;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .accompagnement-patients button {
-    transition: none;
-  }
-}
-
-/* ========================================
-   DISTINCT SECTION HEADINGS
-======================================== */
-
-.accompagnement-fiche .tableau-carte h3,
-.accompagnement-grille > .tableau-carte h2 {
-  position: relative;
-  display: flex;
-  align-items: center;
-  gap: 0.7rem;
-  margin: -1.25rem -1.25rem 1.15rem;
-  padding: 1rem 1.25rem;
-  border-bottom: 1px solid #DCE8D9;
-  border-radius: 18px 18px 0 0;
-  background: #DCE8D9;
-  color: #344B3C;
-  font-size: 1.05rem;
-  font-weight: 750;
-  letter-spacing: -0.02em;
-}
-
-.accompagnement-fiche .tableau-carte h3::before,
-.accompagnement-grille > .tableau-carte h2::before {
-  content: '';
-  width: 4px;
-  height: 1.35rem;
-  flex: 0 0 4px;
-  border-radius: 5px;
-  background: #52745B;
-}
-
-.accompagnement-fiche .tableau-carte {
-  overflow: hidden;
-}
-
-.accompagnement-grille > .tableau-carte h2 {
-  font-size: 1.05rem;
-}
-
-/* ========================================
-   ORIGINAL SEMANTIC DOSE COLORS
-======================================== */
-
-.tableau-statut {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 28px;
-  padding: 0.3rem 0.75rem;
-  border: 1px solid transparent;
-  border-radius: 30px;
-  font-size: 0.78rem;
-  font-weight: 700;
-  white-space: nowrap;
-}
-
-/* Confirmée — green */
-.tableau-statut[data-statut='taken'] {
-  border-color: #A9C5AE;
-  background: #DCE8D9;
-  color: #344B3C;
-}
-
-/* Oubliée — red */
-.tableau-statut[data-statut='missed'] {
-  border-color: #E4B5B5;
-  background: #FBEAEA;
-  color: #A32626;
-}
-
-/* Confirmée en retard — orange */
-.tableau-statut[data-statut='late'] {
-  border-color: #E8C28D;
-  background: #FFF0D9;
-  color: #854800;
-}
-
-/* Non prise — neutral */
-.tableau-statut[data-statut='skipped'] {
-  border-color: #DCE8D9;
-  background: #F7F8F1;
-  color: #52745B;
-}
-
-/* À confirmer — neutral */
-.tableau-statut[data-statut='pending'] {
-  border-color: #DCE8D9;
-  background: #FFFFFF;
-  color: #52745B;
-}
-
-/* Mobile spacing */
-@media (max-width: 760px) {
-  .accompagnement-fiche .tableau-carte h3,
-  .accompagnement-grille > .tableau-carte h2 {
-    margin: -1rem -1rem 1rem;
-    padding: 0.9rem 1rem;
-  }
-}
-
-/* Supervisor actions on an alert ("Marquer comme examinée" / "résolue") */
-.accompagnement-actions-alerte,
-.accompagnement-actions-prise {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 8px;
-  width: 100%;
-}
-
-.accompagnement-actions-alerte button,
-.accompagnement-actions-prise button {
-  min-height: 44px;
-  padding: 8px 14px;
-  font: inherit;
-  font-weight: 600;
-  border: 1.5px solid currentColor;
-  border-radius: 10px;
+.sp-droits li.sp-droits-titre {
+  padding-inline: 0;
   background: transparent;
+  color: var(--mt-muted);
+  font-weight: 600;
+}
+
+.sp-entete-actions { display: flex; flex-wrap: wrap; gap: var(--mt-space-2); }
+
+/* ---------- Summary tiles ---------- */
+.mt-app .sp-tuiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.5rem), 1fr));
+  gap: var(--mt-space-3);
+  margin: 0;
+}
+
+.sp-tuile-squelette { height: 8.5rem; }
+
+.mt-app .sp-tuile {
+  display: grid;
+  align-content: start;
+  gap: var(--mt-space-2);
+  min-width: 0;
+  padding: var(--mt-space-4);
+}
+
+.sp-tuile[data-ton="danger"] { border-block-start: 5px solid var(--mt-danger); }
+.sp-tuile[data-ton="attention"] { border-block-start: 5px solid var(--mt-warning); }
+
+.mt-app .sp-tuile dt {
+  display: flex;
+  align-items: center;
+  gap: var(--mt-space-2);
+  color: var(--mt-muted);
+  font-size: var(--mt-text-sm);
+  font-weight: 650;
+}
+
+.mt-app .sp-tuile dd { display: grid; margin: 0; color: var(--mt-ink); }
+.sp-tuile dd strong { font-size: var(--mt-text-2xl); line-height: 1.1; font-variant-numeric: tabular-nums; }
+.sp-tuile dd span { color: var(--mt-muted); font-size: var(--mt-text-sm); }
+
+.sp-tuile .mt-progression[data-ton="attention"] > span { background: var(--mt-warning); }
+
+.mt-app .sp-tuile-note { margin: 0; color: var(--mt-muted); font-size: var(--mt-text-sm); }
+.mt-app .sp-tuile-note[data-ton="attention"] { color: var(--mt-warning-ink, var(--mt-ink)); font-weight: 650; }
+
+.sp-tuile-lien { justify-self: start; }
+
+.mt-app .sp-stock { display: grid; gap: var(--mt-space-2); margin: 0; padding: 0; list-style: none; font-size: var(--mt-text-sm); }
+.sp-stock li { display: grid; gap: var(--mt-space-1); }
+.sp-stock-ligne { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 var(--mt-space-2); color: var(--mt-ink); }
+.sp-stock-ligne span { color: var(--mt-danger); font-weight: 650; white-space: nowrap; }
+.sp-stock-bouton { justify-self: start; }
+
+/* Tutor: "Ajouter du stock" form (in the Stock tile and on low-stock alerts) */
+.sp-stock-formulaire {
+  display: grid;
+  gap: var(--mt-space-2);
+  padding: var(--mt-space-3);
+  border-radius: var(--mt-radius-sm);
+  background: var(--mt-bg);
+  font-size: var(--mt-text-base);
+}
+.sp-stock-formulaire label { color: var(--mt-ink); font-weight: 600; }
+.sp-stock-formulaire input {
+  width: 100%;
+  max-width: 10rem;
+  min-height: var(--mt-touch);
+  padding: .5rem .75rem;
+  border: 1.5px solid var(--mt-line-strong);
+  border-radius: var(--mt-radius-sm);
+  background: var(--mt-surface);
+  color: var(--mt-ink);
+  font: inherit;
+}
+.sp-stock-formulaire input:focus-visible { border-color: var(--mt-primary); outline: 3px solid var(--mt-focus, rgba(116, 64, 76, .3)); }
+.sp-stock-formulaire input[aria-invalid="true"] { border-color: var(--mt-danger); }
+.mt-app .sp-stock-erreur { margin: 0; color: var(--mt-danger); font-size: var(--mt-text-sm); }
+.sp-stock-boutons { display: flex; flex-wrap: wrap; gap: var(--mt-space-2); }
+/* Inside the narrow Stock tile: the form takes the tile's width */
+.sp-tuile .sp-stock-formulaire { min-width: 0; padding: var(--mt-space-2); }
+.sp-tuile .sp-stock-formulaire input { max-width: 100%; }
+.sp-tuile .sp-stock-boutons .mt-btn { flex: 1 1 auto; }
+.mt-app .sp-alerte-note { color: var(--mt-success); font-weight: 600; }
+
+/* ---------- Tabs ---------- */
+.sp-onglets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--mt-space-1);
+  padding: var(--mt-space-1);
+  border-radius: var(--mt-radius-pill);
+  background: var(--mt-sage-soft);
+  justify-self: start;
+  max-width: 100%;
+}
+
+.sp-onglet {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--mt-space-2);
+  min-height: var(--mt-touch);
+  padding: 0 var(--mt-space-5);
+  border: 0;
+  border-radius: var(--mt-radius-pill);
+  background: transparent;
+  color: var(--mt-ink);
+  font: inherit;
+  font-weight: 650;
   cursor: pointer;
 }
 
-.accompagnement-actions-alerte button:disabled,
-.accompagnement-actions-prise button:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
+.sp-onglet[aria-selected="true"] {
+  background: var(--mt-surface);
+  color: var(--mt-primary);
+  box-shadow: 0 1px 4px rgba(69, 43, 48, .12);
 }
 
-/* Feature B (B7): tutor manages treatments / medications when authorized */
-.accompagnement-gestion {
+.sp-onglet-nombre {
+  min-width: 1.5rem;
+  padding: 0 .4rem;
+  border-radius: var(--mt-radius-pill);
+  background: var(--mt-line);
+  font-size: var(--mt-text-sm);
+  text-align: center;
+}
+
+.sp-onglet-nombre[data-important] { background: var(--mt-danger); color: #fff; }
+
+.sp-panneau { min-width: 0; }
+
+/* ---------- Sections inside a tab ---------- */
+.sp-section {
+  display: grid;
+  gap: var(--mt-space-3);
+  padding: var(--mt-space-5);
+  border: 1px solid var(--mt-line);
+  border-radius: var(--mt-radius-lg, 18px);
+  background: var(--mt-surface);
+}
+
+.mt-app .sp-section h3 { margin: 0; color: var(--mt-ink); font-size: var(--mt-text-xl); font-weight: 650; }
+.mt-app .sp-note { margin: 0; color: var(--mt-muted); font-size: var(--mt-text-sm); }
+
+.sp-jour { display: grid; gap: var(--mt-space-1); }
+.sp-jour + .sp-jour { margin-block-start: var(--mt-space-3); }
+.mt-app .sp-jour h4 { margin: 0; color: var(--mt-ink); font-size: var(--mt-text-base); font-weight: 650; }
+.sp-jour h4::first-letter { text-transform: uppercase; }
+
+/* Dose lines */
+.mt-app .sp-chrono { display: grid; margin: 0; padding: 0; list-style: none; }
+
+.sp-prise {
+  display: grid;
+  grid-template-columns: 3.6rem minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--mt-space-1) var(--mt-space-3);
+  min-height: 64px;
+  padding: var(--mt-space-2) var(--mt-space-3);
+  border-top: 1px solid var(--mt-line);
+  border-inline-start: 4px solid var(--mt-line-strong);
+}
+
+.sp-prise[data-etat="taken"] { border-inline-start-color: var(--mt-success); }
+.sp-prise:is([data-etat="due"], [data-etat="late"]) { border-inline-start-color: var(--mt-warning); background: var(--mt-warning-soft, transparent); }
+.sp-prise:is([data-etat="missed"], [data-etat="skipped"]) { border-inline-start-color: var(--mt-danger); }
+
+.sp-prise time { color: var(--mt-ink); font-weight: 700; font-variant-numeric: tabular-nums; }
+.sp-prise-texte { display: grid; min-width: 0; }
+.sp-prise-texte strong { color: var(--mt-ink); }
+.sp-prise-texte strong span { color: var(--mt-muted); font-weight: 400; }
+.sp-prise-texte small { color: var(--mt-muted); font-size: var(--mt-text-sm); }
+
+.sp-prise-actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.5rem;
-  margin-block: 0.5rem 1rem;
+  grid-column: 2 / -1;
+  gap: var(--mt-space-2);
+  padding-block: var(--mt-space-1);
 }
 
-.gestion-patient-avis {
-  margin: 0 0 0.75rem;
-  padding: 0.6rem 0.8rem;
-  border-radius: 8px;
-  background: var(--tableau-bleu-clair, #eaf1ff);
+/* Alerts */
+.mt-app .sp-alertes { display: grid; gap: var(--mt-space-3); margin: 0; padding: 0; list-style: none; }
+
+.sp-alerte {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: start;
+  gap: var(--mt-space-2) var(--mt-space-3);
+  padding: var(--mt-space-4);
+  border: 1px solid var(--mt-line);
+  border-inline-start: 5px solid var(--mt-info, var(--mt-line-strong));
+  border-radius: var(--mt-radius-md);
+  background: var(--mt-surface);
+}
+
+.sp-alerte[data-gravite="critical"] { border-inline-start-color: var(--mt-danger); }
+.sp-alerte[data-gravite="warning"] { border-inline-start-color: var(--mt-warning); }
+.sp-alerte[data-statut-alerte="resolved"] { opacity: .7; }
+
+.sp-alerte[data-cible] {
+  border-color: var(--mt-primary);
+  box-shadow: 0 0 0 3px var(--mt-focus, rgba(116, 64, 76, .3));
+}
+
+.sp-alerte:focus { outline: none; }
+
+.sp-alerte-icone {
+  display: grid;
+  place-items: center;
+  width: 2.4rem;
+  height: 2.4rem;
+  border-radius: 50%;
+  background: var(--mt-bg);
+  color: var(--mt-ink);
+}
+
+.sp-alerte[data-gravite="critical"] .sp-alerte-icone { background: var(--mt-danger-soft); color: var(--mt-danger); }
+.sp-alerte[data-gravite="warning"] .sp-alerte-icone { background: var(--mt-warning-soft, var(--mt-bg)); }
+
+.sp-alerte-texte { display: grid; gap: .15rem; min-width: 0; }
+.sp-alerte-texte strong { color: var(--mt-ink); font-size: var(--mt-text-lg); }
+.sp-alerte-texte span { color: var(--mt-ink); }
+.mt-app .sp-alerte-texte p { margin: 0; color: var(--mt-muted); }
+.sp-alerte-texte small { color: var(--mt-muted); font-size: var(--mt-text-sm); }
+
+.sp-cible {
+  justify-self: start;
+  padding: .1rem .6rem;
+  border-radius: var(--mt-radius-pill);
+  background: var(--mt-primary);
+  color: var(--mt-on-primary);
+  font-size: var(--mt-text-xs, .8rem);
+  font-weight: 700;
+}
+
+.sp-alerte-etiquettes { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--mt-space-1); }
+
+.sp-alerte-actions {
+  display: flex;
+  flex-wrap: wrap;
+  grid-column: 2 / -1;
+  gap: var(--mt-space-2);
+}
+
+/* ---------- Smaller screens ---------- */
+@media (max-width: 1000px) {
+  .sp { grid-template-columns: 1fr; gap: var(--mt-space-4); }
+
+  /* The list becomes a horizontal strip of patients */
+  .sp-liste { position: static; }
+  .mt-app .sp-patients {
+    display: flex;
+    gap: var(--mt-space-2);
+    overflow-x: auto;
+    padding-block-end: var(--mt-space-2);
+    scroll-snap-type: x proximity;
+  }
+  .sp-patients > li { flex: 0 0 min(16rem, 78vw); scroll-snap-align: start; }
+}
+
+@media (max-width: 560px) {
+  .sp-section { padding: var(--mt-space-4); }
+  .sp-prise { grid-template-columns: 3.2rem minmax(0, 1fr); }
+  .sp-prise > .mt-badge { grid-column: 2; justify-self: start; }
+  .sp-alerte { grid-template-columns: auto minmax(0, 1fr); }
+  .sp-alerte-etiquettes { grid-column: 2; justify-content: flex-start; }
+  .sp-onglets { flex-wrap: nowrap; justify-self: stretch; overflow-x: auto; }
+  .sp-onglet { flex: 1 0 auto; justify-content: center; gap: .35rem; padding: 0 var(--mt-space-3); }
+  .sp-prise-actions .mt-btn { flex: 1 1 auto; }
 }

@@ -5,14 +5,14 @@
 ========================================= */
 
 .public-accueil {
-  --acc-fond: #F7F8F1;
+  --acc-fond: var(--mt-bg);
   --acc-blanc: #FFFFFF;
-  --acc-menthe-clair: #DCE8D9;
-  --acc-menthe: #A9C5AE;
-  --acc-secondaire: #789982;
-  --acc-vert: #52745B;
-  --acc-foret: #344B3C;
-  --acc-ombre: rgba(52, 75, 60, 0.10);
+  --acc-menthe-clair: var(--mt-line);
+  --acc-menthe: var(--mt-sage);
+  --acc-secondaire: var(--mt-muted);
+  --acc-vert: var(--mt-primary);
+  --acc-foret: var(--mt-ink);
+  --acc-ombre: rgba(69, 43, 48, 0.10);
 
   width: 100%;
   overflow: hidden;
@@ -85,7 +85,7 @@
 
 @keyframes public-pulsation {
   50% {
-    box-shadow: 0 0 0 9px rgba(169, 197, 174, 0.12);
+    box-shadow: 0 0 0 9px rgba(198, 200, 155, 0.12);
   }
 }
 
@@ -114,13 +114,13 @@
 .public-bouton-principal {
   background: var(--acc-foret);
   color: var(--acc-blanc);
-  box-shadow: 0 8px 18px rgba(52, 75, 60, 0.14);
+  box-shadow: 0 8px 18px rgba(69, 43, 48, 0.14);
 }
 
 .public-bouton-principal:hover {
   background: var(--acc-vert);
   color: var(--acc-blanc);
-  box-shadow: 0 12px 25px rgba(52, 75, 60, 0.19);
+  box-shadow: 0 12px 25px rgba(69, 43, 48, 0.19);
 }
 
 .public-bouton-secondaire {
@@ -234,7 +234,7 @@
   z-index: -1;
   width: 320px;
   aspect-ratio: 1;
-  border: 1px dashed rgba(82, 116, 91, 0.25);
+  border: 1px dashed rgba(116, 64, 76, 0.25);
   border-radius: 50%;
   content: "";
 }
@@ -242,7 +242,7 @@
 .public-carte-flottante {
   position: absolute;
   background: var(--acc-blanc);
-  border: 1px solid rgba(169, 197, 174, 0.5);
+  border: 1px solid rgba(198, 200, 155, 0.5);
   border-radius: 22px;
   box-shadow: 0 18px 48px var(--acc-ombre);
 }
@@ -422,7 +422,7 @@
   align-items: center;
   gap: 10px;
   padding: 12px 14px;
-  border: 1px solid rgba(169, 197, 174, 0.5);
+  border: 1px solid rgba(198, 200, 155, 0.5);
   border-radius: 15px;
   background: var(--acc-blanc);
   box-shadow: 0 12px 30px var(--acc-ombre);
@@ -563,7 +563,7 @@
   min-height: 265px;
   overflow: hidden;
   padding: 27px;
-  border: 1px solid rgba(169, 197, 174, 0.5);
+  border: 1px solid rgba(198, 200, 155, 0.5);
   border-radius: 23px;
   background: var(--acc-fond);
   scroll-snap-align: start;
@@ -630,7 +630,7 @@
   position: absolute;
   right: 17px;
   bottom: -27px;
-  color: rgba(120, 153, 130, 0.12);
+  color: rgba(116, 64, 76, 0.12);
   font-size: 6rem;
   transition: transform 0.3s ease;
 }
@@ -673,12 +673,12 @@
   height: 270px;
   display: grid;
   place-items: center;
-  border: 1px solid rgba(82, 116, 91, 0.17);
+  border: 1px solid rgba(116, 64, 76, 0.17);
   border-radius: 50%;
   background: var(--acc-menthe-clair);
   box-shadow:
-    0 0 0 22px rgba(220, 232, 217, 0.4),
-    0 0 0 45px rgba(220, 232, 217, 0.2);
+    0 0 0 22px rgba(231, 220, 198, 0.4),
+    0 0 0 45px rgba(231, 220, 198, 0.2);
 }
 
 .public-coeur-decoratif {
@@ -803,7 +803,7 @@
   position: relative;
   min-height: 225px;
   padding: 27px;
-  border: 1px solid rgba(120, 153, 130, 0.25);
+  border: 1px solid rgba(116, 64, 76, 0.25);
   border-radius: 22px;
   background: var(--acc-blanc);
   transition: transform 0.25s ease, box-shadow 0.25s ease;
@@ -858,7 +858,7 @@
 .public-role {
   min-height: 210px;
   padding: 25px;
-  border: 1px solid rgba(169, 197, 174, 0.5);
+  border: 1px solid rgba(198, 200, 155, 0.5);
   border-radius: 22px;
   background: var(--acc-blanc);
   transition: transform 0.25s ease;
@@ -877,7 +877,7 @@
 }
 
 .public-role-superviseur {
-  background: #DCE8D9;
+  background: var(--mt-line);
 }
 
 .public-role-icone {
@@ -943,7 +943,7 @@
 
 .public-faq-item {
   overflow: hidden;
-  border: 1px solid rgba(169, 197, 174, 0.55);
+  border: 1px solid rgba(198, 200, 155, 0.55);
   border-radius: 16px;
   background: var(--acc-blanc);
   transition: background 0.2s ease, box-shadow 0.2s ease;
@@ -951,7 +951,7 @@
 
 .public-faq-item.ouvert {
   background: var(--acc-menthe-clair);
-  box-shadow: 0 7px 20px rgba(52, 75, 60, 0.06);
+  box-shadow: 0 7px 20px rgba(69, 43, 48, 0.06);
 }
 
 .public-faq-question {
@@ -1049,7 +1049,7 @@
 
 .public-cta-decoration {
   position: absolute;
-  color: rgba(82, 116, 91, 0.18);
+  color: rgba(116, 64, 76, 0.18);
   font-size: 5rem;
 }
 

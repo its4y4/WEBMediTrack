@@ -57,13 +57,16 @@ class DoseAnswerService
                 abort_unless($ancienStatut === DoseRecord::STATUS_PENDING, 409, 'Cette prise est déjà enregistrée.');
             }
 
-            if ($status === DoseRecord::STATUS_SKIPPED) {
-                abort_if(
-                    $prise->scheduled_at->greaterThan($maintenant),
-                    409,
-                    'Tu peux signaler une prise non effectuée à partir de l’heure prévue.'
-                );
-            }
+            // A dose can only be answered once its scheduled time has arrived:
+            // "taken" AND "skipped" are both refused before that (app and push buttons alike).
+            abort_if(
+                $prise->scheduled_at->greaterThan($maintenant),
+                409,
+                sprintf(
+                    'Cette prise est prévue à %s. Vous pourrez y répondre à partir de cette heure.',
+                    $prise->scheduled_at->format('H:i')
+                )
+            );
 
             $prise->status = $status;
             $prise->confirmed_at = $maintenant;

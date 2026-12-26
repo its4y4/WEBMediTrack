@@ -2,7 +2,7 @@
 
 namespace App\Models;
 
-// use Illuminate\Contracts\Auth\MustVerifyEmail;
+use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
@@ -20,7 +20,8 @@ use NotificationChannels\WebPush\HasPushSubscriptions;
 
 // Fields never sent in API responses
 #[Hidden(['password', 'remember_token'])]
-class User extends Authenticatable
+// MustVerifyEmail: an account must confirm its email address before it can log in (AuthController::login)
+class User extends Authenticatable implements MustVerifyEmail
 {
     /** @use HasFactory<UserFactory> */
     use HasApiTokens, HasFactory, Notifiable, HasPushSubscriptions;

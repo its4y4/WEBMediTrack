@@ -2,6 +2,7 @@
 import { useState } from 'react'
 import { useLangue } from './langue.js'
 import { urlApi } from './configApi.js'
+import RenvoiConfirmation from './RenvoiConfirmation.jsx'
 
 const messagesValidation = {
   name: 'Saisissez votre nom complet.',
@@ -13,11 +14,12 @@ const messagesValidation = {
 export default function Inscription({
   retournerAccueil,
   ouvrirConnexion,
-  inscriptionReussie,
 }) {
   const { langue, t } = useLangue()
   const [enCours, setEnCours] = useState(false)
   const [messages, setMessages] = useState([])
+  // Account created: { email, envoye } → "check your mailbox" screen (no automatic login any more)
+  const [compteCree, setCompteCree] = useState(null)
   const [role, setRole] = useState('patient')
 
   async function inscrire(evenement) {
@@ -80,17 +82,12 @@ export default function Inscription({
         return
       }
 
-      if (!resultat?.token || !resultat?.user?.name) {
-        setMessages([
-          'La connexion automatique a échoué. Essayez de vous connecter avec le compte créé.',
-        ])
-        return
-      }
-
-      inscriptionReussie({
-        token: resultat.token,
-        utilisateur: resultat.user,
+      // The account must confirm its email before it can log in
+      setCompteCree({
+        email: resultat?.email ?? champs.get('email').trim(),
+        envoye: resultat?.email_sent !== false,
       })
+      window.scrollTo(0, 0)
     } catch {
       setMessages([
         'Impossible de joindre Laravel. Vérifiez que le serveur est démarré.',
@@ -98,6 +95,45 @@ export default function Inscription({
     } finally {
       setEnCours(false)
     }
+  }
+
+  if (compteCree) {
+    return (
+      <main className="accueil inscription-page">
+        <section className="inscription-carte verification-carte" aria-labelledby="verification-titre">
+          <div className="verification-icone" aria-hidden="true">✉</div>
+          <h1 id="verification-titre">{t(compteCree.envoye ? 'Vérifiez votre boîte mail' : 'Votre compte est créé')}</h1>
+
+          {compteCree.envoye ? (
+            <>
+              <p>
+                {t('Nous avons envoyé un lien de confirmation à')}{' '}
+                <strong><bdi dir="ltr">{compteCree.email}</bdi></strong>.
+              </p>
+              <p>{t('Cliquez sur ce lien pour activer votre compte, puis connectez-vous. Le lien est valable 24 heures.')}</p>
+              <p className="verification-astuce">
+                {t('Rien reçu après quelques minutes ? Regardez dans le dossier « Spam » ou « Promotions », ou demandez un nouveau lien.')}
+              </p>
+            </>
+          ) : (
+            <p className="mt-alerte" data-ton="attention" role="alert">
+              {t('L’e-mail de confirmation n’a pas pu être envoyé. Demandez un nouveau lien ci-dessous.')}
+            </p>
+          )}
+
+          <RenvoiConfirmation email={compteCree.email} />
+
+          <div className="verification-actions">
+            <button type="button" className="mt-btn mt-btn--primaire" onClick={ouvrirConnexion}>
+              {t('Aller à la connexion')}
+            </button>
+            <button type="button" className="mt-btn mt-btn--discret" onClick={retournerAccueil}>
+              {t('Retour à l’accueil')}
+            </button>
+          </div>
+        </section>
+      </main>
+    )
   }
 
   return (

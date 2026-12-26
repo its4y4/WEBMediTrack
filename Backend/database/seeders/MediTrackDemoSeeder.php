@@ -55,14 +55,20 @@ class MediTrackDemoSeeder extends Seeder
             'role' => User::ROLE_SUPERVISOR,
         ]);
 
+        // Demo accounts are already confirmed (otherwise they could not log in: AuthController::login)
+        foreach ([$fatima, $youssef, $ahmed, $salma] as $compte) {
+            $compte->markEmailAsVerified();
+        }
+
         // ---------------------------------------------------------- 2. Links
-        // Fatima invited Ahmed and he accepted: he can confirm her doses and enter her treatments
-        // (can_manage_stock stays false: this permission is not offered in the app yet)
+        // Fatima invited Ahmed and he accepted: he can confirm her doses, enter her treatments
+        // and add stock when she buys a new box (he cannot lower or correct it)
         $link = CareRelationship::create([
             'patient_id' => $fatima->id,
             'tutor_id' => $ahmed->id,
             'can_confirm_doses' => true,
             'can_manage_treatments' => true,
+            'can_manage_stock' => true,
         ]);
         $link->status = CareRelationship::STATUS_ACTIVE;
         $link->authorized_at = now()->subDays(10);

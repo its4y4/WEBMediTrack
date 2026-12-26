@@ -58,7 +58,9 @@ class CareLinkController extends Controller
             ->get()
             ->map(fn (CareRelationship $link) => [
                 ...$this->present($link),
-                'patient' => ['name' => $link->patient->name], // no email: the tutor does not need it
+                // id: lets the tutor's patient card find its own link (already known via /accompagnement/patients)
+                // no email: the tutor does not need it
+                'patient' => ['id' => $link->patient->id, 'name' => $link->patient->name],
             ]);
 
         return response()->json(['data' => ['links' => $links]]);
@@ -139,7 +141,7 @@ class CareLinkController extends Controller
     }
 
     /**
-     * "array:..." refuses any other key (for example can_manage_stock) with a 422.
+     * "array:..." refuses any key outside the 4 visible permissions with a 422.
      */
     private function permissionRules(bool $required): array
     {
@@ -154,7 +156,7 @@ class CareLinkController extends Controller
     }
 
     /**
-     * What the app receives about a link: never can_manage_stock, never ids of other users.
+     * What the app receives about a link: the 4 visible permissions, never ids of other users.
      */
     private function present(CareRelationship $link): array
     {

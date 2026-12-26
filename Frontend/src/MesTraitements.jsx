@@ -5,6 +5,8 @@ import ModifierTraitement from './ModifierTraitement.jsx'
 import ModifierFinTraitement from './ModifierFinTraitement.jsx'
 import AnnulerPlanification from './AnnulerPlanification.jsx'
 import { urlApi } from './configApi.js'
+import { IconeMediTrack } from './IdentiteMediTrack.jsx'
+import './Traitements.css'
 
 const traitementsIndisponibles = 'Les traitements sont indisponibles avec cette version de l’API.'
 
@@ -130,108 +132,181 @@ export default function MesTraitements({
   }
 
   const messageListe = message || (traitements.length === 0 ? 'Aucun traitement enregistré.' : '')
+  const chargement = message === 'Chargement des traitements…'
+  const groupes = [
+    { statut: 'Actif', titre: 'En cours' },
+    { statut: 'À venir', titre: 'À venir' },
+    { statut: 'Terminé', titre: 'Terminés' },
+  ].map((groupe) => ({
+    ...groupe,
+    liste: traitements.filter((traitement) => afficherStatutTraitement(traitement) === groupe.statut),
+  }))
 
   return (
-    <main className="accueil">
-      <h1>{t(titre)}</h1>
+    <main className="accueil traitements mt-zone">
+      <header className="traitements-entete">
+        <div>
+          <h1>{t(titre)}</h1>
+          <p>{t('Vos médicaments planifiés : horaires, durée et quantité à chaque prise.')}</p>
+        </div>
+        <div className="traitements-actions">
+          <button type="button" className="mt-btn mt-btn--secondaire" onClick={retournerTableauDeBord}>
+            {t(libelleRetour)}
+          </button>
+          <button
+            type="button"
+            className="mt-btn mt-btn--primaire"
+            disabled={message === traitementsIndisponibles || chargement}
+            onClick={() => setFormulaireOuvert(true)}
+          >
+            <IconeMediTrack nom="ajouter" />
+            {t('Ajouter un traitement')}
+          </button>
+        </div>
+      </header>
 
-      <button
-        type="button"
-        disabled={message === traitementsIndisponibles || message === 'Chargement des traitements…'}
-        onClick={() => setFormulaireOuvert(true)}
-      >
-        {t('Ajouter un traitement')}
-      </button>
+      {chargement && (
+        <div className="traitements-grille" aria-hidden="true">
+          <div className="mt-squelette traitements-squelette" />
+          <div className="mt-squelette traitements-squelette" />
+        </div>
+      )}
 
-      <button type="button" onClick={retournerTableauDeBord}>
-        {t(libelleRetour)}
-      </button>
+      {messageListe && !chargement && (
+        <div className="mt-vide" role="status">
+          <IconeMediTrack nom="traitements" />
+          <p>{t(messageListe)}</p>
+        </div>
+      )}
 
-      {messageListe && <p role="status">{t(messageListe)}</p>}
+      {groupes.filter((groupe) => groupe.liste.length > 0).map((groupe) => {
+        const contenu = (
+          <ul className="traitements-grille">
+            {groupe.liste.map((traitement) => (
+              <li key={traitement.id} className="mt-carte traitement" data-statut={groupe.statut}>
+                <div className="traitement-titre">
+                  <h3>
+                    <bdi>{traitement.medication_name}</bdi>
+                    {traitement.dosage && <span> <bdi>{traitement.dosage}</bdi></span>}
+                  </h3>
+                  <span className="mt-badge" data-ton={groupe.statut === 'Actif' ? 'succes' : groupe.statut === 'À venir' ? 'info' : 'neutre'}>
+                    {t(groupe.statut)}
+                  </span>
+                </div>
 
-      {traitements.length > 0 && (
-        <ul>
-          {traitements.map((traitement) => (
-            <li key={traitement.id}>
-              <strong>{traitement.medication_name}</strong>
-              {traitement.dosage && ` (${traitement.dosage})`}
+                {Array.isArray(traitement.intake_times) && traitement.intake_times.length > 0 ? (
+                  <ul className="traitement-heures" aria-label={t('Horaires de prise')}>
+                    {traitement.intake_times.map((heure) => (
+                      <li key={heure}>
+                        <IconeMediTrack nom="horloge" />
+                        <bdi dir="ltr">{heure.slice(0, 5)}</bdi>
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p className="traitement-note">{t('Aucun horaire enregistré.')}</p>
+                )}
 
-              {traitement.start_date && (
-                <p>{t('Début le')} <bdi dir="ltr">{afficherDate(traitement.start_date)}</bdi></p>
-              )}
+                <dl className="traitement-details">
+                  <div>
+                    <dt>{t('Fréquence')}</dt>
+                    <dd>
+                      {Number(traitement.interval_days) === 1
+                        ? t('Tous les jours')
+                        : `${t('Tous les')} ${Number(traitement.interval_days).toLocaleString(locale)} ${t('jours')}`}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>{t('Quantité par prise')}</dt>
+                    <dd>
+                      {Number(traitement.quantity_per_dose).toLocaleString(locale)}{' '}
+                      {t(traitement.stock_unit)}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>{t('Période')}</dt>
+                    <dd>
+                      {traitement.start_date && (
+                        <span>{t('Début le')} <bdi dir="ltr">{afficherDate(traitement.start_date)}</bdi></span>
+                      )}
+                      <span>
+                        {traitement.end_date ? (
+                          <>{t('Fin le')} <bdi dir="ltr">{afficherDate(traitement.end_date)}</bdi></>
+                        ) : (
+                          t('Sans date de fin')
+                        )}
+                      </span>
+                    </dd>
+                  </div>
+                </dl>
 
-              {traitement.end_date && (
-                <p>{t('Fin le')} <bdi dir="ltr">{afficherDate(traitement.end_date)}</bdi></p>
-              )}
+                {traitement.instructions && (
+                  <p className="traitement-note">
+                    <strong>{t('Instructions')} :</strong> <bdi>{traitement.instructions}</bdi>
+                  </p>
+                )}
 
-              <p>
-                {Number(traitement.interval_days) === 1
-                  ? t('Tous les jours')
-                  : `${t('Tous les')} ${Number(traitement.interval_days).toLocaleString(locale)} ${t('jours')}`}
-              </p>
+                {traitement.status === 'active' && (
+                  <div className="traitement-gestion">
+                    {groupe.statut === 'À venir' && (
+                      <>
+                        <button
+                          type="button"
+                          className="mt-btn mt-btn--secondaire mt-btn--petit"
+                          onClick={() => setTraitementAModifier(traitement)}
+                        >
+                          {t('Modifier le traitement')}
+                        </button>
 
-              <p>
-                {t('Quantité par prise')}{' '}
-                {Number(traitement.quantity_per_dose).toLocaleString(locale)}{' '}
-                {t(traitement.stock_unit)}
-              </p>
+                        <AnnulerPlanification
+                          token={token}
+                          traitement={traitement}
+                          planificationAnnulee={() =>
+                            setTraitements((liste) =>
+                              liste.filter((element) => element.id !== traitement.id)
+                            )
+                          }
+                        />
+                      </>
+                    )}
 
-              {Array.isArray(traitement.intake_times) &&
-              traitement.intake_times.length > 0 ? (
-                <p>
-                  {t('Horaires de prise')}{' '}
-                  <bdi dir="ltr">{traitement.intake_times.map((heure) => heure.slice(0, 5)).join(', ')}</bdi>
-                </p>
-              ) : (
-                <p>{t('Aucun horaire enregistré.')}</p>
-              )}
-
-              {traitement.instructions && (
-                <p>
-                  {t('Instructions')} : <bdi>{traitement.instructions}</bdi>
-                </p>
-              )}
-
-              <p>{t(afficherStatutTraitement(traitement))}</p>
-
-              {traitement.status === 'active' &&
-                afficherStatutTraitement(traitement) === 'À venir' && (
-                  <>
-                    <button type="button" onClick={() => setTraitementAModifier(traitement)}>
-                      {t('Modifier le traitement')}
-                    </button>
-
-                    <AnnulerPlanification
+                    <ModifierFinTraitement
                       token={token}
                       traitement={traitement}
-                      planificationAnnulee={() =>
+                      traitementModifie={(modification) =>
                         setTraitements((liste) =>
-                          liste.filter((element) => element.id !== traitement.id)
+                          liste.map((element) =>
+                            element.id === traitement.id
+                              ? { ...element, end_date: modification.end_date }
+                              : element
+                          )
                         )
                       }
                     />
-                  </>
+                  </div>
                 )}
+              </li>
+            ))}
+          </ul>
+        )
 
-              {traitement.status === 'active' && (
-                <ModifierFinTraitement
-                  token={token}
-                  traitement={traitement}
-                  traitementModifie={(modification) =>
-                    setTraitements((liste) =>
-                      liste.map((element) =>
-                        element.id === traitement.id
-                          ? { ...element, end_date: modification.end_date }
-                          : element
-                      )
-                    )
-                  }
-                />
-              )}
-            </li>
-          ))}
-        </ul>
-      )}
+        return groupe.statut === 'Terminé' ? (
+          <details key={groupe.statut} className="traitements-groupe traitements-termines">
+            <summary>
+              <h2>{t(groupe.titre)}</h2>
+              <span className="mt-badge" data-ton="neutre">{groupe.liste.length}</span>
+            </summary>
+            {contenu}
+          </details>
+        ) : (
+          <section key={groupe.statut} className="traitements-groupe">
+            <h2>
+              {t(groupe.titre)} <span className="mt-badge" data-ton="neutre">{groupe.liste.length}</span>
+            </h2>
+            {contenu}
+          </section>
+        )
+      })}
     </main>
   )
 }

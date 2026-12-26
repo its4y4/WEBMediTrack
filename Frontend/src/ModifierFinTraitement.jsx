@@ -56,15 +56,15 @@ export default function ModifierFinTraitement({ token, traitement, traitementMod
 
   if (!ouvert) {
     return (
-      <button type="button" onClick={ouvrirFormulaire}>
+      <button type="button" className="mt-btn mt-btn--secondaire mt-btn--petit" onClick={ouvrirFormulaire}>
         {t('Modifier la date de fin')}
       </button>
     )
   }
 
   return (
-    <form onSubmit={enregistrer}>
-      <p>
+    <form className="fin-traitement" onSubmit={enregistrer}>
+      <p className="mt-champ">
         <label>
           {t('Date de fin')}{' '}
           <input
@@ -75,16 +75,18 @@ export default function ModifierFinTraitement({ token, traitement, traitementMod
           />
         </label>
       </p>
-      <p>{t('Laisse le champ vide pour retirer la date de fin.')}</p>
+      <p className="fin-traitement-aide">{t('Laisse le champ vide pour retirer la date de fin.')}</p>
 
-      {message && <p role="alert">{t(message)}</p>}
+      {message && <p className="mt-alerte" data-ton="danger" role="alert">{t(message)}</p>}
 
-      <button type="submit" disabled={enCours}>
+      <div className="fin-traitement-boutons">
+      <button type="submit" className="mt-btn mt-btn--primaire mt-btn--petit" disabled={enCours}>
         {t(enCours ? 'Enregistrement…' : 'Enregistrer')}
       </button>
-      <button type="button" disabled={enCours} onClick={() => setOuvert(false)}>
+      <button type="button" className="mt-btn mt-btn--discret mt-btn--petit" disabled={enCours} onClick={() => setOuvert(false)}>
         {t('Fermer')}
       </button>
+      </div>
     </form>
   )
 }

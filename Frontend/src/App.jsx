@@ -2,11 +2,15 @@ import { useEffect, useState } from 'react'
 import Accueil from './Accueil.jsx'
 import Connexion from './Connexion.jsx'
 import Inscription from './Inscription.jsx'
+import MotDePasseOublie from './MotDePasseOublie.jsx'
+import ReinitialiserMotDePasse from './ReinitialiserMotDePasse.jsx'
+import { IconeMediTrack } from './IdentiteMediTrack.jsx'
 import EspacePatient from './EspacePatient.jsx'
 import TableauDeBord from './TableauDeBord.jsx'
 import MesMedicaments from './MesMedicaments.jsx'
 import MesTraitements from './MesTraitements.jsx'
 import HistoriquePrises from './HistoriquePrises.jsx'
+import PlanningPatient from './PlanningPatient.jsx'
 import MesAccompagnants from './MesAccompagnants.jsx'
 import ProfilPatient from './ProfilPatient.jsx'
 import EspaceAccompagnement from './EspaceAccompagnement.jsx'
@@ -15,9 +19,11 @@ import { FournisseurLangue, SelecteurLangue } from './LangueMediTrack.jsx'
 import { useLangue } from './langue.js'
 import './SuiviPatient.css'
 import './PagesPubliques.css'
+import './Authentification.css'
 import { urlApi } from './configApi.js'
 
 const pagesSuivi = {
+  planning: PlanningPatient,
   traitements: MesTraitements,
   historique: HistoriquePrises,
   accompagnants: MesAccompagnants,
@@ -59,9 +65,39 @@ export default function App() {
   )
 }
 
+// Back from the confirmation link in the email: /?verification=ok|deja|expire|invalide
+const retoursVerification = {
+  ok: { texte: 'Votre adresse e-mail est confirmée. Vous pouvez maintenant vous connecter.', ton: 'succes' },
+  deja: { texte: 'Cette adresse e-mail est déjà confirmée. Vous pouvez vous connecter.', ton: 'succes' },
+  expire: { texte: 'Ce lien de confirmation a expiré. Demandez-en un nouveau ci-dessous.', ton: 'attention', renvoi: true },
+  invalide: { texte: 'Ce lien de confirmation n’est pas valide. Demandez-en un nouveau ci-dessous.', ton: 'attention', renvoi: true },
+}
+
 function MediTrack() {
   const { t } = useLangue()
-  const [page, setPage] = useState('accueil')
+  const [retourVerification] = useState(
+    () => retoursVerification[new URLSearchParams(window.location.search).get('verification')] ?? null
+  )
+  // Link from the "forgotten password" email: ?reinitialisation=TOKEN&email=…
+  const [reinitialisation] = useState(() => {
+    const parametres = new URLSearchParams(window.location.search)
+    const jeton = parametres.get('reinitialisation')
+    return jeton ? { jeton, email: parametres.get('email') ?? '' } : null
+  })
+  const [page, setPage] = useState(() => {
+    if (reinitialisation) return 'reinitialiser'
+    return retourVerification ? 'connexion' : 'accueil'
+  })
+  // Increases on every navigation: re-clicking the current menu entry brings back the page's main view
+  const [visite, setVisite] = useState(0)
+  // Message shown above the login form: { texte, ton: 'succes'|'attention', renvoi: offer a new link }
+  const [messageConnexion, setMessageConnexion] = useState(() => retourVerification ?? { texte: '', ton: 'succes' })
+
+  // Tokens and results must not stay in the address bar (history, screenshots, shared links)
+  useEffect(() => {
+    if (!reinitialisation && !retourVerification) return
+    window.history.replaceState(window.history.state, '', window.location.pathname)
+  }, [reinitialisation, retourVerification])
   // After F5: start again from the saved token; the user is re-read from Laravel (/me)
   const [session, setSession] = useState(() => {
     const token = lireJetonSauvegarde()
@@ -126,6 +162,19 @@ function MediTrack() {
     return () => controleur.abort()
   }, [token, roleConnexion])
 
+  // Tab title on the public pages (the spaces set theirs in MiseEnPageEspace)
+  const titresPublics = {
+    connexion: 'Connexion',
+    inscription: 'Créer un compte',
+    motDePasseOublie: 'Mot de passe oublié',
+    reinitialiser: 'Nouveau mot de passe',
+  }
+  const titrePublic = titresPublics[page]
+  useEffect(() => {
+    if (session) return
+    document.title = titrePublic ? `${t(titrePublic)} · MediTrack` : `MediTrack · ${t('Suivi de vos médicaments')}`
+  }, [session, titrePublic, t])
+
   function ouvrirPage(destination) {
     if (window.location.hash) {
       const { pathname, search } = window.location
@@ -133,6 +182,7 @@ function MediTrack() {
     }
 
     setPage(destination)
+    setVisite((nombre) => nombre + 1)
     window.scrollTo(0, 0)
   }
 
@@ -148,7 +198,12 @@ function MediTrack() {
     ouvrirPage('connexion')
   }
 
-  if (session) {
+  // "Mon profil" saved: the new name / language are used everywhere right away
+  function mettreAJourUtilisateur(utilisateurModifie) {
+    setLectureProfil({ utilisateur: utilisateurModifie })
+  }
+
+  if (session && page !== 'reinitialiser') {
     const utilisateur = lectureProfil?.utilisateur ?? session.utilisateur
     const role = lireRole(utilisateur)
 
@@ -167,6 +222,7 @@ function MediTrack() {
           role={roleAccompagnement}
           message={message}
           deconnexionReussie={fermerSession}
+          mettreAJourUtilisateur={mettreAJourUtilisateur}
         />
       )
     }
@@ -175,11 +231,13 @@ function MediTrack() {
       utilisateur,
       token,
       ouvrirTableauDeBord: () => ouvrirPage('tableauDeBord'),
+      ouvrirPlanning: () => ouvrirPage('planning'),
       ouvrirTraitements: () => ouvrirPage('traitements'),
       ouvrirMedicaments: () => ouvrirPage('medicaments'),
       ouvrirHistorique: () => ouvrirPage('historique'),
       ouvrirAccompagnants: () => ouvrirPage('accompagnants'),
       ouvrirProfil: () => ouvrirPage('profil'),
+      mettreAJourUtilisateur,
       deconnexionReussie: fermerSession,
     }
 
@@ -190,6 +248,7 @@ function MediTrack() {
         <EspacePatient {...espace} pageActive={page}>
           <div className="suivi-patient">
             <PageSuivi
+              key={visite}
               token={session.token}
               idPatient={utilisateur.id}
               retournerTableauDeBord={espace.ouvrirTableauDeBord}
@@ -204,7 +263,7 @@ function MediTrack() {
     }
 
     if (page === 'medicaments') {
-      return <MesMedicaments {...espace} />
+      return <MesMedicaments key={visite} {...espace} />
     }
 
     return (
@@ -215,11 +274,41 @@ function MediTrack() {
     )
   }
 
-  const surInscription = page === 'inscription'
-  const surAccueil = page !== 'connexion' && !surInscription
+  const pagesCompte = ['connexion', 'inscription', 'motDePasseOublie', 'reinitialiser']
+  const surAccueil = !pagesCompte.includes(page)
   const ouvrirConnexion = () => ouvrirPage('connexion')
   const ouvrirInscription = () => ouvrirPage('inscription')
+  const ouvrirMotDePasseOublie = () => ouvrirPage('motDePasseOublie')
   const retournerAccueil = () => ouvrirPage('accueil')
+
+  const formulaires = {
+    inscription: (
+      <Inscription retournerAccueil={retournerAccueil} ouvrirConnexion={ouvrirConnexion} />
+    ),
+    motDePasseOublie: <MotDePasseOublie ouvrirConnexion={ouvrirConnexion} />,
+    reinitialiser: (
+      <ReinitialiserMotDePasse
+        jeton={reinitialisation?.jeton}
+        email={reinitialisation?.email}
+        ouvrirConnexion={() => {
+          setMessageConnexion({ texte: 'Votre mot de passe a été modifié. Vous pouvez maintenant vous connecter.', ton: 'succes' })
+          ouvrirConnexion()
+        }}
+        ouvrirMotDePasseOublie={ouvrirMotDePasseOublie}
+      />
+    ),
+    connexion: (
+      <Connexion
+        key={messageConnexion.texte}
+        retournerAccueil={retournerAccueil}
+        connexionReussie={ouvrirSession}
+        ouvrirMotDePasseOublie={ouvrirMotDePasseOublie}
+        messageInitial={messageConnexion.texte}
+        tonInitial={messageConnexion.ton}
+        renvoiInitial={messageConnexion.renvoi === true}
+      />
+    ),
+  }
 
   return (
     <div className="meditrack-public" id="accueil">
@@ -258,19 +347,18 @@ function MediTrack() {
           ouvrirInscription={ouvrirInscription}
         />
       ) : (
-        <div className="public-connexion">
-          {surInscription ? (
-            <Inscription
-              retournerAccueil={retournerAccueil}
-              ouvrirConnexion={ouvrirConnexion}
-              inscriptionReussie={ouvrirSession}
-            />
-          ) : (
-            <Connexion
-              retournerAccueil={retournerAccueil}
-              connexionReussie={ouvrirSession}
-            />
-          )}
+        <div className="public-connexion auth">
+          {/* Reassuring side panel (hidden on phones): what MediTrack is, in three lines */}
+          <aside className="auth-panneau" aria-hidden="true">
+            <p className="auth-panneau-titre">{t('Vos médicaments, tout simplement.')}</p>
+            <ul>
+              <li><IconeMediTrack nom="horloge" />{t('Vos prises du jour, au bon moment')}</li>
+              <li><IconeMediTrack nom="stock" />{t('Votre stock surveillé pour vous')}</li>
+              <li><IconeMediTrack nom="confidentialite" />{t('Vos données visibles uniquement par les personnes autorisées')}</li>
+            </ul>
+            <p className="auth-panneau-note">{t('MediTrack aide à suivre un traitement. Il ne remplace pas l’avis d’un professionnel de santé.')}</p>
+          </aside>
+          <div className="auth-formulaire">{formulaires[page]}</div>
         </div>
       )}
     </div>

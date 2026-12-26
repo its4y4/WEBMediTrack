@@ -1,0 +1,199 @@
+/* =====================================================================
+   HISTORY (HistoriquePrises.jsx) — classes "historique-"
+   ===================================================================== */
+
+.historique {
+  display: grid;
+  gap: var(--mt-space-5);
+}
+
+.historique-entete {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--mt-space-4);
+}
+
+.mt-app .historique-entete h1 {
+  margin: 0;
+  color: var(--mt-ink);
+  font-family: var(--mt-font-display);
+  font-size: var(--mt-text-3xl);
+  font-weight: 600;
+  line-height: 1.1;
+}
+
+.mt-app .historique-entete p {
+  margin: var(--mt-space-2) 0 0;
+  color: var(--mt-muted);
+  font-size: var(--mt-text-lg);
+}
+
+.historique-fleche .meditrack-icone svg {
+  transform: scaleX(-1);
+}
+
+[dir="rtl"] .historique-fleche .meditrack-icone[data-miroir] svg {
+  transform: none;
+}
+
+/* ---------- Filters ---------- */
+.historique-filtres {
+  display: grid;
+  gap: var(--mt-space-4);
+}
+
+.historique-filtres-ligne {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: var(--mt-space-3);
+}
+
+.historique-compteurs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--mt-space-2);
+}
+
+.historique-compteur {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--mt-space-3);
+  min-height: var(--mt-touch);
+  padding: 0 var(--mt-space-4);
+  border: 1.5px solid var(--mt-line-strong);
+  border-radius: var(--mt-radius-pill);
+  background: var(--mt-surface);
+  color: var(--mt-ink);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.historique-compteur strong {
+  min-width: 1.8rem;
+  padding: .05rem .5rem;
+  border-radius: var(--mt-radius-pill);
+  background: var(--mt-bg);
+  text-align: center;
+}
+
+.historique-compteur[data-etat="taken"] strong { background: var(--mt-success-soft); color: var(--mt-success); }
+.historique-compteur[data-etat="skipped"] strong,
+.historique-compteur[data-etat="missed"] strong { background: var(--mt-danger-soft); color: var(--mt-danger); }
+
+.historique-compteur[aria-pressed="true"] {
+  border-color: var(--mt-primary);
+  background: var(--mt-primary);
+  color: var(--mt-on-primary);
+}
+
+.historique-compteur[aria-pressed="true"] strong {
+  background: var(--mt-surface);
+  color: var(--mt-primary);
+}
+
+/* ---------- Results ---------- */
+.mt-app .historique-total {
+  margin: 0;
+  color: var(--mt-muted);
+  font-size: var(--mt-text-sm);
+}
+
+.historique-chargement {
+  display: grid;
+  gap: var(--mt-space-3);
+}
+
+.historique-chargement .mt-squelette {
+  height: 3.2rem;
+}
+
+.historique-jours {
+  display: grid;
+  gap: var(--mt-space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.historique-jour {
+  display: grid;
+  gap: var(--mt-space-2);
+  padding-block: var(--mt-space-4);
+}
+
+.mt-app .historique-jour h2 {
+  margin: 0;
+  color: var(--mt-ink);
+  font-size: var(--mt-text-lg);
+  font-weight: 650;
+}
+
+.historique-jour h2::first-letter {
+  text-transform: uppercase;
+}
+
+.historique-jour ul {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.historique-prise {
+  display: grid;
+  grid-template-columns: 3.6rem minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--mt-space-3);
+  min-height: 60px;
+  padding: var(--mt-space-2) var(--mt-space-3);
+  border-top: 1px solid var(--mt-line);
+  border-inline-start: 4px solid transparent;
+}
+
+.historique-prise[data-etat="taken"] { border-inline-start-color: var(--mt-success); }
+.historique-prise[data-etat="late"] { border-inline-start-color: var(--mt-warning); }
+.historique-prise:is([data-etat="skipped"], [data-etat="missed"]) { border-inline-start-color: var(--mt-danger); }
+
+.historique-prise time {
+  color: var(--mt-ink);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.historique-prise-texte {
+  display: grid;
+  min-width: 0;
+}
+
+.historique-prise-texte strong {
+  color: var(--mt-ink);
+}
+
+.historique-prise-texte strong span {
+  color: var(--mt-muted);
+  font-weight: 400;
+}
+
+.historique-prise-texte small {
+  color: var(--mt-muted);
+  font-size: var(--mt-text-sm);
+}
+
+.historique-plus {
+  justify-self: center;
+}
+
+@media (max-width: 560px) {
+  .historique-prise {
+    grid-template-columns: 3.2rem minmax(0, 1fr);
+  }
+
+  .historique-prise .mt-badge {
+    grid-column: 2;
+    justify-self: start;
+  }
+}

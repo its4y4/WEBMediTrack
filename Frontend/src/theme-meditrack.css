@@ -1,28 +1,28 @@
 :root {
-  --meditrack-fond: #F7F8F1;
+  --meditrack-fond: var(--mt-bg);
   --meditrack-surface: #FFFFFF;
-  --meditrack-menthe-clair: #DCE8D9;
-  --meditrack-menthe: #A9C5AE;
-  --meditrack-secondaire: #789982;
-  --meditrack-primaire: #52745B;
-  --meditrack-primaire-fonce: #344B3C;
+  --meditrack-menthe-clair: var(--mt-line);
+  --meditrack-menthe: var(--mt-sage);
+  --meditrack-secondaire: var(--mt-muted);
+  --meditrack-primaire: var(--mt-primary);
+  --meditrack-primaire-fonce: var(--mt-ink);
 
-  --meditrack-texte: #344B3C;
-  --meditrack-texte-secondaire: #789982;
-  --meditrack-bordure: #DCE8D9;
+  --meditrack-texte: var(--mt-ink);
+  --meditrack-texte-secondaire: var(--mt-muted);
+  --meditrack-bordure: var(--mt-line);
 
-  --meditrack-danger: #344B3C;
-  --meditrack-success: #52745B;
-  --meditrack-warning: #789982;
+  --meditrack-danger: var(--mt-ink);
+  --meditrack-success: var(--mt-primary);
+  --meditrack-warning: var(--mt-muted);
 
-  --gradient-primary: linear-gradient(135deg, #52745B, #789982);
-  --gradient-background: linear-gradient(135deg, #F7F8F1, #DCE8D9);
-  --gradient-mint: linear-gradient(135deg, #DCE8D9, #A9C5AE);
+  --gradient-primary: linear-gradient(135deg, var(--mt-primary), var(--mt-muted));
+  --gradient-background: linear-gradient(135deg, var(--mt-bg), var(--mt-line));
+  --gradient-mint: linear-gradient(135deg, var(--mt-line), var(--mt-sage));
 
-  --shadow-soft: 0 6px 24px rgba(52, 75, 60, .06);
-  --shadow-card: 0 10px 30px rgba(52, 75, 60, .08);
-  --shadow-hover: 0 14px 32px rgba(52, 75, 60, .13);
-  --shadow-floating: 0 18px 45px rgba(52, 75, 60, .16);
+  --shadow-soft: 0 6px 24px rgba(69, 43, 48, .06);
+  --shadow-card: 0 10px 30px rgba(69, 43, 48, .08);
+  --shadow-hover: 0 14px 32px rgba(69, 43, 48, .13);
+  --shadow-floating: 0 18px 45px rgba(69, 43, 48, .16);
 
   --radius-card: 22px;
   --radius-button: 13px;
@@ -56,25 +56,25 @@ html {
   min-height: 100vh;
   color: var(--meditrack-texte);
   background:
-    radial-gradient(ellipse at 8% 5%, rgba(169, 197, 174, .22), transparent 35%),
-    radial-gradient(ellipse at 95% 85%, rgba(220, 232, 217, .45), transparent 35%),
+    radial-gradient(ellipse at 8% 5%, rgba(198, 200, 155, .22), transparent 35%),
+    radial-gradient(ellipse at 95% 85%, rgba(231, 220, 198, .45), transparent 35%),
     var(--meditrack-fond);
   font-family: inherit;
 }
 
-.tableau-de-bord h1,
-.tableau-de-bord h2,
-.tableau-de-bord h3,
-.tableau-de-bord h4 {
+:where(.tableau-de-bord) h1,
+:where(.tableau-de-bord) h2,
+:where(.tableau-de-bord) h3,
+:where(.tableau-de-bord) h4 {
   color: var(--meditrack-texte);
   letter-spacing: -.025em;
 }
 
-.tableau-de-bord p {
+:where(.tableau-de-bord) p {
   line-height: 1.65;
 }
 
-.tableau-de-bord button {
+:where(.tableau-de-bord) button {
   font-family: inherit;
 }
 
@@ -96,7 +96,7 @@ html {
   min-height: var(--header-height);
   padding: 10px clamp(16px, 3%, 40px);
 
-  background: rgba(247, 248, 241, .97);
+  background: rgba(250, 246, 236, .97);
   border-bottom: 1px solid var(--meditrack-bordure);
 
   backdrop-filter: blur(16px);
@@ -397,7 +397,7 @@ html {
 
   font-size: .9rem;
   font-weight: 750;
-  box-shadow: 0 4px 12px rgba(52, 75, 60, .10);
+  box-shadow: 0 4px 12px rgba(69, 43, 48, .10);
 }
 
 .tableau-bouton-profil .tableau-avatar {
@@ -579,7 +579,7 @@ html {
   border-radius: 0 22px 22px 0;
 
   background: var(--meditrack-surface);
-  box-shadow: 12px 0 40px rgba(52, 75, 60, .12);
+  box-shadow: 12px 0 40px rgba(69, 43, 48, .12);
 
   transform: translateX(-105%);
   visibility: hidden;
@@ -728,7 +728,7 @@ html {
   border: 0;
   border-radius: 0;
 
-  background: rgba(52, 75, 60, .30);
+  background: rgba(69, 43, 48, .30);
 
   cursor: default;
   box-shadow: none !important;
@@ -738,7 +738,7 @@ html {
 }
 
 .tableau-overlay-menu:hover {
-  background: rgba(52, 75, 60, .34);
+  background: rgba(69, 43, 48, .34);
   box-shadow: none !important;
   transform: none !important;
 }
@@ -861,7 +861,7 @@ html {
    Hover/active: dark green + cream text
 ===================================================== */
 
-.tableau-de-bord button,
+:where(.tableau-de-bord button),
 .public-bouton,
 .medicaments-actions button {
   border-radius: var(--radius-button);
@@ -878,7 +878,7 @@ html {
 
 /* Default buttons */
 
-.tableau-contenu button:not(:disabled),
+.tableau-contenu button:not(:disabled):not([class*="mt-"]):not(.mt-zone *),
 .tableau-contenu a[role="button"],
 .tableau-contenu input[type="submit"],
 .medicaments-actions button:not(:disabled),
@@ -891,7 +891,7 @@ html {
 
 /* Hover */
 
-.tableau-contenu button:not(:disabled):hover,
+.tableau-contenu button:not(:disabled):not([class*="mt-"]):not(.mt-zone *):hover,
 .tableau-contenu a[role="button"]:hover,
 .tableau-contenu input[type="submit"]:hover,
 .medicaments-actions button:not(:disabled):hover,
@@ -906,7 +906,7 @@ html {
 
 /* Pressed state */
 
-.tableau-contenu button:not(:disabled):active,
+.tableau-contenu button:not(:disabled):not([class*="mt-"]):not(.mt-zone *):active,
 .tableau-contenu a[role="button"]:active,
 .tableau-contenu input[type="submit"]:active,
 .medicaments-actions button:not(:disabled):active,
@@ -1054,7 +1054,7 @@ html {
 .public-connexion :is(input, select, textarea):focus {
   border-color: var(--meditrack-primaire);
   outline: none;
-  box-shadow: 0 0 0 4px rgba(169, 197, 174, .35);
+  box-shadow: 0 0 0 4px rgba(198, 200, 155, .35);
 }
 
 

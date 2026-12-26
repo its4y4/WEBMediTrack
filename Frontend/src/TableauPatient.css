@@ -1,0 +1,648 @@
+/* =====================================================================
+   PATIENT DASHBOARD (TableauDeBord.jsx) — classes "tdb-"
+   Row 1: the large burgundy card (to confirm / upcoming / done) + the day ring
+   Row 2: the day's schedule + observance and stock
+   ===================================================================== */
+
+.tdb {
+  display: grid;
+  gap: var(--mt-space-5);
+}
+
+/* ---------- Greeting ---------- */
+.tdb-entete {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--mt-space-4);
+}
+
+.tdb-surtitre {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--mt-space-2);
+  margin: 0 0 var(--mt-space-2);
+  padding: .3rem .85rem;
+  border-radius: var(--mt-radius-pill);
+  background: var(--mt-sage-soft);
+  color: var(--mt-sage-deep);
+  font-size: var(--mt-text-sm);
+  font-weight: 600;
+}
+
+.tdb-surtitre span:first-of-type::first-letter {
+  text-transform: uppercase;
+}
+
+.tdb-surtitre .meditrack-icone {
+  --icone-taille: 18px;
+}
+
+.mt-app .tdb-titre {
+  margin: 0;
+  color: var(--mt-ink);
+  font-family: var(--mt-font-display);
+  font-size: var(--mt-text-3xl);
+  font-weight: 600;
+  line-height: 1.1;
+}
+
+.mt-app .tdb-resume {
+  margin: var(--mt-space-1) 0 0;
+  color: var(--mt-ink);
+  font-size: var(--mt-text-lg);
+  font-weight: 550;
+}
+
+.tdb-retour {
+  align-items: center;
+  font-size: var(--mt-text-base);
+  font-weight: 550;
+}
+
+/* ---------- Row 1 ---------- */
+.tdb-haut {
+  display: grid;
+  grid-template-columns: minmax(0, 1.75fr) minmax(260px, 1fr);
+  gap: var(--mt-space-5);
+  align-items: stretch;
+}
+
+.tdb[data-mode-simplifie="true"] .tdb-haut,
+.tdb[data-mode-simplifie="true"] .tdb-grille {
+  grid-template-columns: minmax(0, 760px);
+  justify-content: center;
+}
+
+/* The large burgundy card */
+.tdb-vedette {
+  display: grid;
+  align-content: space-between; /* fills the height of the row without an empty bottom */
+  gap: var(--mt-space-4);
+  min-height: 260px;
+  padding: var(--mt-space-6) var(--mt-space-8);
+}
+
+.tdb-vedette-haut {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--mt-space-2);
+}
+
+.mt-app .tdb-vedette-libelle {
+  margin: 0;
+  color: rgba(243, 236, 216, .88);
+  font-size: var(--mt-text-sm);
+  font-weight: 700;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+
+[dir="rtl"] .mt-app .tdb-vedette-libelle {
+  letter-spacing: 0;
+}
+
+/* State chip: "À confirmer" is filled amber, "À venir" is an outline (nothing to do yet) */
+.tdb-vedette-etat {
+  display: inline-flex;
+  align-items: center;
+  gap: .4rem;
+  padding: .3rem .9rem;
+  border-radius: var(--mt-radius-pill);
+  background: var(--mt-warning-soft);
+  color: var(--mt-warning);
+  font-size: var(--mt-text-sm);
+  font-weight: 700;
+}
+
+.tdb-vedette-etat[data-etat="missed"] {
+  background: var(--mt-danger-soft);
+  color: var(--mt-danger);
+}
+
+.tdb-vedette-etat[data-etat="upcoming"] {
+  border: 1.5px dashed rgba(243, 236, 216, .7);
+  background: transparent;
+  color: var(--mt-cream);
+}
+
+.tdb-vedette-etat .meditrack-icone {
+  --icone-taille: 18px;
+}
+
+.tdb-vedette-corps {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--mt-space-2) var(--mt-space-6);
+}
+
+.tdb-vedette-heure {
+  font-family: var(--mt-font-display);
+  font-size: clamp(2.8rem, 2rem + 3vw, 4rem);
+  font-weight: 600;
+  line-height: 1;
+}
+
+.mt-app .tdb-vedette-nom {
+  margin: 0;
+  color: var(--mt-cream);
+  font-size: var(--mt-text-2xl);
+  font-weight: 650;
+  line-height: 1.2;
+}
+
+.mt-app .tdb-vedette-dosage {
+  margin: 2px 0 0;
+  color: rgba(243, 236, 216, .82);
+  font-size: var(--mt-text-lg);
+}
+
+.mt-app .tdb-vedette-aide {
+  margin: 0;
+  color: rgba(243, 236, 216, .88);
+  font-size: var(--mt-text-sm);
+}
+
+/* Upcoming: a calm waiting line instead of buttons */
+.mt-app .tdb-vedette-attente {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--mt-space-2) var(--mt-space-3);
+  margin: 0;
+  padding: var(--mt-space-3) var(--mt-space-4);
+  border-radius: var(--mt-radius-md);
+  background: rgba(243, 236, 216, .12);
+  color: var(--mt-cream);
+}
+
+.tdb-vedette-attente strong {
+  padding: .15rem .65rem;
+  border-radius: var(--mt-radius-pill);
+  background: var(--mt-cream);
+  color: var(--mt-wine);
+}
+
+.tdb-vedette[data-etat="upcoming"] {
+  background:
+    radial-gradient(circle at 100% 0%, rgba(198, 200, 155, .22), transparent 45%),
+    linear-gradient(140deg, #6A3A46, #4E2B33);
+}
+
+.tdb-vedette-fin {
+  display: flex;
+  align-items: center;
+  gap: var(--mt-space-4);
+  margin-block: auto;
+}
+
+.tdb-vedette-fin > .meditrack-icone {
+  --icone-taille: 52px;
+  color: var(--mt-sage);
+}
+
+.tdb-vedette[data-etat="termine"] {
+  align-content: center;
+}
+
+/* Loading skeleton on the dark card */
+.tdb-squelette-clair {
+  display: block;
+  height: 3.2rem;
+  border-radius: var(--mt-radius-sm);
+  background: rgba(243, 236, 216, .14);
+}
+
+.tdb-squelette-clair--court {
+  width: 55%;
+  height: 2.6rem;
+}
+
+/* Action buttons */
+.tdb-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--mt-space-2);
+}
+
+/* The day at a glance: ring + counters */
+.tdb-jour {
+  display: grid;
+  align-content: start;
+  gap: var(--mt-space-4);
+}
+
+.tdb-anneau {
+  position: relative;
+  width: 150px;
+  height: 150px;
+  justify-self: center;
+}
+
+.tdb-anneau svg {
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+}
+
+[dir="rtl"] .tdb-anneau svg {
+  transform: rotate(-90deg) scaleY(-1); /* fills clockwise from the right in Arabic */
+}
+
+.tdb-anneau circle {
+  fill: none;
+  stroke-width: 12;
+}
+
+.tdb-anneau-fond {
+  stroke: var(--mt-sage-soft);
+}
+
+.tdb-anneau-valeur {
+  stroke: var(--mt-success);
+  stroke-linecap: round;
+  transition: stroke-dashoffset 500ms ease;
+}
+
+.mt-app .tdb-anneau-texte {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  margin: 0;
+  text-align: center;
+  line-height: 1.1;
+}
+
+.tdb-anneau-texte strong {
+  color: var(--mt-ink);
+  font-family: var(--mt-font-display);
+  font-size: 2.3rem;
+}
+
+.tdb-anneau-texte strong span {
+  color: var(--mt-muted);
+  font-size: 1.3rem;
+}
+
+.tdb-anneau-texte > span {
+  color: var(--mt-muted);
+  font-size: var(--mt-text-sm);
+}
+
+.tdb-compteurs {
+  display: grid;
+  gap: var(--mt-space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tdb-compteurs li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--mt-space-2);
+  padding: var(--mt-space-1) var(--mt-space-3);
+  border-radius: var(--mt-radius-sm);
+  background: var(--mt-bg);
+  color: var(--mt-ink);
+}
+
+.tdb-compteurs li::before {
+  content: '';
+  flex: none;
+  width: .6rem;
+  height: .6rem;
+  border-radius: 50%;
+  background: var(--mt-line-strong);
+}
+
+.tdb-compteurs li span {
+  flex: 1;
+}
+
+.tdb-compteurs li[data-etat="taken"]::before { background: var(--mt-success); }
+.tdb-compteurs li[data-etat="due"]::before { background: var(--mt-warning); }
+.tdb-compteurs li[data-etat="missed"]::before { background: var(--mt-danger); }
+
+/* ---------- Row 2 ---------- */
+.tdb-grille {
+  display: grid;
+  grid-template-columns: minmax(0, 1.75fr) minmax(260px, 1fr);
+  gap: var(--mt-space-5);
+  align-items: start;
+}
+
+.tdb-cote {
+  display: grid;
+  gap: var(--mt-space-5);
+  min-width: 0;
+}
+
+.tdb-carte {
+  display: grid;
+  gap: var(--mt-space-3);
+}
+
+.tdb-carte-entete {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--mt-space-2);
+}
+
+.tdb-carte-pied {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--mt-space-2);
+  padding-top: var(--mt-space-3);
+  border-top: 1px solid var(--mt-line);
+}
+
+.mt-app .tdb-carte-pied p,
+.mt-app .tdb-vide {
+  margin: 0;
+  color: var(--mt-muted);
+  font-size: var(--mt-text-sm);
+}
+
+/* The day's timeline */
+.tdb-chrono {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tdb-chrono-ligne {
+  position: relative;
+  display: grid;
+  grid-template-columns: 3.4rem 1.25rem minmax(0, 1fr);
+  gap: var(--mt-space-3);
+  padding-block: var(--mt-space-2);
+}
+
+.tdb-chrono-ligne::before {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: calc(3.4rem + var(--mt-space-3) + .625rem - 1px);
+  width: 2px;
+  background: var(--mt-line);
+}
+
+.tdb-chrono-ligne:first-child::before { top: 50%; }
+.tdb-chrono-ligne:last-child::before { bottom: 50%; }
+.tdb-chrono-ligne:only-child::before { display: none; }
+
+.tdb-chrono-ligne time {
+  padding-top: .7rem;
+  color: var(--mt-ink);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.tdb-chrono-point {
+  position: relative;
+  z-index: 1;
+  width: 14px;
+  height: 14px;
+  margin: .95rem auto 0;
+  border: 3px solid var(--mt-surface);
+  border-radius: 50%;
+  background: var(--mt-surface);
+  box-shadow: 0 0 0 2px var(--mt-line-strong);
+}
+
+.tdb-chrono-ligne[data-etat="taken"] .tdb-chrono-point,
+.tdb-chrono-ligne[data-etat="late"] .tdb-chrono-point { background: var(--mt-success); box-shadow: 0 0 0 1px var(--mt-success); }
+.tdb-chrono-ligne[data-etat="due"] .tdb-chrono-point { background: var(--mt-warning); box-shadow: 0 0 0 1px var(--mt-warning); }
+.tdb-chrono-ligne:is([data-etat="missed"], [data-etat="skipped"]) .tdb-chrono-point { background: var(--mt-danger); box-shadow: 0 0 0 1px var(--mt-danger); }
+
+.tdb-chrono-corps {
+  display: grid;
+  gap: var(--mt-space-2);
+  min-width: 0;
+  padding: var(--mt-space-3) var(--mt-space-4);
+  border: 1px solid var(--mt-line);
+  border-radius: var(--mt-radius-md);
+  background: var(--mt-surface);
+}
+
+.tdb-chrono-ligne[data-etat="due"] .tdb-chrono-corps {
+  border-color: #EBCF9A;
+  background: linear-gradient(90deg, var(--mt-warning-soft), var(--mt-surface) 65%);
+}
+
+[dir="rtl"] .tdb-chrono-ligne[data-etat="due"] .tdb-chrono-corps {
+  background: linear-gradient(270deg, var(--mt-warning-soft), var(--mt-surface) 65%);
+}
+
+/* The dose shown in the large card is outlined in burgundy here */
+.tdb-chrono-ligne[data-vedette="true"] .tdb-chrono-corps {
+  border-color: var(--mt-primary);
+  box-shadow: inset 4px 0 0 var(--mt-primary);
+}
+
+[dir="rtl"] .tdb-chrono-ligne[data-vedette="true"] .tdb-chrono-corps {
+  box-shadow: inset -4px 0 0 var(--mt-primary);
+}
+
+.tdb-chrono-haut {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--mt-space-2);
+}
+
+.mt-app .tdb-chrono-nom {
+  margin: 0;
+  color: var(--mt-ink);
+  font-weight: 650;
+}
+
+.tdb-chrono-nom span {
+  color: var(--mt-muted);
+  font-weight: 400;
+}
+
+.tdb-chrono-ligne[data-etat="upcoming"] .tdb-chrono-nom {
+  color: var(--mt-muted);
+}
+
+/* Observance (IndicateurObservance.jsx) */
+.observance {
+  display: grid;
+  gap: var(--mt-space-2);
+}
+
+.mt-app .observance-taux {
+  margin: 0;
+  color: var(--mt-primary);
+  font-family: var(--mt-font-display);
+  font-size: 2.4rem;
+  font-weight: 600;
+  line-height: 1.1;
+}
+
+.mt-app :is(.observance-detail, .observance-message) {
+  margin: 0;
+  color: var(--mt-ink);
+}
+
+.mt-app .observance-periode {
+  margin: 0;
+  color: var(--mt-muted);
+  font-size: var(--mt-text-sm);
+}
+
+.observance-oublis {
+  margin-top: var(--mt-space-2);
+  padding: var(--mt-space-3) var(--mt-space-4);
+  border-radius: var(--mt-radius-md);
+  background: var(--mt-warning-soft);
+  color: var(--mt-warning);
+}
+
+.mt-app .observance-oublis h3 {
+  margin: 0 0 var(--mt-space-1);
+  color: var(--mt-warning);
+  font-size: var(--mt-text-base);
+}
+
+.observance-oublis ul {
+  margin: 0;
+  padding-inline-start: var(--mt-space-5);
+}
+
+/* Stock (StockAttention.jsx) */
+.mt-app .tdb-rassurant {
+  display: flex;
+  align-items: center;
+  gap: var(--mt-space-2);
+  margin: 0;
+  padding: var(--mt-space-3) var(--mt-space-4);
+  border-radius: var(--mt-radius-md);
+  background: var(--mt-success-soft);
+  color: var(--mt-success);
+  font-weight: 600;
+}
+
+.tdb-stock-liste {
+  display: grid;
+  gap: var(--mt-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tdb-stock-liste li {
+  display: grid;
+  gap: var(--mt-space-1);
+  padding: var(--mt-space-3) var(--mt-space-4);
+  border-radius: var(--mt-radius-md);
+  border-inline-start: 4px solid var(--mt-warning);
+  background: var(--mt-warning-soft);
+}
+
+.tdb-stock-liste li[data-niveau="bas"] {
+  border-inline-start-color: var(--mt-danger);
+  background: var(--mt-danger-soft);
+}
+
+.tdb-stock-ligne {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--mt-space-2);
+}
+
+.tdb-stock-ligne strong {
+  color: var(--mt-ink);
+}
+
+.tdb-stock-ligne strong span {
+  color: var(--mt-muted);
+  font-weight: 400;
+}
+
+.mt-app .tdb-stock-liste p {
+  margin: 0;
+  color: var(--mt-ink);
+  font-size: var(--mt-text-sm);
+}
+
+
+
+
+/* ---------- Responsive ---------- */
+@media (max-width: 1180px) {
+  .tdb-grille {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .tdb-cote {
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  }
+}
+
+@media (max-width: 860px) {
+  .tdb-haut {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .tdb-jour {
+    grid-template-columns: 150px minmax(0, 1fr);
+    align-items: center;
+  }
+
+  .tdb-jour .mt-carte-titre {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 560px) {
+  /* Ring and counters side by side: the day stays visible without a tall card */
+  .tdb-jour {
+    grid-template-columns: 104px minmax(0, 1fr);
+    align-items: center;
+  }
+
+  .tdb-anneau {
+    width: 104px;
+    height: 104px;
+  }
+
+  .tdb-anneau-texte strong {
+    font-size: 1.7rem;
+  }
+
+  .tdb-vedette {
+    min-height: 0;
+    padding: var(--mt-space-5);
+  }
+
+  .tdb-actions .mt-btn {
+    flex: 1 1 100%;
+  }
+
+  .tdb-chrono-ligne {
+    grid-template-columns: 3rem 1rem minmax(0, 1fr);
+    gap: var(--mt-space-2);
+  }
+
+  .tdb-chrono-ligne::before {
+    inset-inline-start: calc(3rem + var(--mt-space-2) + .5rem - 1px);
+  }
+}
