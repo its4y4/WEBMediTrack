@@ -2,7 +2,9 @@ import { useState } from 'react'
 import MiseEnPageEspace from './MiseEnPageEspace.jsx'
 import SuiviPatients from './SuiviPatients.jsx'
 import AccueilAccompagnement from './AccueilAccompagnement.jsx'
-import ProfilCompte from './ProfilCompte.jsx'
+import BoutonDeconnexion from './BoutonDeconnexion.jsx'
+import ParametresProfil from './ParametresProfil.jsx'
+import { groupesDuCompte } from './groupesCompte.jsx'
 import { IconeMediTrack } from './IdentiteMediTrack.jsx'
 import { useLangue } from './langue.js'
 import './TableauDeBord.css'
@@ -119,16 +121,13 @@ export default function EspaceAccompagnement({
         <div className="profil-page-v2 mt-zone">
           <header className="profil-entete-v2">
             <h1>{t('Mon profil')}</h1>
-            <p>{t('Gérez vos informations, votre mot de passe et vos données.')}</p>
+            <p>{t('Gérez votre compte, vos préférences et vos données.')}</p>
           </header>
-          <div className="profil-grille-v2 profil-grille-v2--seule">
-            <ProfilCompte
-              token={token}
-              utilisateur={utilisateur}
-              mettreAJourUtilisateur={mettreAJourUtilisateur}
-              compteSupprime={compteSupprime}
-            />
-          </div>
+          <ParametresProfil
+            utilisateur={utilisateur}
+            groupes={groupesDuCompte({ token, utilisateur, mettreAJourUtilisateur, compteSupprime })}
+            pied={<div className="compte-deconnexion"><BoutonDeconnexion token={token} deconnexionReussie={deconnexionReussie} /></div>}
+          />
         </div>
       )}
     </MiseEnPageEspace>

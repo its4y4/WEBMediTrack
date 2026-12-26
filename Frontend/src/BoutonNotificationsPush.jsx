@@ -16,7 +16,7 @@ function memoriserEtat(valeur) {
   try { window.sessionStorage.setItem(cleEtat, valeur) } catch { /* nothing to do */ }
 }
 
-export default function BoutonNotificationsPush({ token, idUtilisateur }) {
+export default function BoutonNotificationsPush({ token, idUtilisateur, afficherIndisponible = false }) {
   const { t } = useLangue()
   const [etat, setEtatBrut] = useState(etatMemorise) // null = reading the state
   const setEtat = (valeur) => {
@@ -56,6 +56,9 @@ export default function BoutonNotificationsPush({ token, idUtilisateur }) {
     }
   }
 
+  if (etat === 'indisponible' && afficherIndisponible) {
+    return <p className="notifications-push">{t('Ce navigateur ne permet pas les notifications de MediTrack.')}</p>
+  }
   if (etat === null || etat === 'indisponible') return null
 
   return (
