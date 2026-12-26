@@ -246,10 +246,19 @@ export default function MesTraitements({
                   </p>
                 )}
 
-                {traitement.status === 'active' && (
-                  <div className="traitement-gestion">
-                    {groupe.statut === 'À venir' && (
-                      <>
+                {(() => {
+                  // No dose answered yet → a wrong entry can be deleted.
+                  // With answers → it is history: it can only be stopped (end date).
+                  // (Older API without answered_doses: only upcoming treatments, as before.)
+                  const supprimable = traitement.answered_doses === undefined
+                    ? groupe.statut === 'À venir'
+                    : traitement.answered_doses === 0
+                  const actif = traitement.status === 'active'
+                  if (!actif && !supprimable) return null
+
+                  return (
+                    <div className="traitement-gestion">
+                      {actif && groupe.statut === 'À venir' && (
                         <button
                           type="button"
                           className="mt-btn mt-btn--secondaire mt-btn--petit"
@@ -257,7 +266,25 @@ export default function MesTraitements({
                         >
                           {t('Modifier le traitement')}
                         </button>
+                      )}
 
+                      {actif && groupe.statut !== 'Terminé' && (
+                        <ModifierFinTraitement
+                          token={token}
+                          traitement={traitement}
+                          traitementModifie={(modification) =>
+                            setTraitements((liste) =>
+                              liste.map((element) =>
+                                element.id === traitement.id
+                                  ? { ...element, end_date: modification.end_date }
+                                  : element
+                              )
+                            )
+                          }
+                        />
+                      )}
+
+                      {supprimable ? (
                         <AnnulerPlanification
                           token={token}
                           traitement={traitement}
@@ -267,24 +294,14 @@ export default function MesTraitements({
                             )
                           }
                         />
-                      </>
-                    )}
-
-                    <ModifierFinTraitement
-                      token={token}
-                      traitement={traitement}
-                      traitementModifie={(modification) =>
-                        setTraitements((liste) =>
-                          liste.map((element) =>
-                            element.id === traitement.id
-                              ? { ...element, end_date: modification.end_date }
-                              : element
-                          )
-                        )
-                      }
-                    />
-                  </div>
-                )}
+                      ) : (
+                        <p className="traitement-aide">
+                          {t('Des prises ont déjà reçu une réponse : ce traitement reste dans l’historique. Pour corriger une erreur, arrêtez-le avec une date de fin puis ajoutez le bon traitement.')}
+                        </p>
+                      )}
+                    </div>
+                  )
+                })()}
               </li>
             ))}
           </ul>

@@ -68,15 +68,15 @@
   );
 
   --gradient-background:
-    radial-gradient(ellipse at 10% 5%, rgba(116, 64, 76,.16), transparent 35%),
-    radial-gradient(ellipse at 90% 85%, rgba(198, 200, 155,.20), transparent 35%),
+    radial-gradient(ellipse at 10% 5%, rgba(32, 91, 80,.16), transparent 35%),
+    radial-gradient(ellipse at 90% 85%, rgba(164, 201, 190,.20), transparent 35%),
     var(--mt-bg);
 
   /* Shadows */
-  --shadow-soft: 0 4px 16px rgba(69, 43, 48, 0.05);
-  --shadow-card: 0 8px 30px rgba(69, 43, 48, 0.07);
-  --shadow-hover: 0 16px 40px rgba(69, 43, 48, 0.13);
-  --shadow-floating: 0 20px 55px rgba(69, 43, 48, 0.15);
+  --shadow-soft: 0 4px 16px rgba(18, 51, 45, 0.05);
+  --shadow-card: 0 8px 30px rgba(18, 51, 45, 0.07);
+  --shadow-hover: 0 16px 40px rgba(18, 51, 45, 0.13);
+  --shadow-floating: 0 20px 55px rgba(18, 51, 45, 0.15);
 
   /* Radius */
   --radius-sm: 10px;
@@ -131,7 +131,7 @@ button {
 }
 
 :focus-visible {
-  outline: 3px solid rgba(116, 64, 76, .45);
+  outline: 3px solid rgba(32, 91, 80, .45);
   outline-offset: 3px;
 }
 

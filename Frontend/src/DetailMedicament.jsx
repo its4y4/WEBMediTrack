@@ -3,6 +3,7 @@ import { urlApi } from './apiMedicaments.js'
 import { IconeMediTrack } from './IdentiteMediTrack.jsx'
 import './DetailMedicament.css'
 import { useLangue } from './langue.js'
+import { libelleForme } from './formesMedicament.js'
 
 const types = {
   initial: 'Stock initial',
@@ -92,6 +93,7 @@ export default function DetailMedicament({ token, apiParPatient, medicamentId, r
           {medicament ? <bdi>{medicament.name}</bdi> : t('Détail du médicament')}
           {medicament?.dosage && <span> <bdi>{medicament.dosage}</bdi></span>}
         </h1>
+        {medicament?.form && <span className="mt-badge" data-ton="neutre">{t(libelleForme(medicament.form))}</span>}
       </header>
 
       {message && <p role="status" className="mt-vide">{t(message)}</p>}

@@ -20,7 +20,7 @@ class PatientDataChangedNotification extends Notification
         'treatment.created' => ['Traitement ajouté', '%s a ajouté un traitement : %s.'],
         'treatment.updated' => ['Traitement modifié', '%s a modifié la planification : %s.'],
         'treatment.end_date_changed' => ['Traitement modifié', '%s a changé la date de fin du traitement : %s.'],
-        'treatment.cancelled' => ['Traitement annulé', '%s a annulé une planification à venir : %s.'],
+        'treatment.cancelled' => ['Traitement supprimé', '%s a supprimé un traitement (saisie à corriger) : %s.'],
         'medication.created' => ['Médicament ajouté', '%s a ajouté un médicament : %s.'],
         'medication.updated' => ['Médicament modifié', '%s a modifié le médicament : %s.'],
         'medication.deactivated' => ['Médicament retiré', '%s a retiré le médicament : %s.'],

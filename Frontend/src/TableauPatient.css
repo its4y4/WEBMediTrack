@@ -95,7 +95,7 @@
 
 .mt-app .tdb-vedette-libelle {
   margin: 0;
-  color: rgba(243, 236, 216, .88);
+  color: rgba(216, 234, 229, .88);
   font-size: var(--mt-text-sm);
   font-weight: 700;
   letter-spacing: .06em;
@@ -125,7 +125,7 @@
 }
 
 .tdb-vedette-etat[data-etat="upcoming"] {
-  border: 1.5px dashed rgba(243, 236, 216, .7);
+  border: 1.5px dashed rgba(216, 234, 229, .7);
   background: transparent;
   color: var(--mt-cream);
 }
@@ -158,13 +158,13 @@
 
 .mt-app .tdb-vedette-dosage {
   margin: 2px 0 0;
-  color: rgba(243, 236, 216, .82);
+  color: rgba(216, 234, 229, .82);
   font-size: var(--mt-text-lg);
 }
 
 .mt-app .tdb-vedette-aide {
   margin: 0;
-  color: rgba(243, 236, 216, .88);
+  color: rgba(216, 234, 229, .88);
   font-size: var(--mt-text-sm);
 }
 
@@ -177,7 +177,7 @@
   margin: 0;
   padding: var(--mt-space-3) var(--mt-space-4);
   border-radius: var(--mt-radius-md);
-  background: rgba(243, 236, 216, .12);
+  background: rgba(216, 234, 229, .12);
   color: var(--mt-cream);
 }
 
@@ -190,8 +190,8 @@
 
 .tdb-vedette[data-etat="upcoming"] {
   background:
-    radial-gradient(circle at 100% 0%, rgba(198, 200, 155, .22), transparent 45%),
-    linear-gradient(140deg, #6A3A46, #4E2B33);
+    radial-gradient(circle at 100% 0%, rgba(164, 201, 190, .22), transparent 45%),
+    linear-gradient(140deg, #205B50, #143F37);
 }
 
 .tdb-vedette-fin {
@@ -215,7 +215,7 @@
   display: block;
   height: 3.2rem;
   border-radius: var(--mt-radius-sm);
-  background: rgba(243, 236, 216, .14);
+  background: rgba(216, 234, 229, .14);
 }
 
 .tdb-squelette-clair--court {

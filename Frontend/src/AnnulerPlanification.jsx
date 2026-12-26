@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useLangue } from './langue.js'
 import { urlApi } from './configApi.js'
+import { useConfirmer } from './Confirmation.jsx'
 
 export default function AnnulerPlanification({
   token,
@@ -8,13 +9,17 @@ export default function AnnulerPlanification({
   planificationAnnulee,
 }) {
   const { t } = useLangue()
+  const confirmer = useConfirmer()
   const [enCours, setEnCours] = useState(false)
   const [message, setMessage] = useState('')
 
   async function annuler() {
-    const confirmation = window.confirm(
-      t('Retirer définitivement cette planification de « {nom} » ?', { nom: traitement.medication_name })
-    )
+    const confirmation = await confirmer({
+      titre: 'Supprimer ce traitement',
+      message: t('Supprimer définitivement le traitement « {nom} » ? Ses prises prévues disparaîtront du planning. À utiliser seulement si les informations sont erronées.', { nom: traitement.medication_name }),
+      confirmer: 'Oui, supprimer',
+      ton: 'danger',
+    })
     if (!confirmation) return
 
     setEnCours(true)
@@ -35,7 +40,7 @@ export default function AnnulerPlanification({
       if (!reponse.ok) {
         const resultat = await reponse.json().catch(() => null)
         setMessage(
-          resultat?.message ?? `Annulation impossible (HTTP ${reponse.status}).`
+          resultat?.message ?? `Suppression impossible (HTTP ${reponse.status}).`
         )
         return
       }
@@ -51,7 +56,7 @@ export default function AnnulerPlanification({
   return (
     <div>
       <button type="button" className="mt-btn mt-btn--danger mt-btn--petit" onClick={annuler} disabled={enCours}>
-        {t(enCours ? 'Annulation…' : 'Annuler la planification')}
+        {t(enCours ? 'Suppression…' : 'Supprimer ce traitement')}
       </button>
 
       {message && <p className="mt-alerte" data-ton="danger" role="alert">{t(message)}</p>}

@@ -17,8 +17,8 @@
   padding: var(--mt-space-8);
   border-radius: var(--mt-radius-xl);
   background:
-    radial-gradient(circle at 100% 0%, rgba(198, 200, 155, .28), transparent 50%),
-    linear-gradient(150deg, var(--mt-wine), #4E2B33);
+    radial-gradient(circle at 100% 0%, rgba(164, 201, 190, .28), transparent 50%),
+    linear-gradient(150deg, var(--mt-wine), #143F37);
   color: var(--mt-cream);
   box-shadow: var(--mt-shadow-lg);
 }
@@ -54,15 +54,15 @@
   padding: 8px;
   box-sizing: content-box;
   border-radius: var(--mt-radius-md);
-  background: rgba(243, 236, 216, .14);
+  background: rgba(216, 234, 229, .14);
   color: var(--mt-sage);
 }
 
 .meditrack-public .auth-panneau-note {
   margin: auto 0 0;
   padding-top: var(--mt-space-4);
-  border-top: 1px solid rgba(243, 236, 216, .25);
-  color: rgba(243, 236, 216, .85);
+  border-top: 1px solid rgba(216, 234, 229, .25);
+  color: rgba(216, 234, 229, .85);
   font-size: var(--mt-text-sm);
 }
 
@@ -89,7 +89,7 @@
   border-color: var(--mt-primary);
   background: var(--mt-primary);
   color: var(--mt-on-primary);
-  box-shadow: 0 6px 16px rgba(116, 64, 76, .22);
+  box-shadow: 0 6px 16px rgba(32, 91, 80, .22);
 }
 
 .meditrack-public .auth .inscription-submit:hover:not(:disabled) {

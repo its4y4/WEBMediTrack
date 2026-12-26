@@ -7,6 +7,7 @@ use App\Http\Resources\MedicationResource;
 use App\Models\Medication;
 use App\Models\StockMovement;
 use App\Models\User;
+use App\Support\FormesMedicament;
 use App\Notifications\PatientDataChangedNotification;
 use App\Services\ActivityLogger;
 use App\Services\AlertService;
@@ -16,6 +17,7 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 
 /**
@@ -48,13 +50,20 @@ class MedicationController extends Controller
 
         $data = $request->validate([
             'name' => ['required', 'string', 'max:150'],
-            'form' => ['nullable', 'string', 'max:50'],
+            // Type (pharmaceutical form) and a stock unit that suits it (App\Support\FormesMedicament)
+            'form' => ['required', 'string', Rule::in(FormesMedicament::codes())],
             'dosage' => ['nullable', 'string', 'max:50'],
-            'stock_unit' => ['required', 'string', 'max:30'],
+            'stock_unit' => ['required', 'string', Rule::in(FormesMedicament::unitesDeStock())],
             'minimum_threshold' => ['nullable', 'numeric', 'min:0', 'max:999999'],
             'notes' => ['nullable', 'string', 'max:2000'],
             'initial_stock' => ['nullable', 'numeric', 'min:0', 'max:999999'],
+        ], [
+            'form.required' => 'Choisissez le type du médicament.',
+            'form.in' => 'Ce type de médicament n’existe pas.',
+            'stock_unit.in' => 'Cette unité de stock n’existe pas.',
         ]);
+
+        $this->verifierUnitePourForme($data['form'], $data['stock_unit']);
 
         $initialStock = (float) ($data['initial_stock'] ?? 0);
         unset($data['initial_stock']); // not a column of medications
@@ -113,7 +122,7 @@ class MedicationController extends Controller
         // "sometimes" = only check the fields that were actually sent
         $data = $request->validate([
             'name' => ['sometimes', 'required', 'string', 'max:150'],
-            'form' => ['sometimes', 'nullable', 'string', 'max:50'],
+            'form' => ['sometimes', 'required', 'string', Rule::in(FormesMedicament::codes())],
             'dosage' => ['sometimes', 'nullable', 'string', 'max:50'],
             'stock_unit' => ['sometimes', 'required', 'string', 'max:30'],
             'minimum_threshold' => ['sometimes', 'required', 'numeric', 'min:0', 'max:999999'],
@@ -128,6 +137,18 @@ class MedicationController extends Controller
                 'stock_unit' => ["L'unité de stock ne peut plus être modifiée : des mouvements de stock existent déjà."],
             ]);
         }
+
+        // A new unit must come from the list; an old free-text unit (created before the list) may stay
+        if (isset($data['stock_unit']) && $data['stock_unit'] !== $medication->stock_unit
+            && ! in_array($data['stock_unit'], FormesMedicament::unitesDeStock(), true)) {
+            throw ValidationException::withMessages(['stock_unit' => ['Cette unité de stock n’existe pas.']]);
+        }
+
+        // The type and the unit must still go together after the change
+        $this->verifierUnitePourForme(
+            $data['form'] ?? $medication->form,
+            $data['stock_unit'] ?? $medication->stock_unit
+        );
 
         $avant = $medication->only(array_keys($data)); // values before the change, for the journal
 
@@ -175,5 +196,27 @@ class MedicationController extends Controller
         PatientDataChangedNotification::sendIfByOther($request->user(), $medication->patient_id, 'medication.deactivated', $medication->name . ' ' . ($medication->dosage ?? ''));
 
         return new MedicationResource($medication);
+    }
+
+    /**
+     * "30 mL of tablets" is refused: the unit must be one offered for this type.
+     * Medications created before the list (form empty or old free text) are not blocked.
+     */
+    private function verifierUnitePourForme(?string $forme, ?string $unite): void
+    {
+        if ($forme === null || $unite === null || ! in_array($forme, FormesMedicament::codes(), true)) {
+            return;
+        }
+
+        if (! in_array($unite, FormesMedicament::unitesDeStock(), true)) {
+            return; // old free-text unit: kept as it is
+        }
+
+        if (! FormesMedicament::uniteAutorisee($forme, $unite)) {
+            throw ValidationException::withMessages([
+                'stock_unit' => ['Cette unité ne correspond pas au type choisi. Unités possibles : '
+                    . implode(', ', FormesMedicament::UNITES_PAR_FORME[$forme]) . '.'],
+            ]);
+        }
     }
 }

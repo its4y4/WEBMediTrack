@@ -276,15 +276,15 @@
 }
 
 .planning-case[data-vide="true"] {
-  background: repeating-linear-gradient(135deg, transparent 0 6px, rgba(231, 220, 198, .35) 6px 7px);
+  background: repeating-linear-gradient(135deg, transparent 0 6px, rgba(216, 234, 229, .35) 6px 7px);
 }
 
 .planning-colonne[data-aujourdhui="true"] {
-  background-color: rgba(241, 227, 226, .45);
+  background-color: rgba(216, 234, 229, .45);
 }
 
 .planning-colonne[data-passe="true"] {
-  background-color: rgba(243, 236, 216, .35);
+  background-color: rgba(216, 234, 229, .35);
 }
 
 /* A dose (or several at the same time) as a calendar event */

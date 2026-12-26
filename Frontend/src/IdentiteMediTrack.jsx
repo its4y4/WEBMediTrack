@@ -33,10 +33,10 @@ export function LogoMediTrack() {
   return (
     <span className="meditrack-logo" dir="ltr" role="img" aria-label="MediTrack">
       <svg viewBox="0 0 40 40" aria-hidden="true" focusable="false">
-        <rect width="40" height="40" rx="12" fill="#74404C" />
+        <rect width="40" height="40" rx="12" fill="#205B50" />
         <g transform="rotate(-45 20 20)">
-          <rect x="9" y="15.5" width="22" height="9" rx="4.5" fill="#F3ECD8" />
-          <path d="M20 15.5h6.5a4.5 4.5 0 0 1 0 9H20Z" fill="#C6C89B" />
+          <rect x="9" y="15.5" width="22" height="9" rx="4.5" fill="#F3F8F6" />
+          <path d="M20 15.5h6.5a4.5 4.5 0 0 1 0 9H20Z" fill="#A4C9BE" />
         </g>
       </svg>
       <span aria-hidden="true">Medi<span>Track</span></span>

@@ -1,6 +1,8 @@
 const preferencesParDefaut = {
   afficherRappels: true,
   afficherAlertesStock: true,
+  // Off by default: once the patient turns it on, the home page stays simplified until they turn it off
+  modeSimplifie: false,
 }
 
 function clePreferences(idPatient) {
@@ -15,6 +17,7 @@ export function lirePreferencesPatient(idPatient) {
     return {
       afficherRappels: preferences?.afficherRappels !== false,
       afficherAlertesStock: preferences?.afficherAlertesStock !== false,
+      modeSimplifie: preferences?.modeSimplifie === true,
     }
   } catch {
     return preferencesParDefaut
@@ -30,4 +33,9 @@ export function enregistrerPreferencesPatient(idPatient, preferences) {
   } catch {
     return false
   }
+}
+
+// Changes one preference without touching the others
+export function modifierPreferencePatient(idPatient, cle, valeur) {
+  return enregistrerPreferencesPatient(idPatient, { ...lirePreferencesPatient(idPatient), [cle]: valeur })
 }

@@ -4,10 +4,10 @@
    theme-meditrack.css. Every colour of the app comes from here.
 
    Palette (only these 4 colours + shades derived from them):
-     #74404C wine   -> primary actions, active navigation
-     #F3ECD8 cream  -> warm surfaces
-     #452B30 ink    -> text, dark surfaces
-     #C6C89B sage   -> backgrounds and decorations ONLY (never small text:
+     #205B50 wine   -> primary actions, active navigation
+     #D8EAE5 cream  -> warm surfaces
+     #12332D ink    -> text, dark surfaces
+     #A4C9BE sage   -> backgrounds and decorations ONLY (never small text:
                        contrast 1.5:1 on cream)
    All text/background pairs below reach WCAG AA (4.5:1 or more).
    ===================================================================== */
@@ -33,39 +33,40 @@
 
 :root {
   /* ---------- 1. Palette ---------- */
-  --mt-wine: #74404C;
-  --mt-cream: #F3ECD8;
-  --mt-ink: #452B30;
-  --mt-sage: #C6C89B;
+  --mt-wine: #205B50;          /* Deep Teal: primary (name kept for compatibility) */
+  --mt-teal: #438F80;          /* accents only: focus, progress, icons (3.8:1, not for small text) */
+  --mt-cream: #D8EAE5;         /* soft teal fill (chips, hover, tabs) */
+  --mt-ink: #12332D;           /* text: 13.7:1 on white */
+  --mt-sage: #A4C9BE;          /* decoration only (avatars, tracks), never small text */
 
   /* ---------- 2. Roles ---------- */
   --mt-primary: var(--mt-wine);
-  --mt-primary-hover: #5F3440;
-  --mt-primary-soft: #F1E3E2;
-  --mt-primary-line: #E3C9C9;
+  --mt-primary-hover: #174238;
+  --mt-primary-soft: #E4F0EC;
+  --mt-primary-line: #A4C9BE;
 
-  --mt-bg: #FAF6EC;
-  --mt-surface: #FFFDF8;
-  --mt-surface-muted: var(--mt-cream);
-  --mt-line: #E7DCC6;
-  --mt-line-strong: #D8C9AE;
+  --mt-bg: #F3F8F6;             /* Mist */
+  --mt-surface: #FFFFFF;
+  --mt-surface-muted: #EAF3F0;
+  --mt-line: #D8EAE5;
+  --mt-line-strong: #A4C9BE;
 
   --mt-text: var(--mt-ink);
-  --mt-muted: #75595E;            /* secondary text: 5.8:1 on --mt-bg */
-  --mt-on-primary: #FFFDF8;
+  --mt-muted: #4F6E68;            /* secondary text: 5.2:1 on --mt-bg */
+  --mt-on-primary: #FFFFFF;
 
-  --mt-sage-soft: #E9E9D4;
-  --mt-sage-deep: #5E6326;        /* text on sage-soft: 5.2:1 */
+  --mt-sage-soft: #E4F0EC;
+  --mt-sage-deep: #205B50;        /* text on sage-soft: 7:1 */
 
   /* Status colours, tuned to sit with the palette */
-  --mt-success: #4D6630;
-  --mt-success-soft: #E8ECD6;
+  --mt-success: #2F6B3A;
+  --mt-success-soft: #E3F1E4;
   --mt-warning: #8A5A12;
   --mt-warning-soft: #F8E9C9;
   --mt-danger: #A33A3A;
   --mt-danger-soft: #F7E0DC;
-  --mt-info: #4E5D78;
-  --mt-info-soft: #E6EAF1;
+  --mt-info: #2F5A78;
+  --mt-info-soft: #E2EDF4;
 
   /* ---------- 3. Typography ---------- */
   --mt-font-sans: Inter, 'MediTrack Arabe', 'Segoe UI', system-ui, -apple-system, Tahoma, 'Noto Sans Arabic', sans-serif;
@@ -97,10 +98,10 @@
   --mt-radius-xl: 28px;
   --mt-radius-pill: 999px;
 
-  --mt-shadow-sm: 0 1px 2px rgba(69, 43, 48, .06), 0 2px 8px rgba(69, 43, 48, .04);
-  --mt-shadow-md: 0 8px 24px rgba(69, 43, 48, .08);
-  --mt-shadow-lg: 0 18px 48px rgba(69, 43, 48, .14);
-  --mt-focus-ring: 0 0 0 4px rgba(116, 64, 76, .35);
+  --mt-shadow-sm: 0 1px 2px rgba(18, 51, 45, .06), 0 2px 8px rgba(18, 51, 45, .04);
+  --mt-shadow-md: 0 8px 24px rgba(18, 51, 45, .08);
+  --mt-shadow-lg: 0 18px 48px rgba(18, 51, 45, .14);
+  --mt-focus-ring: 0 0 0 4px rgba(67, 143, 128, .45);
 
   --mt-ease: cubic-bezier(.22, 1, .36, 1);
   --mt-transition: 180ms var(--mt-ease);
@@ -129,8 +130,8 @@
   --meditrack-menthe-clair: var(--mt-sage-soft);
   --meditrack-menthe-fonce: var(--mt-sage-deep);
   --meditrack-bordure: var(--mt-line);
-  --meditrack-glass: rgba(255, 253, 248, .78);
-  --meditrack-glass-border: rgba(255, 253, 248, .9);
+  --meditrack-glass: rgba(255, 255, 255, .78);
+  --meditrack-glass-border: rgba(255, 255, 255, .9);
   --meditrack-attention: var(--mt-warning-soft);
   --meditrack-texte-attention: var(--mt-warning);
   --meditrack-succes: var(--mt-success-soft);
@@ -142,7 +143,7 @@
   --meditrack-info: var(--mt-info-soft);
   --meditrack-texte-info: var(--mt-info);
 
-  --gradient-primary: linear-gradient(135deg, var(--mt-wine), #8E5563);
+  --gradient-primary: linear-gradient(135deg, var(--mt-wine), var(--mt-teal));
   --gradient-lavender: linear-gradient(135deg, var(--mt-primary-soft), var(--mt-cream));
   --gradient-mint: linear-gradient(135deg, var(--mt-sage-soft), var(--mt-sage));
   --gradient-background: var(--mt-bg);
@@ -267,7 +268,7 @@ body {
 .mt-btn--primaire {
   background: var(--mt-primary);
   color: var(--mt-on-primary);
-  box-shadow: 0 6px 16px rgba(116, 64, 76, .22);
+  box-shadow: 0 6px 16px rgba(32, 91, 80, .22);
 }
 
 .mt-btn--primaire:hover:not(:disabled) {
@@ -299,17 +300,17 @@ body {
 }
 
 .mt-btn--clair:hover:not(:disabled) {
-  background: #FFFDF8;
+  background: #FFFFFF;
 }
 
 .mt-btn--contour-clair {
-  border-color: rgba(243, 236, 216, .55);
+  border-color: rgba(216, 234, 229, .55);
   background: transparent;
   color: var(--mt-cream);
 }
 
 .mt-btn--contour-clair:hover:not(:disabled) {
-  background: rgba(243, 236, 216, .12);
+  background: rgba(216, 234, 229, .12);
 }
 
 .mt-btn--danger {
@@ -368,8 +369,8 @@ body {
 .mt-carte--vin {
   border-color: transparent;
   background:
-    radial-gradient(circle at 100% 0%, rgba(198, 200, 155, .28), transparent 45%),
-    linear-gradient(140deg, var(--mt-wine), #5A3039);
+    radial-gradient(circle at 100% 0%, rgba(164, 201, 190, .28), transparent 45%),
+    linear-gradient(140deg, var(--mt-wine), #143F37);
   color: var(--mt-cream);
   box-shadow: var(--mt-shadow-lg);
 }
@@ -563,7 +564,7 @@ body {
   display: block;
   height: 1rem;
   border-radius: var(--mt-radius-sm);
-  background: linear-gradient(90deg, var(--mt-cream) 25%, #FBF6EA 50%, var(--mt-cream) 75%);
+  background: linear-gradient(90deg, var(--mt-cream) 25%, #EEF6F3 50%, var(--mt-cream) 75%);
   background-size: 200% 100%;
   animation: mt-squelette 1.4s ease-in-out infinite;
 }
@@ -796,7 +797,7 @@ body {
 
 .mt-app .tableau-contenu main.accueil:not(.mt-zone) form :is(input, select, textarea):focus-visible {
   border-color: var(--mt-primary);
-  outline: 3px solid var(--mt-focus, rgba(116, 64, 76, .35));
+  outline: 3px solid var(--mt-focus, rgba(32, 91, 80, .35));
   outline-offset: 1px;
 }
 
@@ -825,4 +826,121 @@ body {
 
 @media (max-width: 560px) {
   .mt-app .tableau-contenu main.accueil:not(.mt-zone) > form { padding: var(--mt-space-4); }
+}
+
+/* =====================================================================
+   FORM CONTROLS: same theme everywhere
+   ===================================================================== */
+:root {
+  color-scheme: light;           /* native pop-ups (date pickers…) stay light, not dark */
+  accent-color: var(--mt-wine);  /* checkboxes, radios, range: deep teal instead of browser blue */
+}
+
+/* Every dropdown: themed closed field, teal arrow (all browsers) */
+.mt-app select,
+select {
+  appearance: none;
+  min-height: var(--mt-touch);
+  padding-block: .55rem;
+  padding-inline: .8rem 2.6rem;
+  border: 1.5px solid var(--mt-line-strong);
+  border-radius: var(--mt-radius-sm);
+  background-color: var(--mt-surface);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5 7.5l5 5 5-5' fill='none' stroke='%23205B50' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right .8rem center;
+  background-size: 1.1rem;
+  color: var(--mt-ink);
+  font: inherit;
+  cursor: pointer;
+}
+
+[dir="rtl"] select { background-position: left .8rem center; }
+
+select:hover { border-color: var(--mt-teal); }
+
+select:focus-visible {
+  border-color: var(--mt-wine);
+  outline: none;
+  box-shadow: var(--mt-focus-ring);
+}
+
+select:disabled { opacity: .6; cursor: not-allowed; }
+
+/* Browsers with customizable selects (Chrome / Edge 135+): the OPEN list is themed too.
+   Others (Firefox, Safari) keep their own list, which stays fully usable. */
+@supports (appearance: base-select) {
+  .mt-app select,
+  select,
+  ::picker(select) {
+    appearance: base-select;
+  }
+
+  .mt-app select,
+  select {
+    background-image: none; /* the browser draws its own arrow, styled below */
+  }
+
+  select::picker-icon {
+    color: var(--mt-wine);
+    transition: rotate var(--mt-transition);
+  }
+
+  select:open::picker-icon { rotate: 180deg; }
+
+  ::picker(select) {
+    margin-block: 6px;
+    padding: 6px;
+    border: 1.5px solid var(--mt-line-strong);
+    border-radius: var(--mt-radius-md);
+    background: var(--mt-surface);
+    box-shadow: var(--mt-shadow-lg);
+  }
+
+  select option {
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+    min-height: 44px;
+    padding: .55rem .8rem;
+    border-radius: var(--mt-radius-sm);
+    color: var(--mt-ink);
+    cursor: pointer;
+  }
+
+  select option:hover,
+  select option:focus-visible {
+    background: var(--mt-cream);
+    outline: none;
+  }
+
+  select option:checked {
+    background: var(--mt-wine);
+    color: var(--mt-on-primary);
+    font-weight: 600;
+  }
+
+  select option::checkmark { color: currentColor; }
+
+  /* The placeholder option ("Choisir un médicament") looks like a hint */
+  select option[value=""] { color: var(--mt-muted); }
+  select option[value=""]:checked { background: var(--mt-cream); color: var(--mt-ink); }
+}
+
+/* Older page rules (theme-meditrack.css: ".suivi-patient :is(input, select…)") use the
+   "background" shorthand, which erases the arrow. ":not(#_)" raises the priority of
+   these 3 properties only, so the arrow and its room survive on every page. */
+select:not(#_) {
+  padding-inline-end: 2.6rem;
+  background-repeat: no-repeat;
+  background-position: right .8rem center;
+  background-size: 1.1rem;
+}
+
+[dir="rtl"] select:not(#_) { background-position: left .8rem center; }
+
+@supports not (appearance: base-select) {
+  select:not(#_) {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5 7.5l5 5 5-5' fill='none' stroke='%23205B50' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  }
 }

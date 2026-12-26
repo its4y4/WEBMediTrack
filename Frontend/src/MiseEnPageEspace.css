@@ -299,7 +299,7 @@
   position: fixed;
   inset: 0;
   z-index: 70;
-  background: rgba(69, 43, 48, .42);
+  background: rgba(18, 51, 45, .42);
   opacity: 0;
   pointer-events: none;
   transition: opacity 180ms ease;
@@ -422,7 +422,7 @@
 
 .mt-nav-element:hover {
   border-color: var(--mt-line-strong);
-  background: rgba(255, 253, 248, .7);
+  background: rgba(255, 255, 255, .7);
 }
 
 .mt-nav-icone {
@@ -460,12 +460,12 @@
 }
 
 .mt-nav-element[aria-current="page"] .mt-nav-icone {
-  background: rgba(255, 253, 248, .16);
+  background: rgba(255, 255, 255, .16);
   color: var(--mt-on-primary);
 }
 
 .mt-nav-element[aria-current="page"] .mt-nav-description {
-  color: rgba(255, 253, 248, .85);
+  color: rgba(255, 255, 255, .85);
 }
 
 .mt-nav-ici {

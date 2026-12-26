@@ -188,7 +188,7 @@ export default function MiseEnPageEspace({
             <SelecteurLangue />
           </div>
 
-          <ClocheNotifications token={token} role={role} ouvrirPatients={ouvrirPatients} />
+          <ClocheNotifications token={token} role={role} ouvrirPatients={ouvrirPatients} idUtilisateur={utilisateur?.id} />
 
           <div className="mt-profil" ref={profilRef}>
             <button

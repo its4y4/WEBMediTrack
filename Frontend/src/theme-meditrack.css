@@ -19,10 +19,10 @@
   --gradient-background: linear-gradient(135deg, var(--mt-bg), var(--mt-line));
   --gradient-mint: linear-gradient(135deg, var(--mt-line), var(--mt-sage));
 
-  --shadow-soft: 0 6px 24px rgba(69, 43, 48, .06);
-  --shadow-card: 0 10px 30px rgba(69, 43, 48, .08);
-  --shadow-hover: 0 14px 32px rgba(69, 43, 48, .13);
-  --shadow-floating: 0 18px 45px rgba(69, 43, 48, .16);
+  --shadow-soft: 0 6px 24px rgba(18, 51, 45, .06);
+  --shadow-card: 0 10px 30px rgba(18, 51, 45, .08);
+  --shadow-hover: 0 14px 32px rgba(18, 51, 45, .13);
+  --shadow-floating: 0 18px 45px rgba(18, 51, 45, .16);
 
   --radius-card: 22px;
   --radius-button: 13px;
@@ -56,8 +56,8 @@ html {
   min-height: 100vh;
   color: var(--meditrack-texte);
   background:
-    radial-gradient(ellipse at 8% 5%, rgba(198, 200, 155, .22), transparent 35%),
-    radial-gradient(ellipse at 95% 85%, rgba(231, 220, 198, .45), transparent 35%),
+    radial-gradient(ellipse at 8% 5%, rgba(164, 201, 190, .22), transparent 35%),
+    radial-gradient(ellipse at 95% 85%, rgba(216, 234, 229, .45), transparent 35%),
     var(--meditrack-fond);
   font-family: inherit;
 }
@@ -96,7 +96,7 @@ html {
   min-height: var(--header-height);
   padding: 10px clamp(16px, 3%, 40px);
 
-  background: rgba(250, 246, 236, .97);
+  background: rgba(243, 248, 246, .97);
   border-bottom: 1px solid var(--meditrack-bordure);
 
   backdrop-filter: blur(16px);
@@ -397,7 +397,7 @@ html {
 
   font-size: .9rem;
   font-weight: 750;
-  box-shadow: 0 4px 12px rgba(69, 43, 48, .10);
+  box-shadow: 0 4px 12px rgba(18, 51, 45, .10);
 }
 
 .tableau-bouton-profil .tableau-avatar {
@@ -579,7 +579,7 @@ html {
   border-radius: 0 22px 22px 0;
 
   background: var(--meditrack-surface);
-  box-shadow: 12px 0 40px rgba(69, 43, 48, .12);
+  box-shadow: 12px 0 40px rgba(18, 51, 45, .12);
 
   transform: translateX(-105%);
   visibility: hidden;
@@ -728,7 +728,7 @@ html {
   border: 0;
   border-radius: 0;
 
-  background: rgba(69, 43, 48, .30);
+  background: rgba(18, 51, 45, .30);
 
   cursor: default;
   box-shadow: none !important;
@@ -738,7 +738,7 @@ html {
 }
 
 .tableau-overlay-menu:hover {
-  background: rgba(69, 43, 48, .34);
+  background: rgba(18, 51, 45, .34);
   box-shadow: none !important;
   transform: none !important;
 }
@@ -1054,7 +1054,7 @@ html {
 .public-connexion :is(input, select, textarea):focus {
   border-color: var(--meditrack-primaire);
   outline: none;
-  box-shadow: 0 0 0 4px rgba(198, 200, 155, .35);
+  box-shadow: 0 0 0 4px rgba(164, 201, 190, .35);
 }
 
 

@@ -86,17 +86,17 @@ class MediTrackDemoSeeder extends Seeder
 
         // ---------------------------------------------------------- 3. Medications + initial stock
         $metformine = $this->createMedication($fatima, [
-            'name' => 'Metformine', 'form' => 'comprimé', 'dosage' => '500 mg',
+            'name' => 'Metformine', 'form' => 'comprime', 'dosage' => '500 mg',
             'stock_unit' => 'comprimé', 'minimum_threshold' => 10,
         ], 30);
 
         $amlodipine = $this->createMedication($fatima, [
-            'name' => 'Amlodipine', 'form' => 'comprimé', 'dosage' => '5 mg',
+            'name' => 'Amlodipine', 'form' => 'comprime', 'dosage' => '5 mg',
             'stock_unit' => 'comprimé', 'minimum_threshold' => 8,
         ], 10);
 
         $levothyrox = $this->createMedication($youssef, [
-            'name' => 'Lévothyroxine', 'form' => 'comprimé', 'dosage' => '50 µg',
+            'name' => 'Lévothyroxine', 'form' => 'comprime', 'dosage' => '50 µg',
             'stock_unit' => 'comprimé', 'minimum_threshold' => 5,
         ], 25);
 

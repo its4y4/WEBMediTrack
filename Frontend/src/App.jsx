@@ -21,6 +21,8 @@ import './SuiviPatient.css'
 import './PagesPubliques.css'
 import './Authentification.css'
 import { urlApi } from './configApi.js'
+import { lirePreferencesPatient, modifierPreferencePatient } from './preferencesPatient.js'
+import { FournisseurConfirmation } from './Confirmation.jsx'
 
 const pagesSuivi = {
   planning: PlanningPatient,
@@ -47,6 +49,7 @@ function sauvegarderJeton(token) {
       window.sessionStorage.setItem(cleJeton, token)
     } else {
       window.sessionStorage.removeItem(cleJeton)
+      window.sessionStorage.removeItem('meditrack-etat-push') // next user: no stale "activées"
     }
   } catch {
     // storage unavailable (private mode...): the session simply won't survive F5
@@ -60,7 +63,10 @@ function lireRole(utilisateur) {
 export default function App() {
   return (
     <FournisseurLangue>
-      <MediTrack />
+      {/* In-page confirmation window, available everywhere (useConfirmer) */}
+      <FournisseurConfirmation>
+        <MediTrack />
+      </FournisseurConfirmation>
     </FournisseurLangue>
   )
 }
@@ -227,9 +233,18 @@ function MediTrack() {
       )
     }
 
+    // Simplified mode: saved in this browser, stays on until the patient turns it off
+    const modeSimplifie = lirePreferencesPatient(utilisateur.id).modeSimplifie
+    const choisirModeSimplifie = (actif) => {
+      modifierPreferencePatient(utilisateur.id, 'modeSimplifie', actif)
+      ouvrirPage('tableauDeBord') // also re-renders App, which reads the new value
+    }
+
     const espace = {
       utilisateur,
       token,
+      modeSimplifie,
+      choisirModeSimplifie,
       ouvrirTableauDeBord: () => ouvrirPage('tableauDeBord'),
       ouvrirPlanning: () => ouvrirPage('planning'),
       ouvrirTraitements: () => ouvrirPage('traitements'),
@@ -259,7 +274,7 @@ function MediTrack() {
     }
 
     if (page === 'profil') {
-      return <ProfilPatient {...espace} ouvrirModeSimplifie={() => ouvrirPage('tableauSimplifie')} />
+      return <ProfilPatient {...espace} />
     }
 
     if (page === 'medicaments') {
@@ -269,7 +284,6 @@ function MediTrack() {
     return (
       <TableauDeBord
         {...espace}
-        modeSimplifie={page === 'tableauSimplifie'}
       />
     )
   }
