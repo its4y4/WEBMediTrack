@@ -5,6 +5,7 @@ namespace App\Notifications;
 use App\Models\CareRelationship;
 use App\Models\User;
 use Illuminate\Notifications\Notification;
+use Illuminate\Support\Str;
 use NotificationChannels\WebPush\WebPushChannel;
 use NotificationChannels\WebPush\WebPushMessage;
 
@@ -38,9 +39,22 @@ class CareLinkNotification extends Notification
 
     public function toWebPush(object $notifiable, $notification): WebPushMessage
     {
+        // Useful but not sensitive: first names and the event only, no health information
+        $patient = Str::before(trim($this->link->patient->name), ' ');
+        $tutor = Str::before(trim($this->link->tutor->name), ' ');
+        [$titre, $texte] = match ($this->event) {
+            self::EVENT_INVITED => ['Nouvelle invitation', "{$patient} vous invite à l’accompagner sur MediTrack."],
+            self::EVENT_ACCEPTED => ['Invitation acceptée', "{$tutor} a accepté de vous accompagner."],
+            self::EVENT_DECLINED => ['Invitation refusée', "{$tutor} a refusé votre invitation."],
+            self::EVENT_REVOKED => $this->wasPending
+                ? ['Invitation annulée', "{$patient} a annulé son invitation."]
+                : ['Accompagnement terminé', "{$patient} a mis fin à votre accompagnement."],
+            self::EVENT_LEFT => ['Accompagnement terminé', "{$tutor} ne vous accompagne plus."],
+        };
+
         return (new WebPushMessage)
-            ->title('MediTrack')
-            ->body('Vous avez une nouvelle notification concernant vos accompagnements. Ouvrez MediTrack pour la consulter.')
+            ->title($titre)
+            ->body($texte)
             ->icon('/icon-192.png') // PNG: phones do not show SVG icons in notifications
             ->tag('meditrack-care-link-' . $this->link->id)
             ->renotify(true)
@@ -81,8 +95,8 @@ class CareLinkNotification extends Notification
             'title' => $title,
             'message' => $message,
             'care_relationship_id' => $this->link->id,
-            // "Voir" in the tutor's bell opens "Mes patients", where the invitation can be answered
-            'actions' => $this->event === self::EVENT_INVITED ? ['view_patient'] : [],
+            // Tutor's bell: answer right there, or "Voir" opens the invitations on his home page
+            'actions' => $this->event === self::EVENT_INVITED ? ['answer_invitation', 'view_invitation'] : [],
         ];
     }
 }

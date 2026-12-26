@@ -42,6 +42,7 @@ export default function MiseEnPageEspace({
   pageActive,
   ouvrirProfil,
   ouvrirPatients,
+  ouvrirNotification,
   deconnexionReussie,
   piedNavigation = null,
   children,
@@ -188,7 +189,13 @@ export default function MiseEnPageEspace({
             <SelecteurLangue />
           </div>
 
-          <ClocheNotifications token={token} role={role} ouvrirPatients={ouvrirPatients} idUtilisateur={utilisateur?.id} />
+          <ClocheNotifications
+            token={token}
+            role={role}
+            ouvrirPatients={ouvrirPatients}
+            ouvrirNotification={ouvrirNotification}
+            idUtilisateur={utilisateur?.id}
+          />
 
           <div className="mt-profil" ref={profilRef}>
             <button

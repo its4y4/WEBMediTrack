@@ -962,5 +962,17 @@ export const textesArabes = {
   'gérer les traitements': 'إدارة العلاجات',
   'ajouter du stock': 'إضافة مخزون',
   'automatique': 'تلقائي',
+  'Alertes prioritaires': 'تنبيهات ذات أولوية',
+  'Planning du jour': 'برنامج اليوم',
+  'Stock épuisé': 'نفد المخزون',
+  'Toutes les prises confirmées': 'تم تأكيد جميع الجرعات',
+  'Aucune prise prévue aujourd’hui': 'لا توجد جرعات مقررة اليوم',
+  'Aucune alerte ouverte': 'لا توجد تنبيهات مفتوحة',
+  'Prises en attente de réponse': 'جرعات بانتظار الرد',
+  'Vous ne pourrez pas suivre ce patient, sauf s’il vous invite à nouveau.': 'لن تتمكن من متابعة هذا المريض إلا إذا دعاك مجددًا.',
+  'Refuser l’invitation': 'رفض الدعوة',
+  'Oui, refuser': 'نعم، رفض',
+  '(inclus avec les médicaments)': '(مشمول مع الأدوية)',
+  'Stock des médicaments': 'مخزون الأدوية',
 }
 

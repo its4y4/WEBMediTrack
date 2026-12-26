@@ -3,6 +3,7 @@
 namespace App\Notifications;
 
 use Illuminate\Notifications\Notification;
+use Illuminate\Support\Str;
 use NotificationChannels\WebPush\WebPushChannel;
 use NotificationChannels\WebPush\WebPushMessage;
 
@@ -13,7 +14,7 @@ use NotificationChannels\WebPush\WebPushMessage;
  *
  * It only receives the NAME (a string), never the deleted User model:
  * the account no longer exists when the notification is written.
- * The browser push stays generic (privacy decision D6).
+ * The browser push gives the first name only, no health information (decision D6).
  */
 class AccountClosedNotification extends Notification
 {
@@ -33,9 +34,11 @@ class AccountClosedNotification extends Notification
 
     public function toWebPush(object $notifiable, $notification): WebPushMessage
     {
+        $prenom = Str::before(trim($this->name), ' ');
+
         return (new WebPushMessage)
-            ->title('MediTrack')
-            ->body('Vous avez une nouvelle notification concernant vos accompagnements. Ouvrez MediTrack pour la consulter.')
+            ->title($this->about === self::ABOUT_PATIENT ? 'Compte patient supprimé' : 'Accompagnement terminé')
+            ->body("{$prenom} a supprimé son compte MediTrack.")
             ->icon('/icon-192.png')
             ->options(['TTL' => 86400])
             ->data(['open_path' => '/']);

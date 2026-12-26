@@ -150,7 +150,24 @@ Dans **Mon profil**, organisé comme une page de paramètres (Votre compte, Pré
   - Un e-mail de confirmation est envoyé à l'ancienne adresse.
 - Les comptes **superviseurs** ne peuvent pas se supprimer eux-mêmes : ils sont gérés par l'administrateur technique (commandes `php artisan meditrack:...`).
 
-## 6. Limites connues (à présenter honnêtement)
+## 6. Notifications : qui reçoit quoi
+
+| Événement | Patient | Tuteur (actif) | Superviseur (affecté) |
+|---|---|---|---|
+| Heure de la prise, puis rappel (+15 min) | 🔔 avec « Je l'ai prise / pas prise » | — | — |
+| Prise sans réponse (+45 min) | 🔔 | 🔔 (boutons si « confirmer les prises ») | 🔔 « Voir l'alerte » |
+| **Stock faible** (une fois), puis **stock épuisé** (une fois) | 🔔 → Mes médicaments | 🔔 → dossier, onglet Alertes | 🔔 → l'alerte |
+| Modification faite par un tuteur | 🔔 | — | — |
+| Invitation | — | 🔔 + ✉️, **Accepter / Refuser dans la cloche** | — |
+| Invitation acceptée / refusée, fin d'accompagnement | 🔔 | 🔔 | — |
+
+Notifications du navigateur (hors de l'application) : le patient voit le nom de son médicament sur son propre appareil ;
+un tuteur ou un superviseur voit seulement le **prénom** du patient, jamais le médicament (décision D6).
+Les alertes de stock n'envoient pas de notification du navigateur entre 22 h et 7 h (elles restent dans la cloche).
+
+Autorisations du tuteur : « Ajouter et modifier ses médicaments » **inclut** « Ajouter du stock » ; « Ajouter du stock » seul reste possible.
+
+## 7. Limites connues (à présenter honnêtement)
 
 - Les rappels et alertes sont des **aides au suivi**, pas des avis médicaux. MediTrack ne propose jamais de modifier un traitement ou une dose.
 - Le dossier patient (tuteur/superviseur) affiche les **10 dernières** prises répondues et les **10 dernières** alertes.

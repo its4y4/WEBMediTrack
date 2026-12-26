@@ -43,6 +43,23 @@ export default function EspaceAccompagnement({
     setCible((precedente) => ({ id, alerte: options.alerte ?? null, vue: options.vue ?? null, n: precedente.n + 1 }))
     setPage('patients')
   }
+  // Home page: "n" increases to scroll to the invitations (from a notification)
+  const [versInvitations, setVersInvitations] = useState(0)
+
+  // "Voir" in the bell: invitation -> the invitations on the home page;
+  // alert / dose -> that patient's file (on the alert when there is one)
+  const ouvrirNotification = (notification) => {
+    if (notification.actions?.includes('view_invitation')) {
+      setPage('accueil')
+      setVersInvitations((valeur) => valeur + 1)
+      return
+    }
+    if (notification.patient_id) {
+      ouvrirPatient(notification.patient_id, { alerte: notification.alert_id ?? null })
+      return
+    }
+    ouvrirPatients()
+  }
 
   // Each role keeps its own menu. The supervisor has fewer pages, but the same
   // sidebar, so moving between the spaces stays predictable.
@@ -79,6 +96,7 @@ export default function EspaceAccompagnement({
       pageActive={page}
       ouvrirProfil={role ? () => setPage('profil') : undefined}
       ouvrirPatients={ouvrirPatients}
+      ouvrirNotification={ouvrirNotification}
       deconnexionReussie={deconnexionReussie}
       piedNavigation={(
         <div className="tableau-confidentialite">
@@ -95,7 +113,13 @@ export default function EspaceAccompagnement({
       {message && <p className="mt-alerte" role="status">{t(message)}</p>}
 
       {role && page === 'accueil' && (
-        <AccueilAccompagnement token={token} utilisateur={utilisateur} role={role} ouvrirPatient={ouvrirPatient} />
+        <AccueilAccompagnement
+          token={token}
+          utilisateur={utilisateur}
+          role={role}
+          ouvrirPatient={ouvrirPatient}
+          versInvitations={versInvitations}
+        />
       )}
 
       {role && page === 'patients' && (

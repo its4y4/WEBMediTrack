@@ -1,19 +1,24 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import InvitationsAccompagnement from './InvitationsAccompagnement.jsx'
 import { AvatarMediTrack, IconeMediTrack } from './IdentiteMediTrack.jsx'
 import { appelerCareLinks } from './apiAccompagnants.js'
-import { estRepondable, etatPrise, horlogeServeur } from './etatPrise.js'
+import { estRepondable, etatPrise, horlogeServeur, libellesEtat } from './etatPrise.js'
 import { useLangue } from './langue.js'
 import { urlApi } from './configApi.js'
 import './Accompagnement.css'
 
 /*
- * Home of the tutor and of the supervisor, both centred on "what needs me now":
- *   - tutor      : 1. things to handle (alerts + doses), 2. one card per patient
- *                  (status, today's progress, next dose, open alerts, the
- *                  permissions the patient granted, and "stop accompanying");
+ * Home of the tutor and of the supervisor:
+ *   - both       : 4 tiles with TODAY's real numbers (patients, confirmed doses,
+ *                  open alerts, doses waiting for an answer)
+ *   - tutor      : 1. invitations (when there are some), 2. one card per patient
+ *                  (today's progress, facts, next dose, the permissions the patient
+ *                  granted, "stop accompanying"), 3. "Alertes prioritaires" for all
+ *                  patients + "Planning du jour" (every patient's doses, by time);
  *   - supervisor : 1. the queue of open alerts ("Examiner" opens the file ON that
  *                  alert), 2. a compact overview where a row opens the file.
+ * Patients are described with FACTS ("1 prise sans réponse", "Stock épuisé"),
+ * never with a judgment such as "à surveiller": MediTrack makes no medical assessment.
  * Data: existing routes only — the patient list, each patient's file
  * (/accompagnement/patients/{id}, permissions applied by Laravel) and, for the
  * tutor, his own care links (/care-links) to stop an accompaniment.
@@ -29,20 +34,42 @@ const typesAlerte = {
 }
 const gravites = { critical: 'Critique', warning: 'Avertissement', info: 'Information' }
 const ordreGravite = { critical: 0, warning: 2, info: 4 }
-const niveaux = {
-  urgent: { libelle: 'À surveiller en priorité', ordre: 0 },
-  attention: { libelle: 'À surveiller', ordre: 1 },
-  ok: { libelle: 'Tout va bien', ordre: 2 },
-  inconnu: { libelle: 'Suivi indisponible', ordre: 3 },
-}
+// Order of the cards: patients who need an answer first (no label shown: see faitPrincipal)
+const niveaux = { urgent: { ordre: 0 }, attention: { ordre: 1 }, ok: { ordre: 2 }, inconnu: { ordre: 3 } }
 const droitsPossibles = [
   { cle: 'can_confirm_doses', libelle: 'Confirmer ses prises' },
   { cle: 'can_manage_medications', libelle: 'Ajouter et modifier ses médicaments' },
-  { cle: 'can_manage_treatments', libelle: 'Saisir et modifier ses traitements' },
   { cle: 'can_manage_stock', libelle: 'Ajouter du stock (nouvelle boîte)' },
+  { cle: 'can_manage_treatments', libelle: 'Saisir et modifier ses traitements' },
 ]
 
 const estOuverte = (alerte) => alerte.status === 'new' || alerte.status === 'reviewed'
+
+// The one fact shown on a patient's card or row, most important first
+function faitPrincipal(patient) {
+  if (patient.niveau === 'inconnu') return { niveau: 'inconnu', texte: 'Suivi indisponible' }
+  if (patient.sansReponse.length > 0) {
+    return { niveau: 'urgent', texte: '{nombre} prise(s) sans réponse', valeurs: { nombre: patient.sansReponse.length } }
+  }
+  if (patient.alertesOuvertes.some((alerte) => alerte.type === 'low_stock' && alerte.severity === 'critical')) {
+    return { niveau: 'urgent', texte: 'Stock épuisé' }
+  }
+  if (patient.aConfirmer.length > 0) {
+    return { niveau: 'attention', texte: '{nombre} prise(s) à confirmer', valeurs: { nombre: patient.aConfirmer.length } }
+  }
+  if (patient.alertesOuvertes.length > 0) {
+    return { niveau: 'attention', texte: '{nombre} alerte(s) ouverte(s)', valeurs: { nombre: patient.alertesOuvertes.length } }
+  }
+  if (patient.total > 0 && patient.confirmees === patient.total) return { niveau: 'ok', texte: 'Toutes les prises confirmées' }
+  if (patient.total === 0) return { niveau: 'ok', texte: 'Aucune prise prévue aujourd’hui' }
+  return { niveau: 'ok', texte: 'Aucune alerte ouverte' }
+}
+
+function Fait({ patient }) {
+  const { t } = useLangue()
+  const fait = faitPrincipal(patient)
+  return <span className="acc-niveau" data-niveau={fait.niveau}>{t(fait.texte, fait.valeurs)}</span>
+}
 
 function resumerPatient(patient, fiche, horloge) {
   if (!fiche) return { ...patient, niveau: 'inconnu', alertesOuvertes: [], prises: [] }
@@ -125,13 +152,29 @@ function useSuivi(token, role, version) {
   return etat.cle === cle ? etat : { chargement: true }
 }
 
-export default function AccueilAccompagnement({ token, utilisateur, role, ouvrirPatient }) {
+export default function AccueilAccompagnement({ token, utilisateur, role, ouvrirPatient, versInvitations = 0 }) {
   const { t, locale } = useLangue()
   const [version, setVersion] = useState(0)
   const [maintenant] = useState(() => Date.now())
   const horloge = horlogeServeur(maintenant)
   const etat = useSuivi(token, role, version)
   const superviseur = role === 'supervisor'
+  const zoneInvitations = useRef(null)
+
+  // An invitation answered from the bell: reload invitations and patients
+  useEffect(() => {
+    const recharger = () => setVersion((valeur) => valeur + 1)
+    window.addEventListener('meditrack:invitation-answered', recharger)
+    return () => window.removeEventListener('meditrack:invitation-answered', recharger)
+  }, [])
+
+  // "Voir" on an invitation notification: bring the invitations into view
+  useEffect(() => {
+    if (versInvitations > 0) {
+      zoneInvitations.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+      zoneInvitations.current?.querySelector('h2')?.focus?.()
+    }
+  }, [versInvitations])
 
   const patients = (etat.patients ?? [])
     .map((patient, index) => resumerPatient(patient, etat.fiches[index], horloge))
@@ -190,6 +233,26 @@ export default function AccueilAccompagnement({ token, utilisateur, role, ouvrir
         ? t('{nombre} patient(s) demandent votre attention aujourd’hui.', { nombre: aSurveiller.length })
         : t('Tout est en ordre pour vos patients aujourd’hui.')
 
+  // Today's numbers (only from the files Laravel sent: nothing estimated)
+  const avecPlanning = patients.filter((patient) => patient.planningVisible)
+  const totalPrises = avecPlanning.reduce((somme, patient) => somme + patient.total, 0)
+  const prisesConfirmees = avecPlanning.reduce((somme, patient) => somme + patient.confirmees, 0)
+  const enAttente = avecPlanning.reduce((somme, patient) => somme + patient.aConfirmer.length + patient.sansReponse.length, 0)
+  const tuiles = [
+    { id: 'patients', icone: 'patients', valeur: patients.length, libelle: superviseur ? 'Patients suivis' : 'Patients accompagnés' },
+    {
+      id: 'prises', icone: 'confirmee', valeur: `${prisesConfirmees}/${totalPrises}`, libelle: 'Prises confirmées aujourd’hui',
+      progression: totalPrises > 0 ? Math.round((prisesConfirmees / totalPrises) * 100) : null,
+    },
+    { id: 'alertes', icone: 'alerte', valeur: alertes.length, libelle: 'Alertes ouvertes', ton: alertes.length > 0 ? 'attention' : undefined },
+    { id: 'attente', icone: 'horloge', valeur: enAttente, libelle: 'Prises en attente de réponse', ton: enAttente > 0 ? 'danger' : undefined },
+  ]
+
+  // Every patient's doses of the day, by time
+  const planningDuJour = avecPlanning
+    .flatMap((patient) => patient.prises.map((prise) => ({ ...prise, patient })))
+    .sort((a, b) => String(a.scheduled_at).localeCompare(String(b.scheduled_at)))
+
   const chargementOuErreur = (
     <>
       {etat.chargement && (
@@ -221,14 +284,34 @@ export default function AccueilAccompagnement({ token, utilisateur, role, ouvrir
       </header>
 
       {!superviseur && (
-        <InvitationsAccompagnement
-          token={token}
-          afficherGestion={false}
-          changement={() => setVersion((valeur) => valeur + 1)}
-        />
+        <div ref={zoneInvitations} className="acc-invitations" tabIndex={-1}>
+          <InvitationsAccompagnement
+            key={version}
+            token={token}
+            afficherGestion={false}
+            changement={() => setVersion((valeur) => valeur + 1)}
+          />
+        </div>
       )}
 
       {chargementOuErreur}
+
+      {!etat.chargement && !etat.erreur && patients.length > 0 && (
+        <ul className="acc-tuiles" aria-label={t('Aujourd’hui')}>
+          {tuiles.map((tuile) => (
+            <li key={tuile.id} className="acc-tuile" data-ton={tuile.ton}>
+              <span className="acc-tuile-icone"><IconeMediTrack nom={tuile.icone} /></span>
+              <div>
+                <strong>{tuile.valeur}</strong>
+                <span>{t(tuile.libelle)}</span>
+                {tuile.progression !== null && tuile.progression !== undefined && (
+                  <span className="mt-progression" aria-hidden="true"><span style={{ width: `${tuile.progression}%` }} /></span>
+                )}
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
 
       {!etat.chargement && !etat.erreur && patients.length > 0 && (
         superviseur ? (
@@ -278,7 +361,7 @@ export default function AccueilAccompagnement({ token, utilisateur, role, ouvrir
                     <button type="button" onClick={() => ouvrirPatient(patient.id)} data-niveau={patient.niveau}>
                       <span className="acc-suivi-nom">
                         <bdi>{patient.name}</bdi>
-                        <span className="acc-niveau" data-niveau={patient.niveau}>{t(niveaux[patient.niveau].libelle)}</span>
+                        <Fait patient={patient} />
                       </span>
                       {patient.planningVisible && patient.total > 0 && (
                         <span className="acc-suivi-progression">
@@ -300,42 +383,7 @@ export default function AccueilAccompagnement({ token, utilisateur, role, ouvrir
           </div>
         ) : (
           <>
-            {/* ---------- TUTOR A. To handle ---------- */}
-            <section className="mt-carte acc-bloc" aria-labelledby="acc-traiter-titre">
-              <div className="acc-bloc-entete">
-                <h2 id="acc-traiter-titre" className="mt-carte-titre">{t('À traiter')}</h2>
-                <span className="acc-compteur" data-vide={aTraiter.length === 0}>{aTraiter.length}</span>
-              </div>
-              {aTraiter.length === 0 ? (
-                <p className="acc-rassurant"><IconeMediTrack nom="confirmee" />{t('Rien à traiter pour le moment.')}</p>
-              ) : (
-                <ul className="acc-file">
-                  {aTraiter.map((element) => (
-                    <li key={element.cle} data-gravite={element.gravite}>
-                      <span className="acc-gravite" data-gravite={element.gravite}>{t(element.etiquette ?? gravites[element.gravite])}</span>
-                      <div className="acc-file-texte">
-                        <p className="acc-file-titre">
-                          <strong><bdi>{element.patient.name}</bdi></strong>
-                          <span> · {t(element.type)}</span>
-                        </p>
-                        <p>
-                          {element.description && t(element.description)}
-                          {element.description && element.medicament && ' · '}
-                          {element.medicament && <bdi>{element.medicament}</bdi>}
-                          {element.note && <span className="acc-file-note"> — {t(element.note)}</span>}
-                        </p>
-                        <p className="acc-file-meta"><time>{dateHeure(element.date)}</time></p>
-                      </div>
-                      <button className="mt-btn mt-btn--secondaire" type="button" onClick={element.ouvrir}>
-                        {t('Voir le dossier')}
-                      </button>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </section>
-
-            {/* ---------- TUTOR B. My patients ---------- */}
+            {/* ---------- TUTOR A. My patients (first) ---------- */}
             <section aria-labelledby="acc-cartes-titre">
               <h2 id="acc-cartes-titre" className="acc-section-titre">{t('Mes patients')}</h2>
               <ul className="acc-cartes">
@@ -352,6 +400,72 @@ export default function AccueilAccompagnement({ token, utilisateur, role, ouvrir
                 ))}
               </ul>
             </section>
+
+            <div className="acc-colonnes acc-colonnes--tuteur">
+              {/* ---------- TUTOR B. Priority alerts (all patients) ---------- */}
+              <section className="mt-carte acc-bloc" aria-labelledby="acc-traiter-titre">
+                <div className="acc-bloc-entete">
+                  <h2 id="acc-traiter-titre" className="mt-carte-titre">{t('Alertes prioritaires')}</h2>
+                  <span className="acc-compteur" data-vide={aTraiter.length === 0}>{aTraiter.length}</span>
+                </div>
+                {aTraiter.length === 0 ? (
+                  <p className="acc-rassurant"><IconeMediTrack nom="confirmee" />{t('Rien à traiter pour le moment.')}</p>
+                ) : (
+                  <ul className="acc-file">
+                    {aTraiter.map((element) => (
+                      <li key={element.cle} data-gravite={element.gravite}>
+                        <span className="acc-gravite" data-gravite={element.gravite}>{t(element.etiquette ?? gravites[element.gravite])}</span>
+                        <div className="acc-file-texte">
+                          <p className="acc-file-titre">
+                            <strong><bdi>{element.patient.name}</bdi></strong>
+                            <span> · {t(element.type)}</span>
+                          </p>
+                          <p>
+                            {element.description && t(element.description)}
+                            {element.description && element.medicament && ' · '}
+                            {element.medicament && <bdi>{element.medicament}</bdi>}
+                            {element.note && <span className="acc-file-note"> — {t(element.note)}</span>}
+                          </p>
+                          <p className="acc-file-meta"><time>{dateHeure(element.date)}</time></p>
+                        </div>
+                        <button className="mt-btn mt-btn--secondaire mt-btn--petit" type="button" onClick={element.ouvrir}>
+                          {t('Voir')}
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </section>
+
+              {/* ---------- TUTOR C. Today's schedule (all patients, by time) ---------- */}
+              <section className="mt-carte acc-bloc" aria-labelledby="acc-planning-titre">
+                <div className="acc-bloc-entete">
+                  <h2 id="acc-planning-titre" className="mt-carte-titre">{t('Planning du jour')}</h2>
+                  <span className="acc-compteur" data-vide={planningDuJour.length === 0}>{planningDuJour.length}</span>
+                </div>
+                {planningDuJour.length === 0 ? (
+                  <p className="acc-rassurant"><IconeMediTrack nom="calendrier" />{t('Aucune prise prévue aujourd’hui.')}</p>
+                ) : (
+                  <ul className="acc-planning">
+                    {planningDuJour.map((prise) => {
+                      const etatDose = etatPrise(prise, horloge)
+                      return (
+                        <li key={`${prise.patient.id}-${prise.id}`}>
+                          <button type="button" onClick={() => ouvrirPatient(prise.patient.id)}>
+                            <time className="acc-planning-heure">{String(prise.scheduled_at).slice(11, 16)}</time>
+                            <span className="acc-planning-texte">
+                              <strong><bdi>{prise.patient.name}</bdi></strong>
+                              <span><bdi>{prise.medication_name}</bdi></span>
+                            </span>
+                            <span className="acc-planning-etat" data-etat={etatDose}>{t(libellesEtat[etatDose] ?? etatDose)}</span>
+                          </button>
+                        </li>
+                      )
+                    })}
+                  </ul>
+                )}
+              </section>
+            </div>
           </>
         )
       )}
@@ -385,7 +499,7 @@ function CartePatient({ patient, lien, token, ouvrirPatient, recharger }) {
         <AvatarMediTrack nom={patient.name} />
         <div>
           <h3><bdi>{patient.name}</bdi></h3>
-          <span className="acc-niveau" data-niveau={patient.niveau}>{t(niveaux[patient.niveau].libelle)}</span>
+          <Fait patient={patient} />
         </div>
       </div>
 
@@ -438,6 +552,11 @@ function CartePatient({ patient, lien, token, ouvrirPatient, recharger }) {
         {patient.permissions?.can_manage_medications && (
           <button className="mt-btn mt-btn--secondaire mt-btn--petit" type="button" onClick={() => ouvrirPatient(patient.id, { vue: 'medicaments' })}>
             {t('Gérer ses médicaments')}
+          </button>
+        )}
+        {!patient.permissions?.can_manage_medications && patient.permissions?.can_manage_stock && (
+          <button className="mt-btn mt-btn--secondaire mt-btn--petit" type="button" onClick={() => ouvrirPatient(patient.id, { vue: 'medicaments' })}>
+            {t('Ajouter du stock')}
           </button>
         )}
       </div>

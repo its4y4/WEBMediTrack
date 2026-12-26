@@ -42,6 +42,10 @@ export default function EspacePatient({
       navigation={pages}
       pageActive={pageActive}
       ouvrirProfil={ouvrirProfil}
+      // Low-stock notification -> "Voir" opens Mes médicaments
+      ouvrirNotification={(notification) => {
+        if (notification.kind === 'low_stock') ouvrirMedicaments?.()
+      }}
       deconnexionReussie={deconnexionReussie}
       piedNavigation={(
         <div className="tableau-confidentialite">

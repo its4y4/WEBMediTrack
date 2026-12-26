@@ -47,6 +47,21 @@ class CareRelationship extends Model
         ];
     }
 
+    /**
+     * "Ajouter et modifier ses médicaments" INCLUDES "Ajouter du stock":
+     * someone who may edit a medication may obviously record a new box.
+     * Enforced here, on every save, so every check in the app stays simple.
+     * ("Ajouter du stock" alone remains possible: a lighter permission.)
+     */
+    protected static function booted(): void
+    {
+        static::saving(function (CareRelationship $link) {
+            if ($link->can_manage_medications) {
+                $link->can_manage_stock = true;
+            }
+        });
+    }
+
     public function isActive(): bool
     {
         return $this->status === self::STATUS_ACTIVE;
