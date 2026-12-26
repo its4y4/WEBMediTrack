@@ -24,6 +24,8 @@ const traces = {
   ajouter: <><path d="M12 5v14M5 12h14" /></>,
   fermer: <><path d="M6 6l12 12M18 6 6 18" /></>,
   menu: <><path d="M4 7h16M4 12h16M4 17h16" /></>,
+  telecharger: <><path d="M12 4v11M7 10l5 5 5-5M5 19h14" /></>,
+  corbeille: <><path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 12.5h9l1-12.5M10 11v5M14 11v5" /></>,
 }
 
 // Icons that show a direction: mirrored in right-to-left (Arabic)

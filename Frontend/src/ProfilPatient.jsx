@@ -153,7 +153,12 @@ export default function ProfilPatient({ token, deconnexionReussie, ...espace }) 
 
         {profil && (
           <div className="profil-grille-v2">
-            <ProfilCompte token={token} utilisateur={profil} mettreAJourUtilisateur={utilisateurModifie} />
+            <ProfilCompte
+              token={token}
+              utilisateur={profil}
+              mettreAJourUtilisateur={utilisateurModifie}
+              compteSupprime={espace.compteSupprime}
+            />
 
             <div className="compte">
               <PreferencesCompte key={idPatient} idPatient={idPatient} />

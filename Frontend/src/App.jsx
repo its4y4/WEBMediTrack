@@ -204,6 +204,12 @@ function MediTrack() {
     ouvrirPage('connexion')
   }
 
+  // "Supprimer mon compte" succeeded: back to the login page with a clear message
+  function compteSupprime() {
+    setMessageConnexion({ texte: 'Votre compte a été supprimé. Un e-mail de confirmation vous a été envoyé.', ton: 'succes' })
+    fermerSession()
+  }
+
   // "Mon profil" saved: the new name / language are used everywhere right away
   function mettreAJourUtilisateur(utilisateurModifie) {
     setLectureProfil({ utilisateur: utilisateurModifie })
@@ -229,6 +235,7 @@ function MediTrack() {
           message={message}
           deconnexionReussie={fermerSession}
           mettreAJourUtilisateur={mettreAJourUtilisateur}
+          compteSupprime={compteSupprime}
         />
       )
     }
@@ -254,6 +261,7 @@ function MediTrack() {
       ouvrirProfil: () => ouvrirPage('profil'),
       mettreAJourUtilisateur,
       deconnexionReussie: fermerSession,
+      compteSupprime,
     }
 
     const PageSuivi = pagesSuivi[page]

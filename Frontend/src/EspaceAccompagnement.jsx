@@ -26,6 +26,7 @@ export default function EspaceAccompagnement({
   message,
   deconnexionReussie,
   mettreAJourUtilisateur,
+  compteSupprime,
 }) {
   const { t } = useLangue()
   const [page, setPage] = useState('accueil')
@@ -118,10 +119,15 @@ export default function EspaceAccompagnement({
         <div className="profil-page-v2 mt-zone">
           <header className="profil-entete-v2">
             <h1>{t('Mon profil')}</h1>
-            <p>{t('Gérez vos informations et votre mot de passe.')}</p>
+            <p>{t('Gérez vos informations, votre mot de passe et vos données.')}</p>
           </header>
           <div className="profil-grille-v2 profil-grille-v2--seule">
-            <ProfilCompte token={token} utilisateur={utilisateur} mettreAJourUtilisateur={mettreAJourUtilisateur} />
+            <ProfilCompte
+              token={token}
+              utilisateur={utilisateur}
+              mettreAJourUtilisateur={mettreAJourUtilisateur}
+              compteSupprime={compteSupprime}
+            />
           </div>
         </div>
       )}

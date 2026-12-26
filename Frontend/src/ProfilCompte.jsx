@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react'
 import ChampMotDePasse from './ChampMotDePasse.jsx'
+import DonneesCompte from './DonneesCompte.jsx'
 import { appelerCompte } from './apiCompte.js'
 import { AvatarMediTrack, IconeMediTrack } from './IdentiteMediTrack.jsx'
 import { useLangue } from './langue.js'
@@ -9,12 +10,13 @@ import './ProfilCompte.css'
  * Account section of "Mon profil", the same for the 3 roles:
  *   1. personal information (name, phone, language) -> PATCH /api/me
  *   2. password change                              -> PUT /api/me/password
+ *   3-4. export my data / delete my account         -> DonneesCompte.jsx
  * The email (login) and the role (permissions) are shown but cannot be changed here.
  */
 
 const libellesRole = { patient: 'Patient', tutor: 'Tuteur', supervisor: 'Superviseur' }
 
-export default function ProfilCompte({ token, utilisateur, mettreAJourUtilisateur }) {
+export default function ProfilCompte({ token, utilisateur, mettreAJourUtilisateur, compteSupprime }) {
   const { t, changerLangue } = useLangue()
   const [infos, setInfos] = useState({ enCours: false, ton: '', message: '', erreurs: {} })
   const [secu, setSecu] = useState({ enCours: false, ton: '', message: '', erreurs: {} })
@@ -195,6 +197,8 @@ export default function ProfilCompte({ token, utilisateur, mettreAJourUtilisateu
           )}
         </form>
       </section>
+
+      <DonneesCompte token={token} utilisateur={utilisateur} role={role} compteSupprime={compteSupprime} />
     </div>
   )
 }
