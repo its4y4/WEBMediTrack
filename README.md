@@ -161,7 +161,7 @@ DB_PASSWORD=
 
 MAIL_MAILER=log                      # les e-mails sont écrits dans storage/logs/laravel.log
 
-VAPID_PUBLIC_KEY=...                 # clés Web Push (voir ci-dessous)
+VAPID_PUBLIC_KEY=...                 # clés Web Push 
 VAPID_PRIVATE_KEY=...
 VAPID_SUBJECT=...
 ```
@@ -184,7 +184,7 @@ Créer `Frontend/.env` :
 
 ```env
 VITE_API_URL=http://localhost:8000/api
-VITE_VAPID_PUBLIC_KEY=...            # la même clé publique que dans Backend/.env
+VITE_VAPID_PUBLIC_KEY=...            
 ```
 
 > Après chaque modification d'un `.env`, relancer `npm run dev` (frontend) ou `php artisan config:clear` puis `php artisan serve` (backend).
