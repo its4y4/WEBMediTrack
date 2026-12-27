@@ -192,6 +192,8 @@ class AccompagnementController extends Controller
             foreach (array_keys($permissions) as $permission) {
                 $permissions[$permission] = (bool) ($lien->{$permission} ?? false);
             }
+            // "Gérer les médicaments" includes adding stock
+            $permissions['can_manage_stock'] = $permissions['can_manage_stock'] || $permissions['can_manage_medications'];
         } elseif ($role === 'supervisor') {
             $autorise = DB::table('supervisor_assignments')
                 ->where('patient_id', $patientId)
@@ -228,6 +230,7 @@ class AccompagnementController extends Controller
                 'dose_records.id',
                 'medications.name as medication_name',
                 'medications.dosage',
+                'medications.form as medication_form',
                 'dose_records.scheduled_at',
                 DB::raw("DATE_FORMAT(dose_records.scheduled_at, '%H:%i:%s') as intake_time"),
                 'dose_records.status',

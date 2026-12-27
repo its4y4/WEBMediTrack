@@ -323,3 +323,15 @@
   .accompagnants-disposition { grid-template-columns: 1fr; }
   .mt-app .accompagnants.mt-zone .accompagnants-formulaire { position: static; }
 }
+
+/* "Ajouter du stock" ticked and locked when "médicaments" is allowed (it is included) */
+.accompagnants-autorisations label[data-inclus] {
+  cursor: default;
+  color: var(--mt-muted);
+  margin-inline-start: var(--mt-space-5);
+}
+
+.accompagnants-inclus {
+  color: var(--mt-muted);
+  font-size: var(--mt-text-sm);
+}

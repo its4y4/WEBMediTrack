@@ -4,6 +4,7 @@ namespace App\Notifications;
 
 use App\Models\User;
 use Illuminate\Notifications\Notification;
+use Illuminate\Support\Str;
 use NotificationChannels\WebPush\WebPushChannel;
 use NotificationChannels\WebPush\WebPushMessage;
 
@@ -41,9 +42,18 @@ class PatientDataChangedNotification extends Notification
 
     public function toWebPush(object $notifiable, $notification): WebPushMessage
     {
+        // The tutor's first name and WHAT kind of thing changed, never the medication
+        $prenom = Str::before(trim($this->author->name), ' ');
+        $quoi = match (Str::before($this->action, '.')) {
+            'treatment' => 'vos traitements',
+            'medication' => 'vos médicaments',
+            'stock' => 'votre stock',
+            default => 'votre suivi',
+        };
+
         return (new WebPushMessage)
-            ->title('MediTrack')
-            ->body('Un accompagnant a mis à jour votre suivi. Ouvrez MediTrack pour voir le détail.')
+            ->title(self::MESSAGES[$this->action][0] ?? 'Suivi modifié')
+            ->body("{$prenom} a mis à jour {$quoi}. Ouvrez MediTrack pour voir le détail.")
             ->icon('/icon-192.png') // PNG: phones do not show SVG icons in notifications
             ->tag('meditrack-suivi-modifie')
             ->renotify(true)

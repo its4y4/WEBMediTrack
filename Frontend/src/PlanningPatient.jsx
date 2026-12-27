@@ -643,7 +643,7 @@ function CartePrise({ prise, repondable, enCours, repondre }) {
             onClick={() => repondre(prise, 'taken')}
           >
             <IconeMediTrack nom="confirmee" />
-            {t(enCours === prise.dose_record_id ? 'Enregistrement…' : 'Confirmer la prise')}
+            {t(enCours === prise.dose_record_id ? 'Enregistrement…' : 'Je l’ai prise')}
           </button>
           <button
             className="mt-btn mt-btn--secondaire mt-btn--grand"
@@ -651,7 +651,8 @@ function CartePrise({ prise, repondable, enCours, repondre }) {
             disabled={occupe}
             onClick={() => repondre(prise, 'skipped')}
           >
-            {t('J’ai oublié')}
+            <IconeMediTrack nom="croix" />
+            {t('Pas prise')}
           </button>
         </div>
       )}

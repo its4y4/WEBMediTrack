@@ -3,6 +3,8 @@ const preferencesParDefaut = {
   afficherAlertesStock: true,
   // Off by default: once the patient turns it on, the home page stays simplified until they turn it off
   modeSimplifie: false,
+  // 'grand' (default: the readable size for older patients) or 'standard' (more compact)
+  tailleAffichage: 'grand',
 }
 
 function clePreferences(idPatient) {
@@ -18,6 +20,7 @@ export function lirePreferencesPatient(idPatient) {
       afficherRappels: preferences?.afficherRappels !== false,
       afficherAlertesStock: preferences?.afficherAlertesStock !== false,
       modeSimplifie: preferences?.modeSimplifie === true,
+      tailleAffichage: preferences?.tailleAffichage === 'standard' ? 'standard' : 'grand',
     }
   } catch {
     return preferencesParDefaut

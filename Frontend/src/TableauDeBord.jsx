@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
+import { libelleForme } from './formesMedicament.js'
 import { useLangue } from './langue.js'
 import StockAttention from './StockAttention.jsx'
 import IndicateurObservance from './IndicateurObservance.jsx'
 import EspacePatient from './EspacePatient.jsx'
-import { IconeMediTrack } from './IdentiteMediTrack.jsx'
+import { IconeForme, IconeMediTrack } from './IdentiteMediTrack.jsx'
 import { lirePreferencesPatient } from './preferencesPatient.js'
 import { completerHeuresConfirmation, priseConfirmeeEnRetard } from './retardPrise.js'
 import { urlApi } from './configApi.js'
@@ -27,7 +28,7 @@ function ActionsPrise({ prise, enCours, enregistrer, t, surFonce = false }) {
         onClick={() => enregistrer(prise, 'taken')}
       >
         <IconeMediTrack nom="confirmee" />
-        {t('Confirmer la prise')}
+        {t('Je l’ai prise')}
       </button>
 
       <button
@@ -36,7 +37,8 @@ function ActionsPrise({ prise, enCours, enregistrer, t, surFonce = false }) {
         disabled={enCours}
         onClick={() => enregistrer(prise, 'skipped')}
       >
-        {t('J’ai oublié')}
+        <IconeMediTrack nom="croix" />
+        {t('Pas prise')}
       </button>
     </div>
   )
@@ -354,6 +356,9 @@ export default function TableauDeBord({
 
               <div className="tdb-vedette-corps">
                 <time className="tdb-vedette-heure" dir="ltr">{priseVedette.scheduled_at.slice(11, 16)}</time>
+                <span className="tdb-forme" title={priseVedette.medication_form ? t(libelleForme(priseVedette.medication_form)) : undefined}>
+                  <IconeForme forme={priseVedette.medication_form} />
+                </span>
                 <div>
                   <h2 id="tdb-vedette-nom" className="tdb-vedette-nom"><bdi>{priseVedette.medication_name}</bdi></h2>
                   {priseVedette.dosage && <p className="tdb-vedette-dosage"><bdi>{priseVedette.dosage}</bdi></p>}
@@ -370,7 +375,7 @@ export default function TableauDeBord({
                     surFonce
                   />
                   <p className="tdb-vedette-aide">
-                    {t('Appuyez sur « Confirmer la prise » une fois le médicament pris.')}
+                    {t('Appuyez sur « Je l’ai prise » une fois le médicament pris.')}
                     {autresDues > 0 && <> {t('{nombre} autre(s) prise(s) à confirmer plus bas.', { nombre: autresDues })}</>}
                   </p>
                 </>
@@ -458,6 +463,7 @@ export default function TableauDeBord({
                       <div className="tdb-chrono-corps">
                         <div className="tdb-chrono-haut">
                           <p className="tdb-chrono-nom">
+                            <span className="tdb-forme tdb-forme--petite"><IconeForme forme={prise.medication_form} /></span>
                             <bdi>{prise.medication_name}</bdi>
                             {prise.dosage && <span> · <bdi>{prise.dosage}</bdi></span>}
                           </p>

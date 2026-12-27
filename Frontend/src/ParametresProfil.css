@@ -1,0 +1,260 @@
+/* "Mon profil" as a settings page (ParametresProfil.jsx): list of sections + selected section */
+.parametres {
+  display: grid;
+  grid-template-columns: minmax(280px, 360px) minmax(0, 1fr);
+  align-items: start;
+  gap: var(--mt-space-5);
+}
+
+/* ---------- Left: the list ---------- */
+.parametres-liste {
+  position: sticky;
+  top: calc(var(--mt-space-6) + 72px);
+  display: grid;
+  gap: var(--mt-space-2);
+  padding: var(--mt-space-3);
+  border: 1px solid var(--mt-line);
+  border-radius: var(--mt-radius-lg);
+  background: var(--mt-surface);
+  box-shadow: var(--mt-shadow-sm);
+}
+
+.parametres-identite {
+  display: flex;
+  align-items: center;
+  gap: var(--mt-space-3);
+  margin-bottom: var(--mt-space-2);
+  padding: var(--mt-space-3);
+  border-radius: var(--mt-radius-md);
+  background: var(--mt-bg);
+}
+
+.parametres-identite .tableau-avatar {
+  flex: none;
+  width: 52px;
+  height: 52px;
+  font-size: 1.05rem;
+}
+
+.parametres-identite > div {
+  display: grid;
+  justify-items: start;
+  gap: 2px;
+  min-width: 0;
+}
+
+.parametres-identite strong {
+  max-width: 100%;
+  overflow: hidden;
+  color: var(--mt-ink);
+  font-size: var(--mt-text-lg);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.parametres-identite span[dir="ltr"] {
+  max-width: 100%;
+  overflow: hidden;
+  color: var(--mt-muted);
+  font-size: var(--mt-text-sm);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.parametres-role {
+  margin-top: 4px;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: var(--mt-cream);
+  color: var(--mt-sage-deep);
+  font-size: var(--mt-text-xs);
+  font-weight: 700;
+}
+
+.mt-app .parametres-groupe h2 {
+  margin: var(--mt-space-3) var(--mt-space-3) var(--mt-space-1);
+  color: var(--mt-muted);
+  font-family: inherit;
+  font-size: var(--mt-text-xs);
+  font-weight: 700;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+
+.parametres-groupe ul {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mt-app .parametres-element {
+  display: flex;
+  align-items: center;
+  gap: var(--mt-space-3);
+  width: 100%;
+  min-height: 60px;
+  padding: var(--mt-space-2) var(--mt-space-3);
+  border: 0;
+  border-radius: var(--mt-radius-md);
+  background: transparent;
+  color: var(--mt-ink);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+  box-shadow: none;
+}
+
+.mt-app .parametres-element:hover {
+  background: var(--mt-bg);
+}
+
+.mt-app .parametres-element[aria-current="true"] {
+  background: var(--mt-cream);
+}
+
+.parametres-element > .meditrack-icone {
+  --icone-taille: 22px;
+  color: var(--mt-primary);
+}
+
+.parametres-element[data-danger] > .meditrack-icone,
+.parametres-element[data-danger] strong {
+  color: var(--mt-danger);
+}
+
+.parametres-element-texte {
+  display: grid;
+  flex: 1;
+  gap: 1px;
+  min-width: 0;
+}
+
+.parametres-element-texte strong {
+  font-size: var(--mt-text-base);
+  font-weight: 650;
+}
+
+.parametres-element-texte small {
+  color: var(--mt-muted);
+  font-size: var(--mt-text-sm);
+  line-height: 1.35;
+}
+
+.parametres-chevron .meditrack-icone {
+  --icone-taille: 18px;
+  color: var(--mt-muted);
+}
+
+.parametres-pied {
+  margin-top: var(--mt-space-2);
+  padding: var(--mt-space-3) var(--mt-space-3) var(--mt-space-1);
+  border-top: 1px solid var(--mt-line);
+}
+
+/* ---------- Right: the selected section ---------- */
+.parametres-detail {
+  display: grid;
+  gap: var(--mt-space-5);
+  min-width: 0;
+  padding: var(--mt-space-6);
+  border: 1px solid var(--mt-line);
+  border-radius: var(--mt-radius-lg);
+  background: var(--mt-surface);
+  box-shadow: var(--mt-shadow-sm);
+}
+
+.parametres-detail-entete {
+  padding-bottom: var(--mt-space-4);
+  border-bottom: 1px solid var(--mt-line);
+}
+
+.mt-app .parametres-detail-entete h2 {
+  margin: 0;
+  color: var(--mt-ink);
+  font-size: var(--mt-text-xl);
+  outline: none;
+}
+
+.mt-app .parametres-detail-entete[data-danger] h2 {
+  color: var(--mt-danger);
+}
+
+.mt-app .parametres-detail-entete p {
+  margin: var(--mt-space-1) 0 0;
+  color: var(--mt-muted);
+}
+
+.parametres-detail-contenu {
+  display: grid;
+  gap: var(--mt-space-5);
+  min-width: 0;
+}
+
+/* The section's blocks no longer need their own card: the panel is the card */
+.parametres-detail-contenu .compte-carte {
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+
+.parametres-detail-contenu .compte-carte + .compte-carte {
+  padding-top: var(--mt-space-5);
+  border-top: 1px solid var(--mt-line);
+}
+
+.mt-app .parametres-retour {
+  display: none;
+}
+
+/* ---------- Phone and small tablet: list first, then the section ---------- */
+@media (max-width: 860px) {
+  .parametres {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .parametres-liste {
+    position: static;
+  }
+
+  .parametres:not([data-detail]) .parametres-detail,
+  .parametres[data-detail] .parametres-liste {
+    display: none;
+  }
+
+  /* No "selected" highlight when only the list is visible */
+  .mt-app .parametres:not([data-detail]) .parametres-element[aria-current="true"] {
+    background: transparent;
+  }
+
+  .parametres-detail {
+    padding: var(--mt-space-4);
+  }
+
+  .mt-app .parametres-retour {
+    display: inline-flex;
+    align-items: center;
+    justify-self: start;
+    gap: var(--mt-space-2);
+    min-height: var(--mt-touch);
+    padding: 0 var(--mt-space-3);
+    border: 1px solid var(--mt-line);
+    border-radius: var(--mt-radius-md);
+    background: var(--mt-surface);
+    color: var(--mt-primary);
+    font: inherit;
+    font-weight: 650;
+    cursor: pointer;
+    box-shadow: none;
+  }
+
+  .parametres-retour-icone .meditrack-icone svg {
+    transform: scaleX(-1);
+  }
+
+  [dir="rtl"] .parametres-retour .parametres-retour-icone .meditrack-icone[data-miroir] svg {
+    transform: none;
+  }
+}

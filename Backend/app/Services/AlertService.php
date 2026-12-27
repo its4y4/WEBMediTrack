@@ -3,7 +3,10 @@
 namespace App\Services;
 
 use App\Models\Alert;
+use App\Models\CareRelationship;
 use App\Models\Medication;
+use App\Models\SupervisorAssignment;
+use App\Notifications\LowStockNotification;
 
 /**
  * Creates and resolves alerts automatically.
@@ -34,18 +37,24 @@ class AlertService
             $message = $this->lowStockMessage($medication);
 
             if ($openAlert === null) {
-                Alert::create([
+                $alert = Alert::create([
                     'patient_id' => $medication->patient_id,
                     'medication_id' => $medication->id,
                     'type' => Alert::TYPE_LOW_STOCK,
                     'severity' => $severity,
                     'message' => $message,
                 ]);
+                $this->notifyLowStock($medication, $alert); // once, when the alert appears
             } elseif ($openAlert->severity !== $severity || $openAlert->message !== $message) {
                 // Same open alert, updated to the current situation (e.g. "low" became "empty")
+                $devientEpuise = $severity === Alert::SEVERITY_CRITICAL && $openAlert->severity !== Alert::SEVERITY_CRITICAL;
                 $openAlert->severity = $severity;
                 $openAlert->message = $message;
                 $openAlert->save();
+
+                if ($devientEpuise) {
+                    $this->notifyLowStock($medication, $openAlert); // once more: the stock ran out
+                }
             }
 
             return;
@@ -56,6 +65,42 @@ class AlertService
                 $openAlert->review_comment = $resolutionNote;
             }
             $this->resolve($openAlert);
+        }
+    }
+
+    /**
+     * Tell the patient, their active tutors and assigned supervisors.
+     * A notification failure (e.g. push service down) must never break the stock
+     * change that triggered it: the alert itself is already saved.
+     */
+    private function notifyLowStock(Medication $medication, Alert $alert): void
+    {
+        try {
+            $medication->loadMissing('patient');
+            $patient = $medication->patient;
+            if ($patient === null) {
+                return;
+            }
+
+            $patient->notify(new LowStockNotification($medication, $alert, LowStockNotification::AUDIENCE_PATIENT));
+
+            CareRelationship::with('tutor')
+                ->where('patient_id', $patient->id)
+                ->where('status', CareRelationship::STATUS_ACTIVE)
+                ->get()
+                ->each(fn (CareRelationship $link) => $link->tutor?->notify(
+                    new LowStockNotification($medication, $alert, LowStockNotification::AUDIENCE_TUTOR)
+                ));
+
+            SupervisorAssignment::with('supervisor')
+                ->where('patient_id', $patient->id)
+                ->where('status', SupervisorAssignment::STATUS_ACTIVE)
+                ->get()
+                ->each(fn (SupervisorAssignment $assignment) => $assignment->supervisor?->notify(
+                    new LowStockNotification($medication, $alert, LowStockNotification::AUDIENCE_SUPERVISOR)
+                ));
+        } catch (\Throwable $erreur) {
+            report($erreur);
         }
     }
 

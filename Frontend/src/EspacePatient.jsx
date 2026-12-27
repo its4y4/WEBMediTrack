@@ -17,6 +17,7 @@ export default function EspacePatient({
   ouvrirAccompagnants,
   ouvrirProfil,
   deconnexionReussie,
+  tailleAffichage = 'grand',
   children,
 }) {
   const { t } = useLangue()
@@ -37,11 +38,17 @@ export default function EspacePatient({
       utilisateur={utilisateur}
       token={token}
       role="patient"
+      // "Standard" size: the same compact density as the tutor (DensiteAccompagnement.css)
+      densite={tailleAffichage === 'standard' ? 'compacte' : undefined}
       titreEspace="Espace patient"
       libelleCompte="Compte patient"
       navigation={pages}
       pageActive={pageActive}
       ouvrirProfil={ouvrirProfil}
+      // Low-stock notification -> "Voir" opens Mes médicaments
+      ouvrirNotification={(notification) => {
+        if (notification.kind === 'low_stock') ouvrirMedicaments?.()
+      }}
       deconnexionReussie={deconnexionReussie}
       piedNavigation={(
         <div className="tableau-confidentialite">

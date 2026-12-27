@@ -57,6 +57,8 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::patch('/me', [AccountController::class, 'update']);
     Route::put('/me/password', [AccountController::class, 'updatePassword'])
         ->middleware('throttle:6,1');
+    Route::get('/me/export', [AccountController::class, 'export'])->middleware('throttle:6,1');
+    Route::delete('/me', [AccountController::class, 'destroy'])->middleware('throttle:5,1');
 
     // Daily schedules
     Route::get('/schedules/today', [ScheduleController::class, 'today']);

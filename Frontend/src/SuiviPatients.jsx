@@ -4,6 +4,8 @@ import { priseConfirmeeEnRetard } from './retardPrise.js'
 import { estRepondable, etatPrise, horlogeServeur, libellesEtat } from './etatPrise.js'
 import './SuiviPatients.css'
 import { urlApi } from './configApi.js'
+import AjoutStock from './AjoutStock.jsx'
+import { teinteAvatar } from './teinteAvatar.js'
 import GestionPatientTuteur from './GestionPatientTuteur.jsx'
 import { IconeMediTrack } from './IdentiteMediTrack.jsx'
 import { useConfirmer } from './Confirmation.jsx'
@@ -123,7 +125,7 @@ export default function SuiviPatients({ token, role, patientInitial = null, aler
     <div className="sp mt-zone">
       <nav className="sp-liste" aria-labelledby="sp-liste-titre">
         <h2 id="sp-liste-titre">
-          {t(role === 'tutor' ? 'Patients autorisés' : 'Patients affectés')}
+          {t(role === 'tutor' ? 'Personnes accompagnées' : 'Patients affectés')}
           {listeValide && <span className="mt-badge" data-ton="neutre">{donnees.length}</span>}
         </h2>
 
@@ -139,11 +141,18 @@ export default function SuiviPatients({ token, role, patientInitial = null, aler
         )}
         {listeValide && donnees.length === 0 && <p className="sp-vide-texte">{t('Aucun patient à afficher.')}</p>}
 
-        {listeValide && donnees.length > 5 && (
-          <div className="mt-champ sp-recherche">
-            <label htmlFor="sp-recherche">{t('Rechercher un patient')}</label>
-            <input id="sp-recherche" type="search" value={recherche} onChange={(event) => setRecherche(event.target.value)} />
-          </div>
+        {listeValide && donnees.length > 1 && (
+          <label className="acc-recherche sp-recherche">
+            <span className="mt-visuellement-cache">{t('Rechercher par nom')}</span>
+            <IconeMediTrack nom="recherche" />
+            <input
+              id="sp-recherche"
+              type="search"
+              value={recherche}
+              placeholder={t('Rechercher par nom…')}
+              onChange={(event) => setRecherche(event.target.value)}
+            />
+          </label>
         )}
 
         {patient && (
@@ -156,7 +165,7 @@ export default function SuiviPatients({ token, role, patientInitial = null, aler
                   aria-pressed={patient.id === id}
                   onClick={() => setPatientChoisi(id)}
                 >
-                  <span className="sp-avatar" aria-hidden="true">{initiales(name)}</span>
+                  <span className="sp-avatar" data-teinte={teinteAvatar(name)} aria-hidden="true">{initiales(name)}</span>
                   <span className="sp-patient-texte">
                     <strong><bdi>{name}</bdi></strong>
                     {today && (
@@ -175,7 +184,7 @@ export default function SuiviPatients({ token, role, patientInitial = null, aler
                 </button>
               </li>
             ))}
-            {visibles.length === 0 && <li className="sp-vide-texte">{t('Aucun patient ne correspond à cette recherche.')}</li>}
+            {visibles.length === 0 && <li className="sp-vide-texte">{t('Aucune personne ne correspond à cette recherche.')}</li>}
           </ul>
         )}
       </nav>
@@ -236,6 +245,8 @@ function FichePatient({ patient, token, role, alerteCible = null, vueInitiale = 
           token={token}
           patient={patient}
           vue={gestion}
+          peutModifier={peutGererMedicaments}
+          peutAjouterStock={peutAjouterStock}
           retour={() => {
             setGestion(null)
             setVersion((valeur) => valeur + 1)
@@ -258,24 +269,29 @@ function FichePatient({ patient, token, role, alerteCible = null, vueInitiale = 
   return (
     <section className="sp-fiche" aria-labelledby="sp-fiche-titre">
       <header className="mt-carte sp-entete">
-        <span className="sp-avatar sp-avatar--grand" aria-hidden="true">{initiales(patient.name)}</span>
+        <span className="sp-avatar sp-avatar--grand" data-teinte={teinteAvatar(patient.name)} aria-hidden="true">{initiales(patient.name)}</span>
         <div className="sp-entete-texte">
           <h2 id="sp-fiche-titre" className="sp-fiche-nom"><bdi>{patient.name}</bdi></h2>
-          <p>{t(role === 'tutor' ? 'Vous accompagnez ce patient.' : 'Patient affecté à votre supervision.')}</p>
+          <p>{role === 'tutor'
+            ? t('Vous accompagnez {prenom}.', { prenom: patient.name.trim().split(/\s+/)[0] })
+            : t('Patient affecté à votre supervision.')}</p>
+          {/* The buttons on the right already show what is allowed; the full list stays one click away */}
           {role === 'tutor' && donnees?.permissions && (
-            <ul className="sp-droits" aria-label={t('Ce que le patient vous autorise à faire')}>
-              <li className="sp-droits-titre">{t('Vos autorisations :')}</li>
+            <details className="sp-droits-details">
+              <summary>{t('Voir mes autorisations ({nombre})', { nombre: permissionsAccordees.length })}</summary>
               {permissionsAccordees.length === 0 ? (
-                <li>{t('Consultation uniquement')}</li>
+                <p>{t('Consultation uniquement')}</p>
               ) : (
-                permissionsAccordees.map((cle) => (
-                  <li key={cle}><IconeMediTrack nom="confirmee" />{t(libellesPermissions[cle])}</li>
-                ))
+                <ul className="sp-droits">
+                  {permissionsAccordees.map((cle) => (
+                    <li key={cle}><IconeMediTrack nom="confirmee" />{t(libellesPermissions[cle])}</li>
+                  ))}
+                </ul>
               )}
-            </ul>
+            </details>
           )}
         </div>
-        {(peutGererTraitements || peutGererMedicaments) && (
+        {(peutGererTraitements || peutGererMedicaments || peutAjouterStock) && (
           <div className="sp-entete-actions">
             {peutGererTraitements && (
               <button type="button" className="mt-btn mt-btn--secondaire" onClick={() => setGestion('traitements')}>
@@ -287,6 +303,11 @@ function FichePatient({ patient, token, role, alerteCible = null, vueInitiale = 
                 <IconeMediTrack nom="medicaments" />{t('Gérer ses médicaments')}
               </button>
             )}
+            {!peutGererMedicaments && peutAjouterStock && (
+              <button type="button" className="mt-btn mt-btn--secondaire" onClick={() => setGestion('medicaments')}>
+                <IconeMediTrack nom="ajouter" />{t('Ajouter du stock')}
+              </button>
+            )}
           </div>
         )}
       </header>
@@ -295,11 +316,7 @@ function FichePatient({ patient, token, role, alerteCible = null, vueInitiale = 
         <p className="mt-alerte" data-ton="succes" role="status">{messageStock}</p>
       )}
 
-      {chargement && (
-        <div className="sp-tuiles" aria-hidden="true">
-          {[1, 2, 3, 4].map((n) => <div key={n} className="mt-squelette sp-tuile-squelette" />)}
-        </div>
-      )}
+      {chargement && <div className="mt-squelette sp-resume-squelette" aria-hidden="true" />}
       {chargement && <p className="mt-visuellement-cache" role="status">{t('Chargement du suivi…')}</p>}
       {erreur && <p className="mt-alerte" data-ton="danger" role="alert">{t(erreur)}</p>}
       {!chargement && !erreur && !donnees && (
@@ -309,14 +326,7 @@ function FichePatient({ patient, token, role, alerteCible = null, vueInitiale = 
 
       {donnees && onglets.length > 0 && (
         <>
-          <Resume
-            donnees={donnees}
-            nouvellesAlertes={nouvellesAlertes}
-            ouvrirAlertes={() => setOngletChoisi('alertes')}
-            token={token}
-            peutAjouterStock={peutAjouterStock}
-            stockAjoute={stockAjoute}
-          />
+          <Resume donnees={donnees} nouvellesAlertes={nouvellesAlertes} ouvrir={setOngletChoisi} />
 
           <div className="sp-onglets" role="tablist" aria-label={t('Sections du dossier')}>
             {onglets.map((element) => (
@@ -373,99 +383,70 @@ function FichePatient({ patient, token, role, alerteCible = null, vueInitiale = 
   )
 }
 
-// Four tiles that answer "how is this patient doing?" before any detail
-function Resume({ donnees, nouvellesAlertes, ouvrirAlertes, token, peutAjouterStock, stockAjoute }) {
+/*
+ * ONE summary line instead of four tiles: each item is a button that opens its tab,
+ * so the same information is never shown twice (tile + link + tab).
+ * Low stock opens the alerts, where "Ajouter du stock" is offered.
+ */
+function Resume({ donnees, nouvellesAlertes, ouvrir }) {
   const { t, locale } = useLangue()
   const planning = Array.isArray(donnees.planning) ? donnees.planning : null
-  const horloge = horlogeServeur()
   const prisesDuJour = planning?.filter((prise) => prise.status === 'taken').length ?? 0
-  const aConfirmer = planning?.filter((prise) => estRepondable(prise, horloge)).length ?? 0
-
   const semaine = donnees.resume?.semaine
   const totalSemaine = semaine ? semaine.taken + semaine.skipped + semaine.missed : 0
   const observance = totalSemaine > 0 ? Math.round((semaine.taken / totalSemaine) * 100) : null
   const stockFaible = Array.isArray(donnees.resume?.stock_faible) ? donnees.resume.stock_faible : null
+  const alertesVisibles = Array.isArray(donnees.alertes)
+
+  const elements = [
+    planning && {
+      id: 'jour', onglet: 'jour', icone: 'calendrier',
+      ton: planning.length > 0 && prisesDuJour === planning.length ? 'succes' : 'info',
+      texte: planning.length > 0
+        ? t('{pris}/{total} prises aujourd’hui', { pris: prisesDuJour, total: planning.length })
+        : t('Aucune prise aujourd’hui'),
+    },
+    semaine && {
+      id: 'semaine', onglet: 'historique', icone: 'historique',
+      ton: observance == null ? 'info' : observance >= 80 ? 'succes' : 'attention',
+      texte: observance == null
+        ? t('Pas encore de prise répondue')
+        : t('{pourcentage} % sur 7 jours', { pourcentage: observance.toLocaleString(locale) }),
+    },
+    alertesVisibles && {
+      id: 'alertes', onglet: 'alertes', icone: nouvellesAlertes > 0 ? 'alerte' : 'confirmee',
+      ton: nouvellesAlertes > 0 ? 'danger' : 'succes',
+      texte: nouvellesAlertes > 0
+        ? t('{nombre} alerte(s) à examiner', { nombre: nouvellesAlertes })
+        : t('Aucune nouvelle alerte'),
+    },
+    stockFaible && {
+      id: 'stock', onglet: stockFaible.length > 0 && alertesVisibles ? 'alertes' : null, icone: 'stock',
+      ton: stockFaible.length > 0 ? 'attention' : 'succes',
+      texte: stockFaible.length > 0
+        ? t('{nombre} stock(s) faible(s)', { nombre: stockFaible.length })
+        : t('Stock suffisant'),
+    },
+  ].filter(Boolean)
 
   return (
-    <dl className="sp-tuiles">
-      {planning && (
-        <div className="mt-carte sp-tuile">
-          <dt><IconeMediTrack nom="calendrier" />{t('Aujourd’hui')}</dt>
-          <dd>
-            <strong>{planning.length > 0 ? `${prisesDuJour}/${planning.length}` : '—'}</strong>
-            <span>{planning.length > 0 ? t('prises confirmées') : t('Aucune prise prévue')}</span>
-          </dd>
-          {planning.length > 0 && (
-            <div className="mt-progression" aria-hidden="true">
-              <span style={{ width: `${(prisesDuJour / planning.length) * 100}%` }} />
-            </div>
-          )}
-          {aConfirmer > 0 && <p className="sp-tuile-note" data-ton="attention">{t('{n} en attente de réponse', { n: aConfirmer })}</p>}
-        </div>
-      )}
-
-      {semaine && (
-        <div className="mt-carte sp-tuile">
-          <dt><IconeMediTrack nom="historique" />{t('7 derniers jours')}</dt>
-          <dd>
-            <strong>{observance == null ? '—' : `${observance.toLocaleString(locale)} %`}</strong>
-            <span>{observance == null ? t('Pas encore de prise répondue') : t('des prises confirmées')}</span>
-          </dd>
-          {observance != null && (
-            <div className="mt-progression" aria-hidden="true" data-ton={observance < 80 ? 'attention' : undefined}>
-              <span style={{ width: `${observance}%` }} />
-            </div>
-          )}
-          {semaine.skipped + semaine.missed > 0 && (
-            <p className="sp-tuile-note">
-              {t('{non} non prise(s) · {sans} sans réponse', { non: semaine.skipped, sans: semaine.missed })}
-            </p>
-          )}
-        </div>
-      )}
-
-      {Array.isArray(donnees.alertes) && (
-        <div className="mt-carte sp-tuile" data-ton={nouvellesAlertes > 0 ? 'danger' : undefined}>
-          <dt><IconeMediTrack nom="alerte" />{t('Alertes')}</dt>
-          <dd>
-            <strong>{nouvellesAlertes}</strong>
-            <span>{nouvellesAlertes > 0 ? t('nouvelle(s) à examiner') : t('Aucune nouvelle alerte')}</span>
-          </dd>
-          {nouvellesAlertes > 0 && (
-            <button type="button" className="mt-btn mt-btn--discret mt-btn--petit sp-tuile-lien" onClick={ouvrirAlertes}>
-              {t('Voir les alertes')}
+    <ul className="sp-resume" aria-label={t('Résumé')}>
+      {elements.map((element) => (
+        <li key={element.id}>
+          {element.onglet ? (
+            <button type="button" className="sp-resume-element" data-ton={element.ton} onClick={() => ouvrir(element.onglet)}>
+              <span className="sp-resume-icone"><IconeMediTrack nom={element.icone} /></span>
+              {element.texte}
             </button>
+          ) : (
+            <span className="sp-resume-element" data-ton={element.ton}>
+              <span className="sp-resume-icone"><IconeMediTrack nom={element.icone} /></span>
+              {element.texte}
+            </span>
           )}
-        </div>
-      )}
-
-      {stockFaible && (
-        <div className="mt-carte sp-tuile" data-ton={stockFaible.length > 0 ? 'attention' : undefined}>
-          <dt><IconeMediTrack nom="stock" />{t('Stock')}</dt>
-          <dd>
-            <strong>{stockFaible.length}</strong>
-            <span>{stockFaible.length > 0 ? t('médicament(s) en stock faible') : t('Tous les stocks sont suffisants')}</span>
-          </dd>
-          {stockFaible.length > 0 && (
-            <ul className="sp-stock">
-              {stockFaible.map((medicament) => (
-                <li key={medicament.id}>
-                  <div className="sp-stock-ligne">
-                    <bdi>{medicament.name}</bdi>
-                    <span>
-                      {Number(medicament.current_stock).toLocaleString(locale)} {t(medicament.stock_unit)}
-                    </span>
-                  </div>
-                  {peutAjouterStock && (
-                    <AjoutStock token={token} medicament={medicament} stockAjoute={stockAjoute} />
-                  )}
-                </li>
-              ))}
-            </ul>
-          )}
-        </div>
-      )}
-    </dl>
+        </li>
+      ))}
+    </ul>
   )
 }
 
@@ -631,6 +612,7 @@ function ListePrises({ titre, prises, historique = false, token, nomPatient, peu
                       disabled={enCours === prise.id}
                       onClick={() => repondre(prise, 'taken')}
                     >
+                      <IconeMediTrack nom="confirmee" />
                       {t('Confirmer la prise')}
                     </button>
                     <button
@@ -639,7 +621,8 @@ function ListePrises({ titre, prises, historique = false, token, nomPatient, peu
                       disabled={enCours === prise.id}
                       onClick={() => repondre(prise, 'skipped')}
                     >
-                      {t('Non prise')}
+                      <IconeMediTrack nom="croix" />
+                      {t('Pas prise')}
                     </button>
                   </div>
                 )}
@@ -792,97 +775,5 @@ function ListeAlertes({ alertes, token, peutExaminer, alerteCible = null, peutAj
         </>
       )}
     </section>
-  )
-}
-
-/**
- * "Ajouter du stock": a tutor records a new box for the patient.
- * Only shown with "can_manage_stock"; Laravel checks it again (MedicationPolicy::manageStock).
- * Adding only: the quantity must be positive, the stock can never be lowered from here.
- */
-function AjoutStock({ token, medicament, stockAjoute }) {
-  const { t } = useLangue()
-  const [ouvert, setOuvert] = useState(false)
-  const [quantite, setQuantite] = useState('')
-  const [enCours, setEnCours] = useState(false)
-  const [erreur, setErreur] = useState('')
-  const idChamp = `sp-stock-${medicament.id}`
-
-  async function enregistrer(event) {
-    event.preventDefault()
-    const nombre = Number(String(quantite).replace(',', '.'))
-
-    if (!(nombre > 0)) {
-      setErreur('Indiquez une quantité supérieure à 0.')
-      return
-    }
-
-    setEnCours(true)
-    setErreur('')
-
-    try {
-      const reponse = await fetch(`${urlApi}/stock/${medicament.id}/refill`, {
-        method: 'POST',
-        headers: {
-          Accept: 'application/json',
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${token}`,
-        },
-        body: JSON.stringify({ quantity: nombre }),
-      })
-      const resultat = await reponse.json().catch(() => ({}))
-
-      if (!reponse.ok) {
-        setErreur(resultat.errors?.quantity?.[0] ?? resultat.message ?? 'Impossible d’ajouter du stock.')
-        return
-      }
-
-      stockAjoute(t('Stock ajouté pour {nom} : +{quantite}. Le patient en est informé.', {
-        nom: medicament.name,
-        quantite: nombre.toLocaleString(),
-      }))
-    } catch {
-      setErreur('Impossible de joindre Laravel.')
-    } finally {
-      setEnCours(false)
-    }
-  }
-
-  if (!ouvert) {
-    return (
-      <button type="button" className="mt-btn mt-btn--secondaire mt-btn--petit sp-stock-bouton" onClick={() => setOuvert(true)}>
-        <IconeMediTrack nom="ajouter" />
-        {t('Ajouter du stock')}
-      </button>
-    )
-  }
-
-  return (
-    <form className="sp-stock-formulaire" onSubmit={enregistrer} noValidate>
-      <label htmlFor={idChamp}>
-        {t('Quantité ajoutée')} — <bdi>{medicament.name}</bdi>
-      </label>
-      <input
-        id={idChamp}
-        type="number"
-        inputMode="decimal"
-        min="0.01"
-        step="any"
-        value={quantite}
-        onChange={(event) => setQuantite(event.target.value)}
-        aria-invalid={erreur ? true : undefined}
-        aria-describedby={erreur ? `${idChamp}-erreur` : undefined}
-        autoFocus
-      />
-      {erreur && <p id={`${idChamp}-erreur`} className="sp-stock-erreur" role="alert">{t(erreur)}</p>}
-      <div className="sp-stock-boutons">
-        <button type="submit" className="mt-btn mt-btn--primaire mt-btn--petit" disabled={enCours}>
-          {t(enCours ? 'Enregistrement…' : 'Enregistrer')}
-        </button>
-        <button type="button" className="mt-btn mt-btn--discret mt-btn--petit" disabled={enCours} onClick={() => { setOuvert(false); setErreur('') }}>
-          {t('Annuler')}
-        </button>
-      </div>
-    </form>
   )
 }

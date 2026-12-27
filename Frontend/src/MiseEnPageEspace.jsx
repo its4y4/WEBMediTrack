@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import BoutonDeconnexion from './BoutonDeconnexion.jsx'
 import ClocheNotifications from './ClocheNotifications.jsx'
+import './DensiteAccompagnement.css'
 import { AvatarMediTrack, IconeMediTrack, LogoMediTrack } from './IdentiteMediTrack.jsx'
 import { SelecteurLangue } from './LangueMediTrack.jsx'
 import { useLangue } from './langue.js'
@@ -42,6 +43,8 @@ export default function MiseEnPageEspace({
   pageActive,
   ouvrirProfil,
   ouvrirPatients,
+  ouvrirNotification,
+  densite,
   deconnexionReussie,
   piedNavigation = null,
   children,
@@ -110,7 +113,7 @@ export default function MiseEnPageEspace({
   }, [panneauOuvert])
 
   // One link of the menu, drawn as: 'panneau' (title + description), 'barre' (title), 'rail' (icon + short label)
-  function lien({ id, titre, court, description, icone, ouvrir }, forme) {
+  function lien({ id, titre, court, description, icone, ouvrir, badge = 0 }, forme) {
     const actif = id === pageActive
     return (
       <button
@@ -128,6 +131,9 @@ export default function MiseEnPageEspace({
             <span className="mt-nav-libelle">{t(titre)}</span>
             {forme === 'panneau' && description && <span className="mt-nav-description">{t(description)}</span>}
           </span>
+        )}
+        {badge > 0 && (
+          <span className="mt-nav-badge" aria-label={t('{nombre} en attente', { nombre: badge })}>{badge}</span>
         )}
         {/* In the panel the words "Vous êtes ici" are added; in the sidebar the filled item is enough (aria-current) */}
         {actif && forme === 'panneau' && <span className="mt-nav-ici">{t('Vous êtes ici')}</span>}
@@ -157,7 +163,7 @@ export default function MiseEnPageEspace({
   }
 
   return (
-    <div className="mt-app tableau-de-bord" data-role={role ?? 'aucun'} data-navigation={avecNavigation ? mode : 'aucune'}>
+    <div className="mt-app tableau-de-bord" data-role={role ?? 'aucun'} data-densite={densite} data-navigation={avecNavigation ? mode : 'aucune'}>
       <a className="mt-lien-evitement" href="#contenu-principal">{t('Aller au contenu principal')}</a>
 
       <header className="mt-entete">
@@ -188,7 +194,13 @@ export default function MiseEnPageEspace({
             <SelecteurLangue />
           </div>
 
-          <ClocheNotifications token={token} role={role} ouvrirPatients={ouvrirPatients} idUtilisateur={utilisateur?.id} />
+          <ClocheNotifications
+            token={token}
+            role={role}
+            ouvrirPatients={ouvrirPatients}
+            ouvrirNotification={ouvrirNotification}
+            idUtilisateur={utilisateur?.id}
+          />
 
           <div className="mt-profil" ref={profilRef}>
             <button

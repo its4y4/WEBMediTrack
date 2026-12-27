@@ -127,17 +127,29 @@ function CasesAutorisations({ valeurs, changer, desactive, prefixe }) {
   return (
     <fieldset className="accompagnants-autorisations" disabled={desactive}>
       <legend>{t('Autorisations')}</legend>
-      {autorisationsVisibles.map(({ cle, libelle }) => (
-        <label key={cle} htmlFor={`${prefixe}-${cle}`}>
-          <input
-            id={`${prefixe}-${cle}`}
-            type="checkbox"
-            checked={valeurs[cle]}
-            onChange={(event) => changer({ ...valeurs, [cle]: event.target.checked })}
-          />
-          {t(libelle)}
-        </label>
-      ))}
+      {autorisationsVisibles.map(({ cle, libelle }) => {
+        // "Médicaments" includes "stock": the stock box is then ticked and locked
+        const inclus = cle === 'can_manage_stock' && valeurs.can_manage_medications
+        return (
+          <label key={cle} htmlFor={`${prefixe}-${cle}`} data-inclus={inclus || undefined}>
+            <input
+              id={`${prefixe}-${cle}`}
+              type="checkbox"
+              checked={inclus || valeurs[cle]}
+              disabled={inclus}
+              onChange={(event) => {
+                const suivant = { ...valeurs, [cle]: event.target.checked }
+                if (cle === 'can_manage_medications' && event.target.checked) suivant.can_manage_stock = true
+                changer(suivant)
+              }}
+            />
+            <span>
+              {t(libelle)}
+              {inclus && <small className="accompagnants-inclus"> {t('(inclus avec les médicaments)')}</small>}
+            </span>
+          </label>
+        )
+      })}
     </fieldset>
   )
 }

@@ -1,3 +1,5 @@
+import { teinteAvatar } from './teinteAvatar.js'
+
 // Logo, avatar and icons of MediTrack.
 // The icons are inline SVG drawings: they take the colour of the text around
 // them (currentColor), so they follow the palette, and arrows flip in Arabic.
@@ -24,6 +26,19 @@ const traces = {
   ajouter: <><path d="M12 5v14M5 12h14" /></>,
   fermer: <><path d="M6 6l12 12M18 6 6 18" /></>,
   menu: <><path d="M4 7h16M4 12h16M4 17h16" /></>,
+  telecharger: <><path d="M12 4v11M7 10l5 5 5-5M5 19h14" /></>,
+  croix: <><path d="M6.5 6.5l11 11M17.5 6.5l-11 11" /></>,
+  // Medication forms (shown next to the name: recognisable without reading)
+  'forme-comprime': <><circle cx="12" cy="12" r="7.5" /><path d="M7 17 17 7" /></>,
+  'forme-sirop': <><path d="M9.5 3.5h5M10.5 3.5v3L8 10v9a1.5 1.5 0 0 0 1.5 1.5h5A1.5 1.5 0 0 0 16 19v-9l-2.5-3.5v-3" /><path d="M8 13.5h8" /></>,
+  'forme-gouttes': <><path d="M12 3.5s-5.5 6.2-5.5 10a5.5 5.5 0 0 0 11 0c0-3.8-5.5-10-5.5-10Z" /></>,
+  'forme-injection': <><path d="m17 3.5 3.5 3.5M15.5 5l3.5 3.5M17.2 6.8 8.5 15.5l-3-3 8.7-8.7M9.5 9.5l1.5 1.5M12 7l1.5 1.5M5.5 15.5 3.5 20.5l5-2" /></>,
+  'forme-creme': <><path d="M8.5 3.5h7l-.8 3h-5.4Z" /><path d="M9.3 6.5 7.5 19.5a1 1 0 0 0 1 1h7a1 1 0 0 0 1-1L14.7 6.5" /><path d="M8.3 15.5h7.4" /></>,
+  'forme-inhalateur': <><path d="M9.5 3.5h4v5h-4Z" /><path d="M8 8.5h7l1 11H7Z" /><path d="M16 14h4v4h-4.6" /></>,
+  'forme-suppositoire': <><path d="M12 3.5c-2.8 0-4 4-4 7.5v9.5h8V11c0-3.5-1.2-7.5-4-7.5Z" /></>,
+  'forme-poudre': <><rect x="5" y="3.5" width="14" height="17" rx="2" /><path d="M5 8h14M9 13h6M9 16h4" /></>,
+  'forme-patch': <><rect x="3.5" y="7" width="17" height="10" rx="5" /><rect x="9" y="9.5" width="6" height="5" rx="1.2" /></>,
+  corbeille: <><path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 12.5h9l1-12.5M10 11v5M14 11v5" /></>,
 }
 
 // Icons that show a direction: mirrored in right-to-left (Arabic)
@@ -44,10 +59,21 @@ export function LogoMediTrack() {
   )
 }
 
-export function AvatarMediTrack({ nom }) {
+// colore: the person's own soft colour (teinteAvatar), for lists of people.
+// Without it: the MediTrack colour.
+export function AvatarMediTrack({ nom, colore = false }) {
   const initiales = nom.trim().split(/\s+/).slice(0, 2).map((mot) => mot.charAt(0)).join('').toUpperCase()
+  const teinte = colore ? teinteAvatar(nom) : undefined
 
-  return <bdi className="tableau-avatar" aria-hidden="true">{initiales}</bdi>
+  return <bdi className="tableau-avatar" data-teinte={teinte} aria-hidden="true">{initiales}</bdi>
+}
+
+// The picture of a medication's form (comprimé, sirop…); gélule = the capsule icon
+const formesDessinees = ['comprime', 'sirop', 'gouttes', 'injection', 'creme', 'inhalateur', 'suppositoire', 'poudre', 'patch']
+
+export function IconeForme({ forme }) {
+  const nom = formesDessinees.includes(forme) ? `forme-${forme}` : 'medicaments'
+  return <IconeMediTrack nom={nom} />
 }
 
 export function IconeMediTrack({ nom }) {

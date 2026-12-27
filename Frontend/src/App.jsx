@@ -96,6 +96,8 @@ function MediTrack() {
   })
   // Increases on every navigation: re-clicking the current menu entry brings back the page's main view
   const [visite, setVisite] = useState(0)
+  // +1 when a display preference changes (e.g. the size): App reads it again, without changing page
+  const [, setVersionPreferences] = useState(0)
   // Message shown above the login form: { texte, ton: 'succes'|'attention', renvoi: offer a new link }
   const [messageConnexion, setMessageConnexion] = useState(() => retourVerification ?? { texte: '', ton: 'succes' })
 
@@ -204,6 +206,12 @@ function MediTrack() {
     ouvrirPage('connexion')
   }
 
+  // "Supprimer mon compte" succeeded: back to the login page with a clear message
+  function compteSupprime() {
+    setMessageConnexion({ texte: 'Votre compte a été supprimé. Un e-mail de confirmation vous a été envoyé.', ton: 'succes' })
+    fermerSession()
+  }
+
   // "Mon profil" saved: the new name / language are used everywhere right away
   function mettreAJourUtilisateur(utilisateurModifie) {
     setLectureProfil({ utilisateur: utilisateurModifie })
@@ -229,6 +237,7 @@ function MediTrack() {
           message={message}
           deconnexionReussie={fermerSession}
           mettreAJourUtilisateur={mettreAJourUtilisateur}
+          compteSupprime={compteSupprime}
         />
       )
     }
@@ -240,11 +249,20 @@ function MediTrack() {
       ouvrirPage('tableauDeBord') // also re-renders App, which reads the new value
     }
 
+    // Display size: 'grand' by default (older patients), 'standard' = the compact density
+    const tailleAffichage = lirePreferencesPatient(utilisateur.id).tailleAffichage
+    const choisirTailleAffichage = (taille) => {
+      modifierPreferencePatient(utilisateur.id, 'tailleAffichage', taille)
+      setVersionPreferences((nombre) => nombre + 1)
+    }
+
     const espace = {
       utilisateur,
       token,
       modeSimplifie,
       choisirModeSimplifie,
+      tailleAffichage,
+      choisirTailleAffichage,
       ouvrirTableauDeBord: () => ouvrirPage('tableauDeBord'),
       ouvrirPlanning: () => ouvrirPage('planning'),
       ouvrirTraitements: () => ouvrirPage('traitements'),
@@ -254,6 +272,7 @@ function MediTrack() {
       ouvrirProfil: () => ouvrirPage('profil'),
       mettreAJourUtilisateur,
       deconnexionReussie: fermerSession,
+      compteSupprime,
     }
 
     const PageSuivi = pagesSuivi[page]

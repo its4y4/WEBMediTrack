@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Models\CareRelationship;
 use App\Models\DoseRecord;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -18,6 +19,7 @@ class NotificationController extends Controller
      * GET /api/notifications : my latest notifications + unread count.
      * For a dose notification, "dose_open" says if the dose can still be answered
      * (so the app never shows "J'ai pris" for a dose already answered).
+     * For an invitation, "invitation_pending" says if it can still be accepted or declined.
      */
     public function index(Request $request): JsonResponse
     {
@@ -27,7 +29,15 @@ class NotificationController extends Controller
         $doseIds = $notifications->pluck('data.dose_record_id')->filter()->unique()->values();
         $doses = DoseRecord::whereIn('id', $doseIds)->get(['id', 'status', 'scheduled_at'])->keyBy('id');
 
-        $data = $notifications->map(function ($notification) use ($doses) {
+        // Invitations still waiting for MY answer (so Accepter/Refuser disappear once answered)
+        $linkIds = $notifications->pluck('data.care_relationship_id')->filter()->unique()->values();
+        $pendingLinks = CareRelationship::whereIn('id', $linkIds)
+            ->where('tutor_id', $user->id)
+            ->where('status', CareRelationship::STATUS_PENDING)
+            ->pluck('id')
+            ->flip();
+
+        $data = $notifications->map(function ($notification) use ($doses, $pendingLinks) {
             $donnees = $notification->data;
             $dose = isset($donnees['dose_record_id']) ? $doses->get($donnees['dose_record_id']) : null;
 
@@ -46,6 +56,10 @@ class NotificationController extends Controller
                 'dose_record_id' => $donnees['dose_record_id'] ?? null,
                 'patient_id' => $donnees['patient_id'] ?? null,
                 'alert_id' => $donnees['alert_id'] ?? null,
+                'medication_id' => $donnees['medication_id'] ?? null,
+                'care_relationship_id' => $donnees['care_relationship_id'] ?? null,
+                'invitation_pending' => isset($donnees['care_relationship_id'])
+                    && $pendingLinks->has($donnees['care_relationship_id']),
                 'dose_status' => $dose?->status,
                 'dose_open' => $doseOpen,
                 'read_at' => $notification->read_at?->toIso8601String(),

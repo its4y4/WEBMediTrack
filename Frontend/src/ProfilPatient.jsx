@@ -2,7 +2,8 @@ import { useEffect, useState } from 'react'
 import BoutonDeconnexion from './BoutonDeconnexion.jsx'
 import EspacePatient from './EspacePatient.jsx'
 import { IconeMediTrack } from './IdentiteMediTrack.jsx'
-import ProfilCompte from './ProfilCompte.jsx'
+import ParametresProfil from './ParametresProfil.jsx'
+import { groupesDuCompte } from './groupesCompte.jsx'
 import { useLangue } from './langue.js'
 import { enregistrerPreferencesPatient, lirePreferencesPatient } from './preferencesPatient.js'
 import './ProfilPatient.css'
@@ -36,7 +37,7 @@ function PreferencesCompte({ idPatient }) {
 
   return (
     <section className="mt-carte compte-carte" aria-labelledby="profil-preferences-titre">
-      <h2 id="profil-preferences-titre" className="mt-carte-titre">{t('Affichage du tableau de bord')}</h2>
+      <h3 id="profil-preferences-titre" className="compte-sous-titre">{t('Tableau de bord')}</h3>
       <p className="compte-explication">{t('Ces réglages sont enregistrés dans ce navigateur.')}</p>
 
       <form className="compte-formulaire" onSubmit={enregistrer}>
@@ -139,7 +140,7 @@ export default function ProfilPatient({ token, deconnexionReussie, ...espace }) 
       <div className="profil-page-v2 mt-zone">
         <header className="profil-entete-v2">
           <h1>{t('Mon profil')}</h1>
-          <p>{t('Gérez vos informations, votre mot de passe et l’affichage de MediTrack.')}</p>
+          <p>{t('Gérez votre compte, vos préférences et vos données.')}</p>
         </header>
 
         {message && (
@@ -152,45 +153,83 @@ export default function ProfilPatient({ token, deconnexionReussie, ...espace }) 
         )}
 
         {profil && (
-          <div className="profil-grille-v2">
-            <ProfilCompte token={token} utilisateur={profil} mettreAJourUtilisateur={utilisateurModifie} />
-
-            <div className="compte">
-              <PreferencesCompte key={idPatient} idPatient={idPatient} />
-
-              <section className="mt-carte compte-carte" aria-labelledby="profil-acces-titre">
-                <h2 id="profil-acces-titre" className="mt-carte-titre">{t('Confidentialité et accès')}</h2>
-                <p className="compte-explication">{t('Seules les personnes autorisées peuvent accéder à vos informations.')}</p>
-                <button className="mt-btn mt-btn--secondaire" type="button" onClick={espace.ouvrirAccompagnants}>
-                  <IconeMediTrack nom="patients" />
-                  {t('Gérer mes accompagnants')}
-                </button>
-              </section>
-
-              <section className="mt-carte compte-carte" aria-labelledby="profil-mode-titre">
-                <h2 id="profil-mode-titre" className="mt-carte-titre">{t('Mode simplifié')}</h2>
-                <p className="compte-explication">{t('Un affichage plus lisible, centré sur les prises du jour.')}</p>
-                {espace.modeSimplifie ? (
+          <ParametresProfil
+            utilisateur={profil}
+            groupes={groupesDuCompte({
+              token,
+              utilisateur: profil,
+              mettreAJourUtilisateur: utilisateurModifie,
+              compteSupprime: espace.compteSupprime,
+              preferences: [{
+                id: 'affichage',
+                titre: 'Affichage',
+                resume: 'Taille, tableau de bord et mode simplifié',
+                icone: 'tableau',
+                contenu: (
                   <>
-                    <p className="mt-alerte" data-ton="succes" role="status">
-                      {t('Activé : votre accueil reste en mode simplifié, même après une reconnexion.')}
-                    </p>
-                    <button className="mt-btn mt-btn--secondaire" type="button" onClick={() => espace.choisirModeSimplifie(false)}>
-                      {t('Revenir à l’affichage normal')}
-                    </button>
+                    {/* Applied at once (no "Enregistrer"): the patient sees the result immediately */}
+                    <section className="mt-carte compte-carte" aria-labelledby="profil-taille-titre">
+                      <h3 id="profil-taille-titre" className="compte-sous-titre">{t('Taille de l’affichage')}</h3>
+                      <p className="compte-explication">{t('« Grand » agrandit les espaces et les boutons. « Standard » montre plus d’informations à l’écran. Le texte reste lisible dans les deux cas.')}</p>
+                      <fieldset className="compte-langues">
+                        <legend className="mt-visuellement-cache">{t('Taille de l’affichage')}</legend>
+                        {[['grand', 'Grand (recommandé)'], ['standard', 'Standard']].map(([valeur, libelle]) => (
+                          <label key={valeur} className="compte-langue">
+                            <input
+                              type="radio"
+                              name="taille-affichage"
+                              value={valeur}
+                              checked={(espace.tailleAffichage ?? 'grand') === valeur}
+                              onChange={() => espace.choisirTailleAffichage?.(valeur)}
+                            />
+                            <span>{t(libelle)}</span>
+                          </label>
+                        ))}
+                      </fieldset>
+                    </section>
+                    <section className="mt-carte compte-carte" aria-labelledby="profil-mode-titre">
+                      <h3 id="profil-mode-titre" className="compte-sous-titre">{t('Mode simplifié')}</h3>
+                      <p className="compte-explication">{t('Un affichage plus lisible, centré sur les prises du jour.')}</p>
+                      {espace.modeSimplifie ? (
+                        <>
+                          <p className="mt-alerte" data-ton="succes" role="status">
+                            {t('Activé : votre accueil reste en mode simplifié, même après une reconnexion.')}
+                          </p>
+                          <button className="mt-btn mt-btn--secondaire" type="button" onClick={() => espace.choisirModeSimplifie(false)}>
+                            {t('Revenir à l’affichage normal')}
+                          </button>
+                        </>
+                      ) : (
+                        <button className="mt-btn mt-btn--primaire" type="button" onClick={() => espace.choisirModeSimplifie(true)}>
+                          {t('Activer le mode simplifié')}
+                        </button>
+                      )}
+                    </section>
+                    <PreferencesCompte key={idPatient} idPatient={idPatient} />
                   </>
-                ) : (
-                  <button className="mt-btn mt-btn--primaire" type="button" onClick={() => espace.choisirModeSimplifie(true)}>
-                    {t('Activer le mode simplifié')}
-                  </button>
-                )}
-              </section>
-
-              <div className="compte-deconnexion">
-                <BoutonDeconnexion token={token} deconnexionReussie={deconnexionReussie} />
-              </div>
-            </div>
-          </div>
+                ),
+              }],
+              confidentialite: [{
+                id: 'acces',
+                titre: 'Accès à vos informations',
+                resume: 'Accompagnants et superviseurs',
+                icone: 'patients',
+                contenu: (
+                  <div className="compte-formulaire">
+                    <p className="compte-explication">{t('Seules les personnes autorisées peuvent accéder à vos informations.')}</p>
+                    <p className="compte-explication">{t('Invitez un proche, choisissez ce qu’il peut faire et retirez son accès à tout moment.')}</p>
+                    <div>
+                      <button className="mt-btn mt-btn--secondaire" type="button" onClick={espace.ouvrirAccompagnants}>
+                        <IconeMediTrack nom="patients" />
+                        {t('Gérer mes accompagnants')}
+                      </button>
+                    </div>
+                  </div>
+                ),
+              }],
+            })}
+            pied={<div className="compte-deconnexion"><BoutonDeconnexion token={token} deconnexionReussie={deconnexionReussie} /></div>}
+          />
         )}
       </div>
     </EspacePatient>

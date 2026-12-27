@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { IconeMediTrack } from './IdentiteMediTrack.jsx'
 import { useLangue } from './langue.js'
 import { urlApi } from './configApi.js'
 import BoutonNotificationsPush from './BoutonNotificationsPush.jsx'
@@ -33,7 +34,7 @@ function afficherHeure(dateIso, locale) {
     : { dateStyle: 'short', timeStyle: 'short' }).format(date)
 }
 
-export default function ClocheNotifications({ token, role, affichage = 'cloche', ouvrirPatients, idUtilisateur }) {
+export default function ClocheNotifications({ token, role, affichage = 'cloche', ouvrirPatients, ouvrirNotification, idUtilisateur }) {
   const confirmer = useConfirmer()
   const { t, locale } = useLangue()
   const [notifications, setNotifications] = useState(null)
@@ -198,10 +199,45 @@ export default function ClocheNotifications({ token, role, affichage = 'cloche',
     }
   }
 
+  // "Voir": the space decides where to go (the patient's file on the alert,
+  // the invitations, Mes médicaments…); otherwise the patients page
   function voir(notification) {
     marquerLue(notification)
     setOuvert(false)
-    ouvrirPatients?.()
+    if (ouvrirNotification) ouvrirNotification(notification)
+    else ouvrirPatients?.()
+  }
+
+  // Tutor: accept or decline an invitation right from the notification
+  async function repondreInvitation(notification, decision) {
+    if (decision === 'decline') {
+      const accord = await confirmer({
+        titre: 'Refuser l’invitation',
+        message: t('Vous ne pourrez pas suivre ce patient, sauf s’il vous invite à nouveau.'),
+        confirmer: 'Oui, refuser',
+      })
+      if (!accord) return
+    }
+
+    setEnCours(notification.id)
+    setMessage('')
+
+    try {
+      const reponse = await appeler(`/care-links/${notification.care_relationship_id}/${decision}`, { method: 'POST' })
+      const resultat = await reponse.json().catch(() => ({}))
+      setMessage(resultat.message ?? (reponse.ok ? '' : 'Réponse impossible.'))
+
+      if (reponse.ok) {
+        await marquerLue(notification)
+        // The home page (invitations + patients) reloads right away
+        window.dispatchEvent(new Event('meditrack:invitation-answered'))
+      }
+      recharger()
+    } catch {
+      setMessage('Impossible de joindre Laravel.')
+    } finally {
+      setEnCours(null)
+    }
   }
 
   const liste = (
@@ -227,7 +263,9 @@ export default function ClocheNotifications({ token, role, affichage = 'cloche',
           {notifications.map((notification) => {
             const peutRepondre = notification.actions.includes('answer_dose') && notification.dose_open
             const reponseDejaDonnee = notification.actions.includes('answer_dose') && !notification.dose_open
-            const peutVoir = notification.actions.includes('view_patient') || notification.actions.includes('view_alert')
+            const peutVoir = ['view_patient', 'view_alert', 'view_invitation', 'view_medications']
+              .some((action) => notification.actions.includes(action))
+            const invitationOuverte = notification.actions.includes('answer_invitation') && notification.invitation_pending
 
             return (
               <li key={notification.id} data-non-lue={!notification.read_at}>
@@ -248,6 +286,7 @@ export default function ClocheNotifications({ token, role, affichage = 'cloche',
                         disabled={enCours === notification.id}
                         onClick={() => repondre(notification, 'taken')}
                       >
+                        <IconeMediTrack nom="confirmee" />
                         {t(role === 'tutor' ? 'Confirmer la prise' : 'Je l’ai prise')}
                       </button>
                       <button
@@ -255,7 +294,8 @@ export default function ClocheNotifications({ token, role, affichage = 'cloche',
                         disabled={enCours === notification.id}
                         onClick={() => repondre(notification, 'skipped')}
                       >
-                        {t(role === 'tutor' ? 'Non prise' : 'Je ne l’ai pas prise')}
+                        <IconeMediTrack nom="croix" />
+                        {t('Pas prise')}
                       </button>
                     </>
                   )}
@@ -266,13 +306,33 @@ export default function ClocheNotifications({ token, role, affichage = 'cloche',
                     </span>
                   )}
 
-                  {peutVoir && ouvrirPatients && (
+                  {invitationOuverte && (
+                    <>
+                      <button
+                        type="button"
+                        className="notifications-principal"
+                        disabled={enCours === notification.id}
+                        onClick={() => repondreInvitation(notification, 'accept')}
+                      >
+                        {t('Accepter')}
+                      </button>
+                      <button
+                        type="button"
+                        disabled={enCours === notification.id}
+                        onClick={() => repondreInvitation(notification, 'decline')}
+                      >
+                        {t('Refuser')}
+                      </button>
+                    </>
+                  )}
+
+                  {peutVoir && (ouvrirNotification || ouvrirPatients) && (
                     <button type="button" onClick={() => voir(notification)}>
                       {t('Voir')}
                     </button>
                   )}
 
-                  {!notification.read_at && !peutRepondre && (
+                  {!notification.read_at && !peutRepondre && !invitationOuverte && (
                     <button type="button" className="notifications-lien" onClick={() => marquerLue(notification)}>
                       {t('Marquer comme lu')}
                     </button>

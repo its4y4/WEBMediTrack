@@ -1,0 +1,126 @@
+/* Tutor: a patient's medications (GestionPatientTuteur.jsx) */
+.gestion-patient-avis {
+  margin: 0 0 var(--mt-space-4);
+  padding: var(--mt-space-3) var(--mt-space-4);
+  border-radius: var(--mt-radius-md);
+  background: var(--mt-cream);
+  color: var(--mt-ink);
+}
+
+.gpt-medicaments {
+  display: grid;
+  gap: var(--mt-space-4);
+}
+
+.gpt-entete {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--mt-space-3);
+}
+
+.mt-app .gpt-titre {
+  margin: 0;
+  color: var(--mt-ink);
+  font-family: inherit;
+  font-size: var(--mt-text-xl);
+  font-weight: 700;
+}
+
+.gpt-actions,
+.gpt-carte-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--mt-space-2);
+}
+
+.gpt-actions .mt-btn .meditrack-icone {
+  margin-inline-end: var(--mt-space-2);
+}
+
+.mt-app .gpt-message {
+  margin: 0;
+  color: var(--mt-muted);
+}
+
+.gpt-liste {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: var(--mt-space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.gpt-carte {
+  display: grid;
+  align-content: start;
+  gap: var(--mt-space-3);
+  padding: var(--mt-space-4);
+  border: 1px solid var(--mt-line);
+  border-radius: var(--mt-radius-lg);
+  background: var(--mt-surface);
+  box-shadow: var(--mt-shadow-sm);
+}
+
+.gpt-carte[data-faible] {
+  border-color: #EBCB8B;
+}
+
+.gpt-carte-haut {
+  display: flex;
+  align-items: center;
+  gap: var(--mt-space-3);
+}
+
+.gpt-carte-haut > div {
+  display: grid;
+  min-width: 0;
+}
+
+.gpt-carte-haut strong {
+  color: var(--mt-ink);
+  font-size: var(--mt-text-lg);
+}
+
+.gpt-detail {
+  color: var(--mt-muted);
+  font-size: var(--mt-text-sm);
+}
+
+.gpt-icone {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  background: var(--mt-cream);
+  color: var(--mt-primary);
+}
+
+.mt-app .gpt-stock {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--mt-space-2);
+  margin: 0;
+  padding: var(--mt-space-2) var(--mt-space-3);
+  border-radius: var(--mt-radius-sm);
+  background: var(--mt-bg);
+}
+
+.gpt-stock > span:first-child {
+  color: var(--mt-muted);
+  font-size: var(--mt-text-sm);
+}
+
+.gpt-stock strong {
+  color: var(--mt-ink);
+}
+
+.gpt-carte-actions .sp-stock-formulaire {
+  width: 100%;
+}

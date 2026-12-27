@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
+import { IconeMediTrack } from './IdentiteMediTrack.jsx'
 import { useLangue } from './langue.js'
 import { appelerCareLinks, autorisationsVisibles } from './apiAccompagnants.js'
 import './Accompagnants.css'
@@ -32,7 +33,8 @@ function ListeAutorisations({ permissions }) {
  * The permissions are chosen by the patient only: here they are read-only.
  */
 // afficherGestion=false: the home page shows permissions and "stop" inside each patient card instead
-export default function InvitationsAccompagnement({ token, changement, afficherGestion = true }) {
+// afficherVide: the Invitations page says so when there is nothing to answer
+export default function InvitationsAccompagnement({ token, changement, afficherGestion = true, afficherVide = false }) {
   const { t } = useLangue()
   const [liens, setLiens] = useState(null)
   const [erreur, setErreur] = useState('')
@@ -82,6 +84,14 @@ export default function InvitationsAccompagnement({ token, changement, afficherG
     <div className="accompagnants">
       {message && <p role="status" className="accompagnants-message">{t(message)}</p>}
       {erreur && <p role="alert">{t(erreur)}</p>}
+
+      {afficherVide && liens !== null && invitations.length === 0 && (
+        <div className="mt-vide">
+          <IconeMediTrack nom="notifications" />
+          <strong>{t('Aucune invitation en attente.')}</strong>
+          <p>{t('Quand une personne vous invite depuis son espace « Mes accompagnants », son invitation apparaît ici.')}</p>
+        </div>
+      )}
 
       {invitations.length > 0 && (
         <section className="tableau-carte" aria-labelledby="tuteur-invitations">

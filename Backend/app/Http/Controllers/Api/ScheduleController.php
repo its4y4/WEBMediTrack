@@ -121,6 +121,7 @@ class ScheduleController extends Controller
                 'dose_records.id',
                 'medications.name as medication_name',
                 'medications.dosage',
+                'medications.form as medication_form', // the form's picture helps those who read with difficulty
                 'dose_records.scheduled_at',
                 'dose_records.status',
             ]);

@@ -428,3 +428,78 @@
   .sp-onglet { flex: 1 0 auto; justify-content: center; gap: .35rem; padding: 0 var(--mt-space-3); }
   .sp-prise-actions .mt-btn { flex: 1 1 auto; }
 }
+
+/* ---------- One summary line (replaces the 4 tiles) ---------- */
+.sp-resume {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--mt-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mt-app .sp-resume-element {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--mt-space-2);
+  min-height: 44px;
+  padding: 4px var(--mt-space-4) 4px 4px;
+  border: 1px solid var(--mt-line);
+  border-radius: var(--mt-radius-pill);
+  background: var(--mt-surface);
+  color: var(--mt-ink);
+  font: inherit;
+  font-weight: 650;
+  box-shadow: none;
+  transition: transform .15s ease, box-shadow .15s ease;
+}
+
+.mt-app button.sp-resume-element { cursor: pointer; }
+
+.mt-app button.sp-resume-element:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(18, 51, 45, .08);
+}
+
+.sp-resume-icone {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--mt-info-soft);
+  color: var(--mt-info);
+}
+
+.sp-resume-element[data-ton="succes"] .sp-resume-icone { background: var(--mt-success-soft); color: var(--mt-success); }
+.sp-resume-element[data-ton="attention"] .sp-resume-icone { background: var(--mt-warning-soft); color: var(--mt-warning); }
+.sp-resume-element[data-ton="danger"] .sp-resume-icone { background: var(--mt-danger-soft); color: var(--mt-danger); }
+.sp-resume-element[data-ton="danger"] { border-color: #EDC3BC; }
+
+.sp-resume-squelette {
+  height: 44px;
+  border-radius: var(--mt-radius-pill);
+}
+
+/* Permissions: one click away instead of a row of chips */
+.sp-droits-details {
+  margin-top: var(--mt-space-1);
+}
+
+.mt-app .sp-droits-details summary {
+  width: fit-content;
+  color: var(--mt-primary);
+  font-size: var(--mt-text-sm);
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.mt-app .sp-droits-details p {
+  margin: var(--mt-space-2) 0 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mt-app button.sp-resume-element { transition: none; }
+  .mt-app button.sp-resume-element:hover { transform: none; }
+}

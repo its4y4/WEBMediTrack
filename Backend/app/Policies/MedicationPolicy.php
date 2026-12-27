@@ -56,7 +56,8 @@ class MedicationPolicy
     }
 
     /**
-     * Add a box (refill only): the patient, or a tutor with "can_manage_stock".
+     * Add a box (refill only): the patient, or a tutor with "can_manage_stock"
+     * or "can_manage_medications" (which includes it).
      */
     public function manageStock(User $user, Medication $medication): Response
     {
@@ -64,7 +65,9 @@ class MedicationPolicy
             return Response::denyAsNotFound();
         }
 
+        // "Gérer les médicaments" includes adding stock (see CareRelationship::booted)
         return $user->canManagePatientData($medication->patient, CareRelationship::PERM_MANAGE_STOCK)
+            || $user->canManagePatientData($medication->patient, CareRelationship::PERM_MANAGE_MEDICATIONS)
             ? Response::allow()
             : Response::deny("Vous n'avez pas la permission de modifier le stock de ce patient.");
     }

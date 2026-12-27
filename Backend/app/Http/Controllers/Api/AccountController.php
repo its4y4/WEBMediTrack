@@ -7,6 +7,8 @@ use App\Models\User;
 use App\Notifications\PasswordChangedNotification;
 use App\Services\ActivityLogger;
 use App\Services\EnvoiEmail;
+use App\Services\ExportDonnees;
+use App\Services\SuppressionCompte;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
@@ -18,6 +20,8 @@ use Illuminate\Validation\ValidationException;
  * "Mon profil" for the 3 roles: the logged-in user changes HIS OWN account only.
  *   PATCH /api/me          : name, phone, language
  *   PUT   /api/me/password : current password + new password (twice)
+ *   GET   /api/me/export   : download all my data (JSON file)
+ *   DELETE /api/me         : delete my account for good (current password required)
  * The email and the role cannot be changed here (the email is the login,
  * the role decides the permissions).
  */
@@ -104,5 +108,62 @@ class AccountController extends Controller
         return response()->json([
             'message' => 'Votre mot de passe a été modifié. Les autres sessions ont été déconnectées.',
         ]);
+    }
+
+    /**
+     * GET /api/me/export : the user's own data as a downloadable JSON file.
+     */
+    public function export(Request $request, ExportDonnees $export): JsonResponse
+    {
+        $user = $request->user();
+
+        ActivityLogger::log(
+            $user,
+            $user->isPatient() ? $user->id : null,
+            'account.exported',
+            $user,
+            'Données du compte exportées'
+        );
+
+        $fichier = 'meditrack-mes-donnees-' . now()->format('Y-m-d') . '.json';
+
+        return response()->json(
+            $export->pour($user),
+            200,
+            ['Content-Disposition' => 'attachment; filename="' . $fichier . '"'],
+            JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES
+        );
+    }
+
+    /**
+     * DELETE /api/me : the patient or tutor deletes their own account, permanently.
+     * The current password is required, so an unattended open session is not enough.
+     * Supervisor accounts are managed by the technical administrator (terminal commands).
+     */
+    public function destroy(Request $request, SuppressionCompte $suppression): JsonResponse
+    {
+        $user = $request->user();
+
+        abort_if(
+            $user->isSupervisor(),
+            403,
+            'Les comptes superviseurs sont gérés par l’administrateur de MediTrack.'
+        );
+
+        $data = $request->validate([
+            'current_password' => ['required', 'string'],
+        ], [
+            'current_password.required' => 'Saisissez votre mot de passe pour confirmer.',
+        ]);
+
+        if (! Hash::check($data['current_password'], $user->password)) {
+            throw ValidationException::withMessages([
+                'current_password' => ['Le mot de passe est incorrect.'],
+            ]);
+        }
+
+        $suppression->supprimer($user);
+
+        return response()->json(['message' => 'Votre compte a été supprimé.']);
     }
 }

@@ -173,3 +173,72 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* "Mes données" and "Supprimer mon compte" (DonneesCompte.jsx) */
+.compte-carte .mt-btn .meditrack-icone {
+  margin-inline-end: var(--mt-space-2);
+}
+
+.compte-zone-sensible {
+  border-color: #E8C4BE;
+}
+
+.mt-app .compte-zone-sensible .mt-carte-titre {
+  color: var(--mt-danger);
+}
+
+.compte-suppression-liste {
+  padding: var(--mt-space-3) var(--mt-space-4);
+  border-radius: var(--mt-radius-sm);
+  background: var(--mt-danger-soft);
+  color: var(--mt-ink);
+}
+
+.mt-app .compte-suppression-liste p {
+  margin: 0;
+}
+
+.compte-suppression-liste ul {
+  margin: var(--mt-space-2) 0;
+  padding-inline-start: 1.25rem;
+}
+
+.compte-suppression-liste li + li {
+  margin-top: var(--mt-space-1);
+}
+
+.compte-suppression-accord {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--mt-space-2);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.compte-suppression-accord input {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  margin: 2px 0 0;
+}
+
+.compte-suppression-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--mt-space-3);
+}
+
+/* Settings page: sub-titles inside a section */
+.mt-app .compte-sous-titre {
+  margin: 0;
+  color: var(--mt-ink);
+  font-family: inherit;
+  font-size: var(--mt-text-lg);
+  font-weight: 650;
+}
+
+.compte-formulaire .mt-btn--primaire .meditrack-icone,
+.compte-formulaire .mt-btn--danger .meditrack-icone,
+.compte-formulaire .mt-btn--secondaire .meditrack-icone {
+  margin-inline-end: var(--mt-space-2);
+}
