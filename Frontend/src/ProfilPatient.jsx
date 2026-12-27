@@ -163,10 +163,30 @@ export default function ProfilPatient({ token, deconnexionReussie, ...espace }) 
               preferences: [{
                 id: 'affichage',
                 titre: 'Affichage',
-                resume: 'Tableau de bord et mode simplifié',
+                resume: 'Taille, tableau de bord et mode simplifié',
                 icone: 'tableau',
                 contenu: (
                   <>
+                    {/* Applied at once (no "Enregistrer"): the patient sees the result immediately */}
+                    <section className="mt-carte compte-carte" aria-labelledby="profil-taille-titre">
+                      <h3 id="profil-taille-titre" className="compte-sous-titre">{t('Taille de l’affichage')}</h3>
+                      <p className="compte-explication">{t('« Grand » agrandit les espaces et les boutons. « Standard » montre plus d’informations à l’écran. Le texte reste lisible dans les deux cas.')}</p>
+                      <fieldset className="compte-langues">
+                        <legend className="mt-visuellement-cache">{t('Taille de l’affichage')}</legend>
+                        {[['grand', 'Grand (recommandé)'], ['standard', 'Standard']].map(([valeur, libelle]) => (
+                          <label key={valeur} className="compte-langue">
+                            <input
+                              type="radio"
+                              name="taille-affichage"
+                              value={valeur}
+                              checked={(espace.tailleAffichage ?? 'grand') === valeur}
+                              onChange={() => espace.choisirTailleAffichage?.(valeur)}
+                            />
+                            <span>{t(libelle)}</span>
+                          </label>
+                        ))}
+                      </fieldset>
+                    </section>
                     <section className="mt-carte compte-carte" aria-labelledby="profil-mode-titre">
                       <h3 id="profil-mode-titre" className="compte-sous-titre">{t('Mode simplifié')}</h3>
                       <p className="compte-explication">{t('Un affichage plus lisible, centré sur les prises du jour.')}</p>

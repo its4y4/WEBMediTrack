@@ -679,12 +679,12 @@
 }
 
 /* Mode simplifié: the picture is bigger, the answer buttons too */
-.tdb[data-mode-simplifie="true"] .tdb-forme {
+.tdb[data-mode-simplifie="true"] .tdb-forme:not(.tdb-forme--petite) {
   width: 72px;
   height: 72px;
 }
 
-.tdb[data-mode-simplifie="true"] .tdb-forme .meditrack-icone {
+.tdb[data-mode-simplifie="true"] .tdb-forme:not(.tdb-forme--petite) .meditrack-icone {
   --icone-taille: 42px;
 }
 

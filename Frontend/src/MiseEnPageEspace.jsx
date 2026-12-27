@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import BoutonDeconnexion from './BoutonDeconnexion.jsx'
 import ClocheNotifications from './ClocheNotifications.jsx'
+import './DensiteAccompagnement.css'
 import { AvatarMediTrack, IconeMediTrack, LogoMediTrack } from './IdentiteMediTrack.jsx'
 import { SelecteurLangue } from './LangueMediTrack.jsx'
 import { useLangue } from './langue.js'
@@ -43,6 +44,7 @@ export default function MiseEnPageEspace({
   ouvrirProfil,
   ouvrirPatients,
   ouvrirNotification,
+  densite,
   deconnexionReussie,
   piedNavigation = null,
   children,
@@ -161,7 +163,7 @@ export default function MiseEnPageEspace({
   }
 
   return (
-    <div className="mt-app tableau-de-bord" data-role={role ?? 'aucun'} data-navigation={avecNavigation ? mode : 'aucune'}>
+    <div className="mt-app tableau-de-bord" data-role={role ?? 'aucun'} data-densite={densite} data-navigation={avecNavigation ? mode : 'aucune'}>
       <a className="mt-lien-evitement" href="#contenu-principal">{t('Aller au contenu principal')}</a>
 
       <header className="mt-entete">

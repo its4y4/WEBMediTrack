@@ -1017,5 +1017,10 @@ export const textesArabes = {
   '{nombre} alerte(s) à examiner': '{nombre} تنبيه للفحص',
   '{nombre} stock(s) faible(s)': '{nombre} مخزون منخفض',
   'Résumé': 'ملخص',
+  'Taille de l’affichage': 'حجم العرض',
+  '« Grand » agrandit les espaces et les boutons. « Standard » montre plus d’informations à l’écran. Le texte reste lisible dans les deux cas.': '«كبير» يكبّر المسافات والأزرار. «عادي» يعرض معلومات أكثر على الشاشة. يبقى النص مقروءًا في الحالتين.',
+  'Grand (recommandé)': 'كبير (موصى به)',
+  'Standard': 'عادي',
+  'Taille, tableau de bord et mode simplifié': 'الحجم ولوحة التحكم والوضع المبسّط',
 }
 

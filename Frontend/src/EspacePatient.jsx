@@ -17,6 +17,7 @@ export default function EspacePatient({
   ouvrirAccompagnants,
   ouvrirProfil,
   deconnexionReussie,
+  tailleAffichage = 'grand',
   children,
 }) {
   const { t } = useLangue()
@@ -37,6 +38,8 @@ export default function EspacePatient({
       utilisateur={utilisateur}
       token={token}
       role="patient"
+      // "Standard" size: the same compact density as the tutor (DensiteAccompagnement.css)
+      densite={tailleAffichage === 'standard' ? 'compacte' : undefined}
       titreEspace="Espace patient"
       libelleCompte="Compte patient"
       navigation={pages}

@@ -1,11 +1,13 @@
 /*
- * Tutor and supervisor: a more COMPACT density (they follow several people).
+ * Tutor and supervisor (always), and the patient who chose the "Standard" size
+ * (Mon profil → Affichage; data-densite="compacte"): a more COMPACT density.
  * The text keeps its readable size; only what makes the screen "look big" shrinks:
- * spacing (about -20 %), large titles, tiles. The patient's space is not affected:
- * these values only apply inside .mt-app[data-role="tutor" | "supervisor"].
+ * spacing (about -20 %), large titles, tiles. By default the patient keeps the
+ * large display ("Grand").
  */
 .mt-app[data-role="tutor"],
-.mt-app[data-role="supervisor"] {
+.mt-app[data-role="supervisor"],
+.mt-app[data-densite="compacte"] {
   --mt-space-3: .65rem;
   --mt-space-4: .8rem;
   --mt-space-5: 1rem;
@@ -49,4 +51,18 @@
   width: 3.2rem;
   height: 3.2rem;
   font-size: var(--mt-text-lg);
+}
+
+/* Patient in "Standard" size: the home page's large elements get smaller too */
+.mt-app[data-densite="compacte"] .tdb-vedette-heure {
+  font-size: clamp(2.2rem, 1.7rem + 2vw, 3rem);
+}
+
+.mt-app[data-densite="compacte"] .tdb-forme:not(.tdb-forme--petite) {
+  width: 46px;
+  height: 46px;
+}
+
+.mt-app[data-densite="compacte"] .tdb-forme:not(.tdb-forme--petite) .meditrack-icone {
+  --icone-taille: 26px;
 }
