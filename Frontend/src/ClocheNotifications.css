@@ -194,3 +194,9 @@
   margin: 6px 0 0;
   font-size: .9rem;
 }
+
+.notifications-actions button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}

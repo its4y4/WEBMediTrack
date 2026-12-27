@@ -646,3 +646,53 @@
     inset-inline-start: calc(3rem + var(--mt-space-2) + .5rem - 1px);
   }
 }
+
+/* The medication's form (tablet, syrup…): recognisable without reading */
+.tdb-forme {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 54px;
+  height: 54px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, .16);
+  color: inherit;
+}
+
+.tdb-forme .meditrack-icone {
+  --icone-taille: 30px;
+}
+
+.tdb-forme--petite {
+  display: inline-grid;
+  width: 28px;
+  height: 28px;
+  margin-inline-end: var(--mt-space-2);
+  border-radius: 8px;
+  background: var(--mt-cream);
+  color: var(--mt-primary);
+  vertical-align: middle;
+}
+
+.tdb-forme--petite .meditrack-icone {
+  --icone-taille: 18px;
+}
+
+/* Mode simplifié: the picture is bigger, the answer buttons too */
+.tdb[data-mode-simplifie="true"] .tdb-forme {
+  width: 72px;
+  height: 72px;
+}
+
+.tdb[data-mode-simplifie="true"] .tdb-forme .meditrack-icone {
+  --icone-taille: 42px;
+}
+
+.tdb[data-mode-simplifie="true"] .tdb-actions .mt-btn {
+  min-height: 64px;
+  font-size: var(--mt-text-lg);
+}
+
+.tdb-actions .mt-btn .meditrack-icone {
+  margin-inline-end: var(--mt-space-2);
+}

@@ -230,6 +230,7 @@ class AccompagnementController extends Controller
                 'dose_records.id',
                 'medications.name as medication_name',
                 'medications.dosage',
+                'medications.form as medication_form',
                 'dose_records.scheduled_at',
                 DB::raw("DATE_FORMAT(dose_records.scheduled_at, '%H:%i:%s') as intake_time"),
                 'dose_records.status',

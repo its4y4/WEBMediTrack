@@ -3,18 +3,17 @@ import DossierRapide, { Fait } from './DossierRapide.jsx'
 import { gravites, typesAlerte } from './faitsPatient.js'
 import { AvatarMediTrack, IconeMediTrack } from './IdentiteMediTrack.jsx'
 import { appelerCareLinks } from './apiAccompagnants.js'
-import { estRepondable, etatPrise, horlogeServeur, libellesEtat } from './etatPrise.js'
+import { estRepondable, etatPrise, horlogeServeur } from './etatPrise.js'
 import { useLangue } from './langue.js'
 import { urlApi } from './configApi.js'
 import './Accompagnement.css'
 
 /*
  * Home of the tutor and of the supervisor, laid out so everything is visible at once:
- *   - 4 tiles with TODAY's real numbers
+ *   - 3 tiles with TODAY's real numbers (a progress ring, coloured icons)
  *   - tutor      : left  = "Personnes accompagnées" (a searchable list, one row per
- *                          person); right = "Alertes prioritaires"; below, across the
- *                          whole width, "Planning du jour" (every dose of the day, by time)
- *   - supervisor : left  = the queue of open alerts; right = the searchable table
+ *                          person, coloured avatars); right = "Alertes prioritaires"
+ *   - supervisor : left  = the searchable list; right = the queue of open alerts
  * "Voir le dossier" opens a small file in a window (DossierRapide): today's doses,
  * open alerts, low stock and, for the tutor, the permissions granted + "stop".
  * People are described with FACTS ("1 prise sans réponse", "Stock épuisé"),
@@ -166,6 +165,7 @@ export default function AccueilAccompagnement({ token, utilisateur, role, ouvrir
       gravite: alerte.severity,
       patient: alerte.patient,
       type: typesAlerte[alerte.type] ?? alerte.type,
+      icone: alerte.type === 'low_stock' ? 'stock' : 'horloge',
       medicament: alerte.medication_name,
       date: alerte.created_at,
       ouvrir: () => ouvrirPatient(alerte.patient.id, { alerte: alerte.id }),
@@ -175,12 +175,12 @@ export default function AccueilAccompagnement({ token, utilisateur, role, ouvrir
       return [
         ...(dejaSignale ? [] : patient.sansReponse).map((prise) => ({
           cle: `prise-${prise.id}`, ordre: 1, gravite: 'warning', patient,
-          type: 'Prise sans réponse', etiquette: 'Sans réponse', medicament: prise.medication_name, date: prise.scheduled_at,
+          type: 'Prise sans réponse', etiquette: 'Sans réponse', icone: 'horloge', medicament: prise.medication_name, date: prise.scheduled_at,
           ouvrir: () => ouvrirPatient(patient.id),
         })),
         ...patient.aConfirmer.map((prise) => ({
           cle: `prise-${prise.id}`, ordre: 3, gravite: 'info', patient,
-          type: 'Prise à confirmer', etiquette: 'À confirmer', medicament: prise.medication_name, date: prise.scheduled_at,
+          type: 'Prise à confirmer', etiquette: 'À confirmer', icone: 'calendrier', medicament: prise.medication_name, date: prise.scheduled_at,
           ouvrir: () => ouvrirPatient(patient.id),
         })),
       ]
@@ -201,20 +201,21 @@ export default function AccueilAccompagnement({ token, utilisateur, role, ouvrir
   const totalPrises = avecPlanning.reduce((somme, patient) => somme + patient.total, 0)
   const prisesConfirmees = avecPlanning.reduce((somme, patient) => somme + patient.confirmees, 0)
   const enAttente = avecPlanning.reduce((somme, patient) => somme + patient.aConfirmer.length + patient.sansReponse.length, 0)
+  // 3 tiles (the number of people is already on the list): style "A + C"
+  //   - confirmed doses: a progress ring
+  //   - alerts / waiting doses: a coloured icon, or a green tick when there is nothing
   const tuiles = [
-    { id: 'patients', icone: 'patients', valeur: patients.length, libelle: superviseur ? 'Patients suivis' : 'Personnes accompagnées' },
     {
-      id: 'prises', icone: 'confirmee', valeur: `${prisesConfirmees}/${totalPrises}`, libelle: 'Prises confirmées aujourd’hui',
-      progression: totalPrises > 0 ? Math.round((prisesConfirmees / totalPrises) * 100) : null,
+      id: 'prises', anneau: totalPrises > 0 ? Math.round((prisesConfirmees / totalPrises) * 100) : null,
+      valeur: totalPrises > 0 ? `${prisesConfirmees}/${totalPrises}` : '—', libelle: 'Prises confirmées aujourd’hui',
     },
-    { id: 'alertes', icone: 'alerte', valeur: alertes.length, libelle: 'Alertes ouvertes', ton: alertes.length > 0 ? 'attention' : undefined },
-    { id: 'attente', icone: 'horloge', valeur: enAttente, libelle: 'Prises en attente de réponse', ton: enAttente > 0 ? 'danger' : undefined },
+    alertes.length > 0
+      ? { id: 'alertes', icone: 'alerte', ton: 'attention', valeur: alertes.length, libelle: 'Alertes ouvertes' }
+      : { id: 'alertes', icone: 'confirmee', ton: 'succes', valeur: 0, libelle: 'Aucune alerte ouverte' },
+    enAttente > 0
+      ? { id: 'attente', icone: 'horloge', ton: 'danger', valeur: enAttente, libelle: 'Prises en attente de réponse' }
+      : { id: 'attente', icone: 'confirmee', ton: 'succes', valeur: 0, libelle: 'En attente · tout est à jour' },
   ]
-
-  // Every person's doses of the day, by time
-  const planningDuJour = avecPlanning
-    .flatMap((patient) => patient.prises.map((prise) => ({ ...prise, patient })))
-    .sort((a, b) => String(a.scheduled_at).localeCompare(String(b.scheduled_at)))
 
   const patientDossier = patients.find((patient) => patient.id === dossier)
   const lienDe = (patient) => etat.liens?.find((lien) => lien.status === 'active'
@@ -275,13 +276,14 @@ export default function AccueilAccompagnement({ token, utilisateur, role, ouvrir
           <ul className="acc-tuiles" aria-label={t('Aujourd’hui')}>
             {tuiles.map((tuile) => (
               <li key={tuile.id} className="acc-tuile" data-ton={tuile.ton}>
-                <span className="acc-tuile-icone"><IconeMediTrack nom={tuile.icone} /></span>
+                {tuile.anneau !== undefined ? (
+                  <Anneau pourcentage={tuile.anneau ?? 0} />
+                ) : (
+                  <span className="acc-tuile-icone"><IconeMediTrack nom={tuile.icone} /></span>
+                )}
                 <div>
                   <strong>{tuile.valeur}</strong>
                   <span>{t(tuile.libelle)}</span>
-                  {tuile.progression !== null && tuile.progression !== undefined && (
-                    <span className="mt-progression" aria-hidden="true"><span style={{ width: `${tuile.progression}%` }} /></span>
-                  )}
                 </div>
               </li>
             ))}
@@ -289,19 +291,22 @@ export default function AccueilAccompagnement({ token, utilisateur, role, ouvrir
 
           {superviseur ? (
             <div className="acc-grille">
-              {/* ---------- SUPERVISOR: alert queue | people ---------- */}
+              {/* ---------- SUPERVISOR: people | alert queue (same layout as the tutor) ---------- */}
+              {tableau}
               <section className="mt-carte acc-bloc" aria-labelledby="acc-file-titre">
                 <div className="acc-bloc-entete">
                   <h2 id="acc-file-titre" className="mt-carte-titre">{t('Alertes ouvertes')}</h2>
                   <span className="acc-compteur" data-vide={alertes.length === 0}>{alertes.length}</span>
                 </div>
                 {alertes.length === 0 ? (
-                  <p className="acc-rassurant"><IconeMediTrack nom="confirmee" />{t('Aucune alerte ouverte.')}</p>
+                  <Rassurant texte="Aucune alerte ouverte : rien à examiner pour le moment." />
                 ) : (
-                  <ul className="acc-file">
+                  <ul className="acc-file acc-file--compacte">
                     {alertes.map((alerte) => (
                       <li key={alerte.id} data-gravite={alerte.severity}>
-                        <span className="acc-gravite" data-gravite={alerte.severity}>{t(gravites[alerte.severity] ?? alerte.severity)}</span>
+                        <span className="acc-pastille" data-gravite={alerte.severity} title={t(gravites[alerte.severity] ?? alerte.severity)}>
+                          <IconeMediTrack nom={alerte.type === 'low_stock' ? 'stock' : 'horloge'} />
+                        </span>
                         <div className="acc-file-texte">
                           <p className="acc-file-titre">
                             <strong><bdi>{alerte.patient.name}</bdi></strong>
@@ -321,11 +326,10 @@ export default function AccueilAccompagnement({ token, utilisateur, role, ouvrir
                   </ul>
                 )}
               </section>
-              {tableau}
             </div>
           ) : (
             <div className="acc-grille">
-              {/* ---------- TUTOR: people | alerts, then the day's planning across the width ---------- */}
+              {/* ---------- TUTOR: people | priority alerts ---------- */}
               {tableau}
 
               <section className="mt-carte acc-bloc" aria-labelledby="acc-traiter-titre">
@@ -334,12 +338,14 @@ export default function AccueilAccompagnement({ token, utilisateur, role, ouvrir
                   <span className="acc-compteur" data-vide={aTraiter.length === 0}>{aTraiter.length}</span>
                 </div>
                 {aTraiter.length === 0 ? (
-                  <p className="acc-rassurant"><IconeMediTrack nom="confirmee" />{t('Rien à traiter pour le moment.')}</p>
+                  <Rassurant texte="Aucune alerte : tout va bien aujourd’hui." />
                 ) : (
                   <ul className="acc-file acc-file--compacte">
                     {(toutesAlertes ? aTraiter : aTraiter.slice(0, 4)).map((element) => (
                       <li key={element.cle} data-gravite={element.gravite}>
-                        <span className="acc-gravite" data-gravite={element.gravite}>{t(element.etiquette ?? gravites[element.gravite])}</span>
+                        <span className="acc-pastille" data-gravite={element.gravite} title={t(element.etiquette ?? gravites[element.gravite])}>
+                          <IconeMediTrack nom={element.icone} />
+                        </span>
                         <div className="acc-file-texte">
                           <p className="acc-file-titre">
                             <strong><bdi>{element.patient.name}</bdi></strong>
@@ -365,36 +371,6 @@ export default function AccueilAccompagnement({ token, utilisateur, role, ouvrir
                 )}
               </section>
             </div>
-          )}
-
-          {!superviseur && (
-            <section className="mt-carte acc-bloc" aria-labelledby="acc-planning-titre">
-              <div className="acc-bloc-entete">
-                <h2 id="acc-planning-titre" className="mt-carte-titre">{t('Planning du jour')}</h2>
-                <span className="acc-compteur" data-vide={planningDuJour.length === 0}>{planningDuJour.length}</span>
-              </div>
-              {planningDuJour.length === 0 ? (
-                <p className="acc-rassurant"><IconeMediTrack nom="calendrier" />{t('Aucune prise prévue aujourd’hui.')}</p>
-              ) : (
-                <ul className="acc-planning acc-planning--grille">
-                  {planningDuJour.map((prise) => {
-                    const etatDose = etatPrise(prise, horloge)
-                    return (
-                      <li key={`${prise.patient.id}-${prise.id}`}>
-                        <button type="button" onClick={() => setDossier(prise.patient.id)}>
-                          <time className="acc-planning-heure">{String(prise.scheduled_at).slice(11, 16)}</time>
-                          <span className="acc-planning-texte">
-                            <strong><bdi>{prise.patient.name}</bdi></strong>
-                            <span><bdi>{prise.medication_name}</bdi></span>
-                          </span>
-                          <span className="acc-planning-etat" data-etat={etatDose}>{t(libellesEtat[etatDose] ?? etatDose)}</span>
-                        </button>
-                      </li>
-                    )
-                  })}
-                </ul>
-              )}
-            </section>
           )}
         </>
       )}
@@ -460,7 +436,7 @@ function TablePersonnes({ patients, superviseur, ouvrirDossier }) {
         {visibles.map((patient) => (
           <li key={patient.id} className="acc-ligne">
             <span className="acc-personne">
-              <AvatarMediTrack nom={patient.name} />
+              <AvatarMediTrack nom={patient.name} colore />
               <span className="acc-personne-texte">
                 <span className="acc-personne-nom">
                   <strong><bdi>{patient.name}</bdi></strong>
@@ -491,5 +467,32 @@ function TablePersonnes({ patients, superviseur, ouvrirDossier }) {
       </ul>
       {visibles.length === 0 && <p className="acc-rassurant">{t('Aucune personne ne correspond à cette recherche.')}</p>}
     </section>
+  )
+}
+
+// The progress ring of the "prises confirmées" tile
+function Anneau({ pourcentage }) {
+  const rayon = 20
+  const circonference = 2 * Math.PI * rayon
+  return (
+    <svg className="acc-anneau" viewBox="0 0 50 50" aria-hidden="true">
+      <circle cx="25" cy="25" r={rayon} className="acc-anneau-fond" />
+      <circle
+        cx="25" cy="25" r={rayon} className="acc-anneau-valeur"
+        strokeDasharray={`${(pourcentage / 100) * circonference} ${circonference}`}
+        transform="rotate(-90 25 25)"
+      />
+    </svg>
+  )
+}
+
+// A friendly empty state: a green tick in a circle + one sentence
+function Rassurant({ texte }) {
+  const { t } = useLangue()
+  return (
+    <p className="acc-vide-ami">
+      <span className="acc-pastille" data-gravite="ok"><IconeMediTrack nom="confirmee" /></span>
+      <span>{t(texte)}</span>
+    </p>
   )
 }

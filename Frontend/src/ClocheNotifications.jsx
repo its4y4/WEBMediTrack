@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { IconeMediTrack } from './IdentiteMediTrack.jsx'
 import { useLangue } from './langue.js'
 import { urlApi } from './configApi.js'
 import BoutonNotificationsPush from './BoutonNotificationsPush.jsx'
@@ -285,6 +286,7 @@ export default function ClocheNotifications({ token, role, affichage = 'cloche',
                         disabled={enCours === notification.id}
                         onClick={() => repondre(notification, 'taken')}
                       >
+                        <IconeMediTrack nom="confirmee" />
                         {t(role === 'tutor' ? 'Confirmer la prise' : 'Je l’ai prise')}
                       </button>
                       <button
@@ -292,7 +294,8 @@ export default function ClocheNotifications({ token, role, affichage = 'cloche',
                         disabled={enCours === notification.id}
                         onClick={() => repondre(notification, 'skipped')}
                       >
-                        {t(role === 'tutor' ? 'Non prise' : 'Je ne l’ai pas prise')}
+                        <IconeMediTrack nom="croix" />
+                        {t('Pas prise')}
                       </button>
                     </>
                   )}

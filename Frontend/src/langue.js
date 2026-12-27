@@ -1006,5 +1006,16 @@ export const textesArabes = {
   '{pris}/{total} prises': '{pris}/{total} جرعات',
   'Afficher moins': 'عرض أقل',
   'Afficher tout ({nombre})': 'عرض الكل ({nombre})',
+  'Pas prise': 'لم أتناولها',
+  'Appuyez sur « Je l’ai prise » une fois le médicament pris.': 'اضغط على «تناولتها» بعد تناول الدواء.',
+  'Aucune alerte : tout va bien aujourd’hui.': 'لا توجد تنبيهات: كل شيء على ما يرام اليوم.',
+  'Aucune alerte ouverte : rien à examiner pour le moment.': 'لا توجد تنبيهات مفتوحة: لا شيء للفحص حاليًا.',
+  'En attente · tout est à jour': 'بالانتظار · كل شيء محدَّث',
+  'Vous accompagnez {prenom}.': 'أنت ترافق {prenom}.',
+  'Voir mes autorisations ({nombre})': 'عرض صلاحياتي ({nombre})',
+  '{pourcentage} % sur 7 jours': '{pourcentage} ٪ خلال 7 أيام',
+  '{nombre} alerte(s) à examiner': '{nombre} تنبيه للفحص',
+  '{nombre} stock(s) faible(s)': '{nombre} مخزون منخفض',
+  'Résumé': 'ملخص',
 }
 

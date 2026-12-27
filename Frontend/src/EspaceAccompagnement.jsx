@@ -12,6 +12,7 @@ import { useLangue } from './langue.js'
 import './TableauDeBord.css'
 import './EspaceAccompagnement.css'
 import './Accompagnement.css'
+import './DensiteAccompagnement.css'
 
 const titresParRole = {
   tutor: 'Espace tuteur',

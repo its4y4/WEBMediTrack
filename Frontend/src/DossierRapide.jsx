@@ -69,7 +69,7 @@ export default function DossierRapide({ patient, role, horloge, lien, token, fer
     >
       <div className="dr-boite">
         <header className="dr-entete">
-          <AvatarMediTrack nom={patient.name} />
+          <AvatarMediTrack nom={patient.name} colore />
           <div>
             <p className="dr-surtitre">{t(tuteur ? 'Personne accompagnée' : 'Dossier patient')}</p>
             <h2 id="dossier-rapide-titre"><bdi>{patient.name}</bdi></h2>

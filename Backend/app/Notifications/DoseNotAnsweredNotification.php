@@ -10,7 +10,7 @@ use NotificationChannels\WebPush\WebPushChannel;
 use NotificationChannels\WebPush\WebPushMessage;
 
 /**
- * "Prise non confirmée": no answer after expected answer periods (15 mins-30 mins).
+ * "Prise non confirmée": no answer after D1 + D2.
  * One notification, worded for each recipient:
  *   - the patient    : can still answer the same day
  *   - a tutor        : can answer only with "can_confirm_doses", otherwise just view
@@ -39,7 +39,7 @@ class DoseNotAnsweredNotification extends Notification
     }
 
     /**
-     * The browser notification. It can appear on screen over other apps, so:
+     * The browser notification. It can appear on screen over other apps, so (decision D6):
      *   - the patient sees the medication (their own device),
      *   - tutors and supervisors see only the patient's first name, no medication.
      */
@@ -61,8 +61,8 @@ class DoseNotAnsweredNotification extends Notification
             'Prise non confirmée',
             "Une prise de {$firstName} prévue à {$time} n’a pas été confirmée.",
             canAnswer: $this->audience === self::AUDIENCE_TUTOR && $this->canAnswer,
-            takenLabel: 'Confirmer la prise',
-            skippedLabel: 'Non prise',
+            takenLabel: '✓ Confirmer la prise',
+            skippedLabel: '✗ Pas prise',
         );
     }
 

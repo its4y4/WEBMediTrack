@@ -580,3 +580,11 @@
 .mt-nav-element:has(.mt-nav-court) {
   position: relative;
 }
+
+/* Coloured avatars in lists of people (AvatarMediTrack colore, SuiviPatients) */
+.mt-app [data-teinte="teal"].tableau-avatar, .mt-app .sp-avatar[data-teinte="teal"] { background: #D8EAE5; color: #205B50; }
+.mt-app [data-teinte="corail"].tableau-avatar, .mt-app .sp-avatar[data-teinte="corail"] { background: #FAE3DA; color: #8A3B22; }
+.mt-app [data-teinte="violet"].tableau-avatar, .mt-app .sp-avatar[data-teinte="violet"] { background: #E7E4F7; color: #4A3F8F; }
+.mt-app [data-teinte="ambre"].tableau-avatar, .mt-app .sp-avatar[data-teinte="ambre"] { background: #F8E9C9; color: #7A4E0E; }
+.mt-app [data-teinte="bleu"].tableau-avatar, .mt-app .sp-avatar[data-teinte="bleu"] { background: #E2EDF4; color: #2F5A78; }
+.mt-app [data-teinte="rose"].tableau-avatar, .mt-app .sp-avatar[data-teinte="rose"] { background: #F8E1EA; color: #8A2E52; }

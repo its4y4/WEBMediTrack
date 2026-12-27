@@ -22,8 +22,9 @@ trait BuildsDosePush
         string $title,
         string $body,
         bool $canAnswer,
-        string $takenLabel = 'Je l’ai prise',
-        string $skippedLabel = 'Je ne l’ai pas prise',
+        // Symbol + few words: easier for people who read with difficulty
+        string $takenLabel = '✓ Je l’ai prise',
+        string $skippedLabel = '✗ Pas prise',
     ): WebPushMessage {
         $message = (new WebPushMessage)
             ->title($title)
